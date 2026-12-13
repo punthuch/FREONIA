@@ -118,7 +118,23 @@ func get_action_phase() -> StringName:
 
 
 func get_current_action_id() -> StringName:
+	if action_machine != null and action_machine.has_method("action_id"):
+		return action_machine.action_id() as StringName
 	return _current_action_id
+
+
+## contract WP-2.8: ASM phase_tick (0 on enter / idle).
+func get_phase_tick() -> int:
+	if action_machine == null or not action_machine.has_method("phase_tick"):
+		return 0
+	return int(action_machine.phase_tick())
+
+
+## contract WP-2.8: ASM phase_length_ticks (0 while idle).
+func get_phase_length_ticks() -> int:
+	if action_machine == null or not action_machine.has_method("phase_length_ticks"):
+		return 0
+	return int(action_machine.phase_length_ticks())
 
 
 func get_action_hz() -> float:

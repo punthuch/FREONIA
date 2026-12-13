@@ -1,4 +1,4 @@
-## Toggleable debug readout: action phase + target poise (WP-2.8 / feel F-D7).
+## Toggleable debug readout: ASM phase_tick / length / action_id + target poise (WP-2.8).
 extends CanvasLayer
 
 @export var player_path: NodePath
@@ -27,14 +27,18 @@ func _process(_delta: float) -> void:
 		return
 	var phase := &"idle"
 	var action := &""
+	var tick := 0
+	var length := 0
+	var actor: CombatActor = null
 	if _player != null:
-		if _player.has_method("get_phase"):
-			phase = _player.call("get_phase") as StringName
-		elif _player.get_node_or_null("CombatActor") is CombatActor:
-			phase = (_player.get_node("CombatActor") as CombatActor).get_action_phase()
-		var actor := _player.get_node_or_null("CombatActor") as CombatActor
+		actor = _player.get_node_or_null("CombatActor") as CombatActor
 		if actor != null:
+			phase = actor.get_action_phase()
 			action = actor.get_current_action_id()
+			tick = actor.get_phase_tick()
+			length = actor.get_phase_length_ticks()
+		elif _player.has_method("get_phase"):
+			phase = _player.call("get_phase") as StringName
 	var poise_cur := -1
 	var poise_max := -1
 	var in_break := false
@@ -44,9 +48,11 @@ func _process(_delta: float) -> void:
 			poise_cur = t_actor.get_poise_current()
 			poise_max = t_actor.get_poise_maximum()
 			in_break = t_actor.is_in_break()
-	_label.text = "phase=%s action=%s | target poise=%d/%d break=%s" % [
+	_label.text = "phase=%s action=%s tick=%d/%d | target poise=%d/%d break=%s" % [
 		String(phase),
 		String(action),
+		tick,
+		length,
 		poise_cur,
 		poise_max,
 		str(in_break),

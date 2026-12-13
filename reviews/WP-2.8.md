@@ -1,70 +1,41 @@
 # Review request — WP-2.8 ASM ↔ AnimationTree + hitbox + poise wire
 
 - Agent: CURSOR (SCENE)
-- Branch: `cursor/WP-2.8-anim-hitbox` from `origin/main` (`9bd610b`)
-- Depends on: WP-2.2, WP-2.4, WP-2.7
-- Contract changes: none (no `core/` edits)
+- Branch: `cursor/WP-2.8-anim-hitbox`
+- Depends on: WP-2.2, WP-2.4, WP-2.7, contract PR #10 (`phase_tick` / `phase_length_ticks` / `action_id`)
+- Contract changes authored here: none (accepted `core/` from main via merge)
 
-## What changed
+## LEAD comment response (PR #9)
 
-- Jab moved onto `CombatActor` → `ActionStateMachine` (`muay_punch_jab`); scene timer removed.
-- Hitbox monitors only while ASM phase == `active` for the jab; `HitboxArea` still one register per target per window.
-- `ActionAnimBridge`: placeholder `AnimationPlayer` library + `AnimationTree` state machine (`idle/windup/active/recovery`) on capsule; real clips later WP-A.1.
-- `CombatActor` owns `PoiseTracker`: sets `CombatContext.defender_in_break`, applies poise after resolve, relays `broken` → `CombatBus.poise_broken`.
-- `resources.tick(delta)` same physics step as ASM (WP-2.2 approve follow-up).
-- I-frame / dodge travel Hz from `combat_rules.action_hz` via `CombatActor.get_action_hz()` (no hard-coded 60).
-- `hit_stop_sec: 0.06` in `data/defs/rules/combat_rules.json`; `HitStopController` freezes AnimationTree/Player only — ASM keeps real delta.
-- `ui/hud/combat_debug_overlay.gd`: action phase + target poise.
-- Headless `tests/scenes/test_wp28_anim_hitbox.gd`.
+1. **Merged `main` into this branch** (no rebase / no force-push). Conflict: `data/defs/rules/combat_rules.json` — kept main’s mastery keys + WP-2.8 `hit_stop_sec: 0.06`. Accepted all incoming `core/` from main (including ASM contract).
+2. **Hitbox / i-frames / debug overlay** driven from `CombatActor.action_machine.phase_tick()` / `phase_length_ticks()` / `action_id()` (via CombatActor helpers). Removed scene physics-tick counters and the hard-coded `60.0` literal in `PlayerController` (`action_hz` from `combat_rules` / CombatActor only).
+3. **WP-2.2 follow-ups:** `resources.tick(delta)` in `CombatActor.tick_actions`; jab on ASM (`muay_punch_jab`).
+4. Re-ran `tests/run_all.gd` (see below); this file updated; LEAD pinged in Claude FREONIA.
 
-## Files changed (intended)
+## What changed (scene)
 
-```
-data/defs/rules/combat_rules.json
-game/combat_nodes/action_anim_bridge.gd
-game/combat_nodes/combat_actor.gd
-game/combat_nodes/hit_stop_controller.gd
-game/enemies/training_dummy.gd
-game/player/arena_player.gd
-game/player/player_controller.gd
-scenes/arena/arena_grey.gd
-tests/scenes/test_wp28_anim_hitbox.gd
-ui/hud/combat_debug_overlay.gd
-reviews/WP-2.8.md
-(+ .uid as generated)
-```
+- Jab on ASM; hitbox only while `action_id()==jab` and `phase()==active`
+- Capsule `ActionAnimBridge` → AnimationTree placeholder
+- `PoiseTracker` on CombatActor → `defender_in_break` + `CombatBus.poise_broken`
+- `hit_stop_sec` 0.06 visual-only; debug overlay shows `tick/length` + poise
+- Headless `tests/scenes/test_wp28_anim_hitbox.gd`
+
+## Acceptance (Claude Msg 145 + LEAD note)
+
+- [x] Merge main (PR #10) without rebase/force-push
+- [x] phase_tick / phase_length_ticks / action_id drive iframes, hitbox, overlay
+- [x] No hard-coded `60.0` in PlayerController
+- [x] STA `resources.tick` + jab on ASM
+- [x] No damage calc in scene; no Cursor-authored `core/` edits
 
 ## Tests run
 
 ```
 godot --headless --path . --script tests/run_all.gd
-Suites: 17, failures: 0
+Suites: 21, failures: 0
 ```
-
-## Acceptance (Claude Msg 145)
-
-- [x] ASM ↔ AnimationTree (capsule placeholder)
-- [x] Hitbox only during ActionDef active; one hit per target per window
-- [x] PoiseTracker in CombatActor → `defender_in_break` + `CombatBus.poise_broken`
-- [x] Hit-stop 0.06s in data; debug overlay phase + target poise
-- [x] Headless: active tick gate, no multi-hit, break→≥critical, hit-stop does not skew FSM
-- [x] No damage calc in scene; no `core/` edits
-
-## Approve follow-ups (WP-2.2)
-
-- [x] STA `resources.tick` with ASM
-- [x] `action_hz` from combat_rules
-- [x] Jab on ASM
-- [ ] `spend_sta_for_test` still present for WP-2.2 tests (drain via real actions optional later)
-- [ ] `phase_tick()` contract still needs CORE — scenes count physics ticks since active
-
-## Assumptions (asked LEAD; proceeded with documented reading)
-
-- Hit-stop = visual/AnimationTree pause only; ASM.tick uses unscaled physics delta.
-- `hit_stop_sec` extra key on `combat_rules.json` (DefRegistry ignores unknown keys).
 
 ## Out of scope
 
-- WP-2.3 / 2.12 / 2.9 / 2.10 (queued after this PR opens)
-- Real animation assets (WP-A.1)
-- `core/` `phase_tick()` contract
+- WP-2.3 / 2.12 / 2.9 scene nodes / 2.10 HUD
+- Real animation assets beyond placeholder (WP-A.1 assets may already be on main)

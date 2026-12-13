@@ -1,5 +1,5 @@
 ## Capsule player: WP-2.2 locomotion + WP-2.8 jab via ActionStateMachine (same as dodge).
-## Hitbox enabled only while ASM phase == active for an attack action (ActionDef hitbox).
+## Hitbox enabled only while ASM phase == active for jab (driven by action_id/phase_tick).
 extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
@@ -11,7 +11,6 @@ var _weapon_id: StringName = &"muay"
 var _action_id: StringName = &"muay_punch_jab"
 var _hitbox_size: Vector3 = Vector3(0.8, 1.0, 1.0)
 var _hitbox_offset: Vector3 = Vector3(0.0, 1.0, 0.7)
-var _attack_active_ticks: int = -1
 var _punching: bool = false
 
 
@@ -36,8 +35,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	if _punching and get_phase() == &"active":
-		_attack_active_ticks += 1
+	_sync_hitbox_from_asm()
 
 
 ## Public entry for play and headless tests (one press → one ASM jab / one active window).
@@ -48,7 +46,6 @@ func request_punch() -> bool:
 		return false
 	if get_phase() != &"idle":
 		return false
-	_attack_active_ticks = -1
 	var started: bool = combat_actor.start_action(_action_id)
 	if not started:
 		return false
@@ -59,45 +56,47 @@ func request_punch() -> bool:
 func get_phase() -> StringName:
 	if combat_actor == null:
 		return &"idle"
+	var aid: StringName = combat_actor.get_current_action_id()
 	var phase: StringName = combat_actor.get_action_phase()
-	if _punching or (_current_action_is_jab() and phase != &"idle"):
+	if _punching or aid == _action_id:
 		return phase
 	return &"idle"
 
 
+## ASM phase_tick during jab active (no scene physics counter).
 func get_attack_active_ticks() -> int:
-	return _attack_active_ticks
+	if combat_actor == null:
+		return 0
+	if combat_actor.get_current_action_id() != _action_id:
+		return 0
+	if combat_actor.get_action_phase() != &"active":
+		return 0
+	return combat_actor.get_phase_tick()
 
 
 func is_hitbox_monitoring() -> bool:
 	return hitbox != null and hitbox.monitoring
 
 
+func _sync_hitbox_from_asm() -> void:
+	if combat_actor == null or hitbox == null:
+		return
+	var aid: StringName = combat_actor.get_current_action_id()
+	var phase: StringName = combat_actor.get_action_phase()
+	var want := aid == _action_id and phase == &"active"
+	if hitbox.monitoring != want:
+		hitbox.set_window_active(want)
+	_punching = aid == _action_id and phase != &"idle"
+
+
 func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName) -> void:
 	if combat_actor != null and actor_id != combat_actor.actor_id:
 		return
 	if action_id == _dodge_id:
-		# Dodge never opens the strike hitbox.
 		return
-	if action_id != _action_id:
-		# Other non-jab actions: still gate hitbox on active if they carry a hitbox def later.
-		pass
-	var is_jab := action_id == _action_id
-	if is_jab:
+	if action_id == _action_id:
 		_punching = phase != &"idle"
-		if phase == &"active":
-			_attack_active_ticks = -1
-			hitbox.set_window_active(true)
-		else:
-			hitbox.set_window_active(false)
-		if phase == &"idle":
-			_attack_active_ticks = -1
-
-
-func _current_action_is_jab() -> bool:
-	if combat_actor == null:
-		return false
-	return combat_actor.get_current_action_id() == _action_id
+		hitbox.set_window_active(phase == &"active")
 
 
 func _on_hit_hurtbox(hurtbox: Area3D) -> void:

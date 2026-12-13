@@ -1,12 +1,13 @@
 ## WP-2.2: CharacterBody3D walk / sprint / dodge / facing.
 ## Movement from data/defs/movement/player.json (movement@1).
-## Dodge through CombatActor → ActionStateMachine (dodge_roll); i-frames on hurtbox.
+## Dodge through CombatActor → ActionStateMachine (dodge_roll); i-frames via ASM phase_tick.
 ## Click-to-move stays WP-2.12; camera follow WP-2.3.
 class_name PlayerController
 extends CharacterBody3D
 
 const MOVE_PATH := "res://data/defs/movement/player.json"
 const DODGE_ACTION_PATH := "res://data/defs/actions/dodge_roll.json"
+const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 const Rounding = preload("res://core/math/rounding.gd")
 
 signal dodge_started
@@ -43,7 +44,6 @@ var _iframe_to_tick: int = 0
 
 var _dodge_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _dodge_speed: float = 0.0
-var _active_physics_ticks: int = -1
 var _last_action_phase: StringName = &"idle"
 var _dodging: bool = false
 
@@ -60,6 +60,7 @@ func _ready() -> void:
 	if collision_mask == 0:
 		collision_mask = PhysicsLayers.WORLD
 	_bind_combat_actor()
+	_recompute_iframe_ticks()
 	_bind_hurtbox()
 
 
@@ -69,7 +70,6 @@ func _physics_process(delta: float) -> void:
 		_combat_actor.tick_actions(delta)
 	_sync_phase_from_asm()
 	if _dodging and get_dodge_phase() == &"active":
-		_active_physics_ticks += 1
 		velocity.x = _dodge_dir.x * _dodge_speed
 		velocity.z = _dodge_dir.z * _dodge_speed
 		_apply_iframe_hurtbox()
@@ -119,17 +119,34 @@ func get_dodge_phase() -> StringName:
 
 
 func is_invulnerable() -> bool:
-	if get_dodge_phase() != &"active" or _active_physics_ticks < 0:
+	if get_dodge_phase() != &"active":
 		return false
-	return _active_physics_ticks >= _iframe_from_tick and _active_physics_ticks < _iframe_to_tick
+	if _combat_actor == null or _combat_actor.get_current_action_id() != _dodge_id:
+		return false
+	var t: int = _combat_actor.get_phase_tick()
+	return t >= _iframe_from_tick and t < _iframe_to_tick
 
 
 func get_iframe_tick_window() -> Vector2i:
 	return Vector2i(_iframe_from_tick, _iframe_to_tick)
 
 
+## ASM phase_tick while dodge active (replaces scene physics-tick counting).
+func get_phase_tick() -> int:
+	if _combat_actor == null:
+		return 0
+	return _combat_actor.get_phase_tick()
+
+
+func get_phase_length_ticks() -> int:
+	if _combat_actor == null:
+		return 0
+	return _combat_actor.get_phase_length_ticks()
+
+
+## Compat alias for WP-2.2 tests — now ASM phase_tick, not physics frames.
 func get_active_physics_ticks() -> int:
-	return _active_physics_ticks
+	return get_phase_tick()
 
 
 func is_hurtbox_monitorable() -> bool:
@@ -155,20 +172,20 @@ func request_dodge(dir: Vector3 = Vector3.ZERO) -> bool:
 	else:
 		horizontal = horizontal.normalized()
 	_dodge_dir = horizontal
-	var travel_time := maxf(_dodge_active_sec, 0.001)
-	# Prefer ASM-quantised active length; Hz from combat_rules via CombatActor (not hard-coded 60).
 	var hz := _action_hz()
+	if hz <= 0.0:
+		push_error("PlayerController: action_hz missing from combat_rules")
+		return false
+	# Prefer ASM-quantised active length (round_away(active_sec * action_hz)).
 	var active_ticks := maxi(1, Rounding.round_away(_dodge_active_sec * hz))
-	travel_time = float(active_ticks) / hz
+	var travel_time := float(active_ticks) / hz
 	_dodge_speed = dodge_distance / travel_time
-	_active_physics_ticks = -1
 	var started: bool = _combat_actor.start_action(_dodge_id)
 	if not started:
 		return false
 	_dodging = true
 	_last_action_phase = _combat_actor.get_action_phase()
 	return true
-
 
 
 func _bind_combat_actor() -> bool:
@@ -185,6 +202,7 @@ func _bind_combat_actor() -> bool:
 		return false
 	if not _combat_actor.action_phase_changed.is_connected(_on_action_phase_changed):
 		_combat_actor.action_phase_changed.connect(_on_action_phase_changed)
+	_recompute_iframe_ticks()
 	return true
 
 
@@ -218,13 +236,15 @@ func _on_action_phase_changed(_actor: StringName, action_id: StringName, phase: 
 	_last_action_phase = phase
 	if phase == &"windup":
 		_dodging = true
-		_active_physics_ticks = -1
 		dodge_started.emit()
 	elif phase == &"active":
-		_active_physics_ticks = -1
+		# Prefer live ASM active length for travel once active is entered.
+		var len_ticks: int = _combat_actor.get_phase_length_ticks() if _combat_actor != null else 0
+		var hz := _action_hz()
+		if len_ticks > 0 and hz > 0.0:
+			_dodge_speed = dodge_distance / (float(len_ticks) / hz)
 	elif phase == &"idle":
 		_dodging = false
-		_active_physics_ticks = -1
 		_set_hurtbox_vulnerable(true)
 		dodge_finished.emit()
 
@@ -233,14 +253,14 @@ func _sync_phase_from_asm() -> void:
 	if _combat_actor == null:
 		return
 	var phase: StringName = _combat_actor.get_action_phase()
-	if phase != _last_action_phase:
-		# Bus may already have emitted; keep local dodge flag coherent.
-		if phase == &"idle" and _dodging:
-			_dodging = false
-			_active_physics_ticks = -1
-			_set_hurtbox_vulnerable(true)
-			dodge_finished.emit()
-		_last_action_phase = phase
+	var aid: StringName = _combat_actor.get_current_action_id()
+	if aid == _dodge_id or _dodging:
+		if phase != _last_action_phase:
+			if phase == &"idle" and _dodging:
+				_dodging = false
+				_set_hurtbox_vulnerable(true)
+				dodge_finished.emit()
+			_last_action_phase = phase
 
 
 func _apply_iframe_hurtbox() -> void:
@@ -394,14 +414,26 @@ func _load_dodge_action() -> void:
 	if typeof(iframe) == TYPE_DICTIONARY:
 		_iframe_from = float(iframe.get("from", 0.0))
 		_iframe_to = float(iframe.get("to", _dodge_active_sec))
+	_recompute_iframe_ticks()
+
+
+func _recompute_iframe_ticks() -> void:
 	var hz := _action_hz()
+	if hz <= 0.0:
+		return
 	_iframe_from_tick = Rounding.round_away(_iframe_from * hz)
 	_iframe_to_tick = Rounding.round_away(_iframe_to * hz)
 
 
+## action_hz from CombatActor / combat_rules.json — never a hard-coded 60.0 literal.
 func _action_hz() -> float:
 	if _combat_actor != null:
 		var hz := _combat_actor.get_action_hz()
 		if hz > 0.0:
 			return hz
-	return 60.0
+	if not FileAccess.file_exists(COMBAT_RULES_PATH):
+		return 0.0
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(COMBAT_RULES_PATH))
+	if typeof(data) != TYPE_DICTIONARY:
+		return 0.0
+	return float(data.get("action_hz", 0))
