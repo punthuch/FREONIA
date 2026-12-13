@@ -43,7 +43,7 @@ Action combat แบบ direct control (ไม่ใช่ click-to-move) มุ
 - **Input buffer** 0.20 วิ: กดล่วงหน้าระหว่าง recovery ได้
 - **Cancel window**: ช่วงท้าย active/ต้น recovery ต่อคอมโบได้; dodge ยกเลิก recovery ได้เสมอ (แลก STA)
 - **Combo**: ลำดับตระกูล 3 ครั้งภายใน 0.6 วิ/ครั้ง ตรงกับตาราง combo (เช่น A,A,D → วานรทะลวงฟ้า)
-- **Dodge**: i-frame 0.25 วิ, ระยะ 3 ม., STA 20 (ร่าง); perfect dodge (โดนพอดีช่วง i-frame 0.1 วิแรก) ให้ strike ถัดไปเป็น perfect
+- **Dodge**: i-frame 0.25 วิ, ระยะ 4 ม. ตลอด active, STA ตาม `dodge_roll.json` (ร่าง; ค่าจริงอยู่ใน `data/defs/actions/dodge_roll.json` และ `data/defs/movement/player.json`, LEAD 2026-12-13 ตาม WP-2.2); perfect dodge (โดนพอดีช่วง i-frame 0.1 วิแรก) ให้ strike ถัดไปเป็น perfect
 - **Guard/Parry**: กดค้าง = guard x0.6 ใช้ STA ต่อการรับ; กดภายใน 0.15 วิก่อนโดน = perfect parry (0 ดาเมจ + เปิดช่องโหว่)
 - **Hit-stop** 50–90 ms ตามคุณภาพ + screen shake เบา (ปิดได้ในตั้งค่า)
 
