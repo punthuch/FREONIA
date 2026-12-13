@@ -1,0 +1,4 @@
+{"schema":"dialogue@1","id":"dlg_warrior_lesson_intro","nodes":[
+  {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WL_INTRO_001","next":"n2"},
+  {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WL_INTRO_002A","next":"n3"},{"text_key":"DLG_WL_INTRO_002B","next":"n3","set_flag":"teased_teacher"}]},
+  {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WL_INTRO_003","action":"start_quest_step:punch"}]}

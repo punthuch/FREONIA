@@ -1,0 +1,1 @@
+{"schema":"trial@1","id":"trial_spar_dummy","label_key":"TRIAL_SPAR_DUMMY","condition":{"event":"combat_event","filter":{"broke_poise":true,"attacker":"player","defender":"training_dummy"},"count":1},"time_limit":120}

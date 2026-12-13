@@ -1,0 +1,3 @@
+{"schema":"dialogue@1","id":"dlg_warrior_lesson_done","nodes":[
+  {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WL_DONE_001","next":"n2"},
+  {"id":"n2","speaker":"npc_teacher_warrior","text_key":"DLG_WL_DONE_002"}]}
