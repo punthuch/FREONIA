@@ -6,6 +6,7 @@ const QUALITY_ORDER: Array[StringName] = [&"glancing", &"normal", &"critical", &
 
 static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 	if ctx == null or defs == null or ctx.rng == null or ctx.defender_armor < 0 or ctx.defender_barrier < 0: return null
+	if not is_finite(ctx.attacker_damage_mult) or ctx.attacker_damage_mult < 0.0: return null
 	var rules := defs.combat_rules
 	if not defs.skills.has(ctx.skill_id) or rules.is_empty(): return null
 	if not rules.quality.has(ctx.quality_hint) or not rules.defense.has(ctx.defense_state): return null
@@ -28,6 +29,7 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 		raw = attack * skill.multiplier + skill.flat
 		raw *= rules.quality[result.quality]
 		if ctx.assisted: raw *= rules.assist_multiplier
+		raw *= ctx.attacker_damage_mult
 		raw *= _element_factor() * _resistance_factor() * rules.defense[defense]
 		raw *= rules.armor_constant / (float(rules.armor_constant) + ctx.defender_armor)
 		result.poise_damage = Rounding.round_away(skill.poise_damage)
