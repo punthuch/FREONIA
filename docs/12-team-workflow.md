@@ -17,7 +17,8 @@
 | `docs/`, `data/content/` | LEAD | ข้อมูลเควส บทสนทนา (เมื่อมีเนื้อหา) |
 | `data/defs/` (schema + ค่า) | LEAD อนุมัติ, CORE แก้ได้ | เปลี่ยน schema = contract change |
 | `core/`, `tests/`, `tools/` | CORE | |
-| `game/`, `ui/`, `scenes/`, `assets/` | SCENE | |
+| `game/`, `ui/`, `scenes/` | SCENE | |
+| `assets/` | CODEX (ออกแบบภาพ) | Visual asset design: CODEX (owner decision 2026-12-14); scene integration: CURSOR |
 | `project.godot` | SCENE | CORE แก้ได้เฉพาะ autoload ของ core โดยระบุใน PR |
 | `core/contracts/` | LEAD | interface ร่วม (ดู 13) แก้ผ่าน PR "contract:" เท่านั้น |
 

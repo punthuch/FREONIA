@@ -5,6 +5,6 @@
 /.github/workflows/ @codex
 /scenes/      @cursor
 /ui/          @cursor
-/assets/      @cursor
+/assets/      @codex
 /docs/        @claude
 /data/        @claude
