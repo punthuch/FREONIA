@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "burn", "label_key": "STATUS_BURN", "duration_sec": 4, "max_stacks": 1, "refresh": "refresh", "tags": ["debuff", "dot"], "dot": {"per_stack": 4, "tick_sec": 1}}

@@ -59,3 +59,12 @@ Q-13 (open, P4, WP-4.R): Reaction rules as implemented (draft):
 - **Multi-element hits:** a hit triggers at most one reaction. Its components are applied in order.
 - **Bonus damage:** bonus_pct × the triggering hit's final damage (already mitigated), applied by the scene.
 - **Reaction effects:** their bonus and status numbers are placeholders, because docs/03 names the reactions but not their effects. Owner to confirm or replace.
+
+Q-14 (open, P4, WP-4.S): Status rules as implemented (draft):
+- **Stacking:** only bleed (up to 5) and poison (up to 10) stack. Modifiers do not scale with stacks.
+- **Immunity after expiry:** stun gives 2 s of immunity after it ends naturally.
+- **PvP diminishing returns:** they run per group (slow, stun, fear, seal, root) in a 15 s window: ×1, ×0.5, ×0.25, then immune.
+- **PvE:** there are no diminishing returns.
+- **Fear:** sets no_act and feared. The scene moves the actor away.
+- **DoT:** DoT amounts are flat numbers. Who applies them, and whether armor applies, is left to the scene. Proposed: DoT ignores armor and barrier-first is TBD.
+- **Placeholders:** Thai labels (เผาไหม้, เลือดออก, พิษ, เชื่องช้า, เสียหลัก, มึนงง, หวาดกลัว, คำสาป, ผนึก, ตรึง, เกราะแตก, อ่อนแรง) and all numbers are placeholders for owner review.

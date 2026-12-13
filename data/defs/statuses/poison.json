@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "poison", "label_key": "STATUS_POISON", "duration_sec": 8, "max_stacks": 10, "refresh": "stack", "tags": ["debuff", "dot"], "dot": {"per_stack": 2, "tick_sec": 1}}

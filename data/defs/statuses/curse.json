@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "curse", "label_key": "STATUS_CURSE", "duration_sec": 10, "max_stacks": 1, "refresh": "refresh", "tags": ["debuff", "curse"], "modifiers": {"heal_received_pct": -0.5}}

@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "weaken", "label_key": "STATUS_WEAKEN", "duration_sec": 5, "max_stacks": 1, "refresh": "refresh", "tags": ["debuff"], "modifiers": {"damage_dealt_pct": -0.2}}
