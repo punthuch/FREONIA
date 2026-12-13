@@ -186,5 +186,12 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
+### Dialogue/quest UI (WP-3.5, ui/dialogue + ui/quest)
+- `TalkDirector.setup(quests, quest_rows, dialogue_rows)` → `talk_to(npc_id) -> DialogueRunner` (null = nothing to say) and `dialogue_for(npc_id)`.
+- `DialogueBox.open(runner, {speaker_id: label_key})` with `advance()`, `choose(i)`, `is_open()` and signal `closed(id)`.
+- `QuestTracker.bind(quests, quest_rows, trial_rows, {npc_id: label_key}, bus)` and `bind_trial(trial_runner)`.
+- `InteractPrompt.show_for(npc_id, name_key)` and `hide_prompt()`.
+- UI keys: `UI_SPEAKER_PLAYER`, `UI_DIALOGUE_CONTINUE`, `UI_INTERACT_TALK` ({key},{name}), `UI_OBJ_TALK` ({npc}), `UI_OBJ_TRIAL` ({trial},{count},{total}).
+
 ## Localization
 ข้อความทุกบรรทัดใช้ key (`DLG_*`, `SKILL_*`, `UI_*`) ใน `data/content/localization/strings.csv` คอลัมน์ `keys,th,en` ไทยคือภาษาหลัก
