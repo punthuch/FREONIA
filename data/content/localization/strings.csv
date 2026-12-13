@@ -1,0 +1,23 @@
+keys,th,en
+NPC_TEACHER_WARRIOR,ครูมวย,Muay Teacher
+LOC_TRAINING_YARD,ลานฝึกมวยประจำหมู่บ้าน,Village Training Yard
+ENEMY_TRAINING_DUMMY,หุ่นฝึก,Training Dummy
+QUEST_WARRIOR_FIRST_LESSON,บทเรียนจากครูมวย,Lessons from the Muay Teacher
+TRIAL_PUNCH_BASIC_5,ออกหมัดเข้าเป้า,Land Your Punches
+TRIAL_PARRY_3,ฝึกปัดป้อง,Parry Practice
+TRIAL_COMBO_MONKEY_SKY,ท่าต่อเนื่องแรก: วานรทะลวงฟ้า,First Combo: Monkey Sky
+TRIAL_SPAR_DUMMY,ประลองกับหุ่นฝึก,Spar with the Dummy
+DLG_WL_INTRO_001,มาถึงลานฝึกแล้วหรือ ถ้าอยากเรียนมวย ต้องเริ่มจากหมัดก่อน,"So you've come to the training yard. If you want to learn muay, you start with your fists."
+DLG_WL_INTRO_002A,ขอฝากตัวเป็นศิษย์ด้วย,Please take me as your student.
+DLG_WL_INTRO_002B,ต้องเริ่มจากหมัดจริง ๆ หรือ,Do I really have to start with punches?
+DLG_WL_INTRO_003,ออกหมัดใส่หุ่นฝึกให้เข้าเป้าห้าครั้ง แล้วอย่าลืมตั้งการ์ดไว้เสมอ,Land five punches on the training dummy. And always keep your guard up.
+DLG_WL_PARRY_001,หมัดใช้ได้ ต่อไปคือการปัดป้อง มวยที่ดีต้องรับให้เป็นก่อนจะรุก,"Your punches will do. Next is parrying. A good fighter learns to defend before attacking."
+DLG_WL_PARRY_002,หุ่นฝึกจะออกหมัดใส่เจ้า ปัดให้ทันจังหวะสามครั้ง,The dummy will strike at you. Parry it on time three times.
+DLG_WL_COMBO_001,รับเป็นแล้ว ทีนี้มาลองท่าต่อเนื่องท่าแรก วานรทะลวงฟ้า หมัด หมัด แล้วตามด้วยศอก,"You can defend now. Time for your first combo, Monkey Sky: punch, punch, then elbow."
+DLG_WL_COMBO_002,ทำให้ข้าดูสักครั้งกับหุ่นฝึก จังหวะต้องต่อเนื่อง อย่าเว้นนาน,Show me once on the dummy. Keep the rhythm going and don't pause too long.
+DLG_WL_SPAR_001,ดีมาก บททดสอบสุดท้ายคือการประลอง ตีหุ่นฝึกจนมันเสียหลักให้ได้ภายในเวลาที่กำหนด,Very good. The final test is a spar. Break the dummy's stance before time runs out.
+DLG_WL_SPAR_002A,เริ่มเลย,Let's begin.
+DLG_WL_SPAR_002B,ขอพักหายใจสักครู่,Let me catch my breath first.
+DLG_WL_SPAR_003,เมื่อพร้อมก็ก้าวเข้ามาในลาน,Step into the yard when you are ready.
+DLG_WL_DONE_001,เจ้าผ่านบทเรียนพื้นฐานของข้าแล้ว จงฝึกทุกวัน และอย่าทิ้งการ์ด,You have passed my basic lessons. Train every day and never drop your guard.
+DLG_WL_DONE_002,ก่อนออกสู้ทุกครั้ง อย่าลืมไหว้ครู,"And before every fight, remember the wai khru."

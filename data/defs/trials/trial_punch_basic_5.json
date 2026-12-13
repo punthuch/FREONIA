@@ -1,0 +1,1 @@
+{"schema":"trial@1","id":"trial_punch_basic_5","label_key":"TRIAL_PUNCH_BASIC_5","condition":{"event":"combat_event","filter":{"hit":true,"attacker":"player","defender":"training_dummy","skill":"basic"},"count":5},"time_limit":0}
