@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "stagger", "label_key": "STATUS_STAGGER", "duration_sec": 0.5, "max_stacks": 1, "refresh": "ignore", "tags": ["cc"], "flags": ["no_act"]}

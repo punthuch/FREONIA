@@ -48,3 +48,12 @@ Story, world and art direction (deferred). Training caps/reward authorization, r
 Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163 per hit against 839 HP versus 152 against 631 HP for balanced. Compare all builds against one fixed HP and armor target before changing the curve.
 
 Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.
+
+Q-14 (open, P4, WP-4.S): Status rules as implemented (draft):
+- **Stacking:** only bleed (up to 5) and poison (up to 10) stack. Modifiers do not scale with stacks.
+- **Immunity after expiry:** stun gives 2 s of immunity after it ends naturally.
+- **PvP diminishing returns:** they run per group (slow, stun, fear, seal, root) in a 15 s window: ×1, ×0.5, ×0.25, then immune.
+- **PvE:** there are no diminishing returns.
+- **Fear:** sets no_act and feared. The scene moves the actor away.
+- **DoT:** DoT amounts are flat numbers. Who applies them, and whether armor applies, is left to the scene. Proposed: DoT ignores armor and barrier-first is TBD.
+- **Placeholders:** Thai labels (เผาไหม้, เลือดออก, พิษ, เชื่องช้า, เสียหลัก, มึนงง, หวาดกลัว, คำสาป, ผนึก, ตรึง, เกราะแตก, อ่อนแรง) and all numbers are placeholders for owner review.

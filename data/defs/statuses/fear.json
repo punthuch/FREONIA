@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "fear", "label_key": "STATUS_FEAR", "duration_sec": 2, "max_stacks": 1, "refresh": "ignore", "tags": ["debuff", "cc"], "flags": ["no_act", "feared"], "pvp_dr": "fear"}

@@ -7,6 +7,18 @@ TRIAL_PUNCH_BASIC_5,ออกหมัดเข้าเป้า,Land Your Punc
 TRIAL_PARRY_3,ฝึกปัดป้อง,Parry Practice
 TRIAL_COMBO_MONKEY_SKY,ท่าต่อเนื่องแรก: วานรทะลวงฟ้า,First Combo: Monkey Sky
 TRIAL_SPAR_DUMMY,ประลองกับหุ่นฝึก,Spar with the Dummy
+STATUS_BURN,เผาไหม้,Burn
+STATUS_BLEED,เลือดออก,Bleed
+STATUS_POISON,พิษ,Poison
+STATUS_SLOW,เชื่องช้า,Slow
+STATUS_STAGGER,เสียหลัก,Stagger
+STATUS_STUN,มึนงง,Stun
+STATUS_FEAR,หวาดกลัว,Fear
+STATUS_CURSE,คำสาป,Curse
+STATUS_SEAL,ผนึก,Seal
+STATUS_ROOT,ตรึง,Root
+STATUS_ARMOR_BREAK,เกราะแตก,Armor Break
+STATUS_WEAKEN,อ่อนแรง,Weaken
 DLG_WL_INTRO_001,มาถึงลานฝึกแล้วหรือ ถ้าอยากเรียนมวย ต้องเริ่มจากหมัดก่อน,"So you've come to the training yard. If you want to learn muay, you start with your fists."
 DLG_WL_INTRO_002A,ขอฝากตัวเป็นศิษย์ด้วย,Please take me as your student.
 DLG_WL_INTRO_002B,ต้องเริ่มจากหมัดจริง ๆ หรือ,Do I really have to start with punches?

@@ -122,6 +122,19 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
  "poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
  "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
 
+// data/defs/statuses/<id>.json  (status@1, WP-4.S, draft numbers) — the 12 docs/03 statuses:
+{"schema":"status@1","id":"bleed","label_key":"STATUS_BLEED","duration_sec":6,"max_stacks":5,"refresh":"stack","tags":["debuff","dot","physical"],"dot":{"per_stack":3,"tick_sec":1}}
+{"schema":"status@1","id":"stun","label_key":"STATUS_STUN","duration_sec":2,"max_stacks":1,"refresh":"ignore","tags":["debuff","cc"],"flags":["no_move","no_act"],"immunity_sec":2,"pvp_dr":"stun"}
+// refresh: refresh (reset to full, never shorten) | stack (+1 up to max_stacks, reset duration) | extend (add, cap
+//   max_stacks × duration) | ignore (no reapply while active). tags drive cleanse() and set_immune(tag).
+// dot {per_stack, tick_sec}; modifiers {move_speed_pct|armor_pct|damage_dealt_pct|heal_received_pct: -1..1};
+// flags [no_move|no_act|no_skill|feared]; immunity_sec = immunity after natural expiry (not after remove/cleanse);
+// pvp_dr = diminishing-returns group, used only when the manager is in PvP mode.
+// data/defs/rules/status_rules.json {"schema":"status_rules@1","hz":60,"pvp_dr":{"window_sec":15,"steps":[1.0,0.5,0.25,0.0]}}
+// core/effects/effect_manager.gd EffectManager (one per actor): setup(rows, rules, actor_id, pvp), apply(id, source,
+//   duration_sec = data), remove, cleanse([ids or tags]), set_immune(id_or_tag), tick(delta) → whole 60 Hz step()s,
+//   can_move/can_act/can_use_skills/is_feared, modifier(key), signals applied/expired/removed/dot_tick(id, amount, source).
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
