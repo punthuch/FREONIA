@@ -9,5 +9,8 @@
   "sta_regen_delay":1.0,
   "resource_step":0.1,
   "action_hz":60,
-  "buffer_ticks":12
+  "buffer_ticks":12,
+  "mastery_cap":100,
+  "mastery_xp_base":10,
+  "mastery_xp_per_level":2
 }

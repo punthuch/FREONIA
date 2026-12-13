@@ -26,12 +26,14 @@ func load_defs(root: String = "res://data/defs") -> bool:
 		for key in ["multiplier", "flat", "poise_damage"]:
 			if not WeaponDef.numeric(skill.get(key)) or skill[key] < 0: return false
 		if floor(skill.poise_damage) != skill.poise_damage: return false
+		if skill.has("kind") and not SkillExecutor.valid_active(skill): return false
 		pending[skill.id] = skill
 	if not pending.has_all(["basic", "warrior_crocodile_tail"]): return false
 	for key in ["armor_constant", "assist_multiplier"]:
 		if not WeaponDef.numeric(rules.get(key)) or rules[key] <= 0: return false
 	if not _valid_table(rules.get("quality"), ["miss", "glancing", "normal", "critical", "weak_point", "perfect"]): return false
 	if not _valid_table(rules.get("defense"), ["none", "guard", "shield", "parry_window"]): return false
+	if not MasteryTrack.valid_rules(rules): return false
 	var combo_dir := root.path_join("combos")
 	if not DirAccess.dir_exists_absolute(combo_dir): return false
 	var combo_rows: Array = []
