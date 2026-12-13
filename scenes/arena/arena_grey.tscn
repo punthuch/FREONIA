@@ -1,7 +1,6 @@
-[gd_scene load_steps=17 format=3 uid="uid://carenagreybox001"]
+[gd_scene load_steps=16 format=3 uid="uid://carenagreybox001"]
 
 [ext_resource type="Script" path="res://scenes/arena/arena_grey.gd" id="1_arena"]
-[ext_resource type="Script" path="res://core/contracts/combat_bus.gd" id="2_bus"]
 [ext_resource type="Script" path="res://game/player/arena_player.gd" id="3_player"]
 [ext_resource type="Script" path="res://game/combat_nodes/combat_actor.gd" id="4_actor"]
 [ext_resource type="Script" path="res://game/combat_nodes/hitbox_area.gd" id="5_hitbox"]
@@ -44,9 +43,6 @@ height = 1.8
 
 [node name="ArenaGrey" type="Node3D"]
 script = ExtResource("1_arena")
-
-[node name="CombatBus" type="Node" parent="."]
-script = ExtResource("2_bus")
 
 [node name="Floor" type="StaticBody3D" parent="."]
 collision_layer = 1
