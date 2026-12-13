@@ -40,6 +40,8 @@ func _async_main() -> void:
 	await _check_no_multi_hit(player, bus)
 	await _check_break_then_critical(player, dummy)
 	await _check_hit_stop_does_not_skew_fsm(player, arena)
+	await _check_same_seed_quality_sequence(player, dummy)
+	await _check_event_tick_is_physics_frames(player, dummy)
 
 	if not _failed:
 		print("WP-2.8 anim/hitbox/poise/hit-stop tests passed")
@@ -154,9 +156,9 @@ func _check_break_then_critical(player: CharacterBody3D, dummy: Node3D) -> void:
 	if not defender.is_in_break():
 		_fail("defender not in break after poise drain")
 		return
-	if _poise_broken.is_empty():
-		# Relay may be async via signal; CombatActor should have emitted.
-		pass
+	# WP-2.8.1: CombatBus must relay poise_broken for the dummy.
+	if not _poise_broken.has(&"training_dummy"):
+		_fail("CombatBus.poise_broken missing training_dummy (got %s)" % str(_poise_broken))
 
 	_events.clear()
 	if not bool(player.call("request_punch")):
@@ -214,6 +216,58 @@ func _check_hit_stop_does_not_skew_fsm(player: CharacterBody3D, arena: Node3D) -
 	if bridge != null and bridge.has_method("is_visual_paused"):
 		# May already have ended if punch longer than remaining stop; just ensure API works.
 		bridge.call("is_visual_paused")
+
+
+func _check_same_seed_quality_sequence(player: CharacterBody3D, dummy: Node3D) -> void:
+	# WP-2.8.1: same rng_seed → identical quality sequence over 20 resolves.
+	var attacker: CombatActor = player.get_node("CombatActor") as CombatActor
+	var defender: CombatActor = dummy.get_node("CombatActor") as CombatActor
+	if attacker == null or defender == null:
+		_fail("CombatActor missing for seed test")
+		return
+	attacker.rng_seed = 42
+	var seq_a: Array[StringName] = _resolve_quality_sequence(attacker, defender, 20)
+	var seq_b: Array[StringName] = _resolve_quality_sequence(attacker, defender, 20)
+	if seq_a.is_empty() or seq_b.is_empty():
+		return
+	if seq_a != seq_b:
+		_fail("same seed quality sequences differ: %s vs %s" % [str(seq_a), str(seq_b)])
+
+
+func _resolve_quality_sequence(attacker: CombatActor, defender: CombatActor, count: int) -> Array[StringName]:
+	# Reset defender poise so defender_in_break starts the same each pass.
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/combat_rules.json"))
+	if not defender.poise.configure(defender.actor_id, defender.snapshot_attrs(), rules):
+		_fail("poise reconfigure failed for seed test")
+		return []
+	attacker.reset_rng_for_test()
+	var seq: Array[StringName] = []
+	for _i in count:
+		var r: CombatResult = attacker.resolve_against(defender, &"muay")
+		if r == null:
+			_fail("resolve_against null in seed sequence")
+			return []
+		seq.append(r.quality)
+	return seq
+
+
+func _check_event_tick_is_physics_frames(player: CharacterBody3D, dummy: Node3D) -> void:
+	var attacker: CombatActor = player.get_node("CombatActor") as CombatActor
+	var defender: CombatActor = dummy.get_node("CombatActor") as CombatActor
+	if attacker == null or defender == null:
+		_fail("CombatActor missing for tick test")
+		return
+	_events.clear()
+	await physics_frame
+	var before: int = Engine.get_physics_frames()
+	attacker.resolve_against(defender, &"muay")
+	var after: int = Engine.get_physics_frames()
+	if _events.is_empty():
+		_fail("no combat_event for physics tick check")
+		return
+	var tick: int = int(_events[0].tick)
+	if tick < before or tick > after:
+		_fail("event.tick=%d not in physics frame range [%d,%d]" % [tick, before, after])
 
 
 func _measure_punch_frames(player: CharacterBody3D) -> int:
