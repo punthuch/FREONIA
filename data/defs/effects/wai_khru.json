@@ -1,0 +1,10 @@
+{
+  "schema":"waikru@1",
+  "id":"wai_khru",
+  "label_key":"EFFECT_WAI_KHRU",
+  "ritual_sec":3,
+  "duration_sec":60,
+  "cooldown_sec":120,
+  "damage_pct":0.05,
+  "poise_bonus":10
+}

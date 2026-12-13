@@ -168,6 +168,14 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // equipment: stack 1, slot in ["hands"] (P3), weapon id, armor int >= 0, modifiers {ATTR: int} applied as
 //   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
 // data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)
+
+// data/defs/effects/wai_khru.json  (waikru@1, WP-3.10, approved by LEAD 2026-12-14)
+{"schema":"waikru@1","id":"wai_khru","label_key":"EFFECT_WAI_KHRU","ritual_sec":3,"duration_sec":60,"cooldown_sec":120,"damage_pct":0.05,"poise_bonus":10}
+// core/effects/wai_khru.gd (WaiKhru): start() begins the hold; release() or notify_hit(landed result) during the
+//   ritual cancels it (no buff, no cooldown). After ritual_sec the buff runs duration_sec and cooldown_sec starts.
+//   While active: scale_damage(result) multiplies the attacker's resolved damage by 1 + damage_pct (per component,
+//   rounded away from zero) and PoiseTracker.set_bonus(poise_bonus) raises the pool. Signals: ritual_started,
+//   ritual_cancelled(reason), buff_started, buff_ended. damage_pct in [0, 1], poise_bonus int >= 0.
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
