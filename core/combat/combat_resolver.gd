@@ -1,6 +1,8 @@
 class_name CombatResolver
 extends RefCounted
 
+const Rounding = preload("res://core/math/rounding.gd")
+
 static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 	if ctx == null or defs == null or ctx.defender_armor < 0: return null
 	var rules := defs.combat_rules
@@ -25,8 +27,8 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 		raw *= _element_factor() * _resistance_factor() * rules.defense[defense]
 		raw *= rules.armor_constant / (float(rules.armor_constant) + ctx.defender_armor)
 		if not is_finite(raw) or raw >= 9223372036854775808.0: return null
-		result.damage = maxi(0, roundi(raw - _absorbed()))
-		result.poise_damage = int(skill.poise_damage)
+		result.damage = maxi(0, Rounding.round_away(raw) - _absorbed())
+		result.poise_damage = Rounding.round_away(skill.poise_damage)
 	result.components = [{"type":kind, "element":&"neutral", "amount":result.damage}]
 	return result
 
@@ -37,5 +39,5 @@ static func _element_factor() -> float:
 static func _resistance_factor() -> float:
 	return 1.0
 
-static func _absorbed() -> float:
-	return 0.0
+static func _absorbed() -> int:
+	return 0

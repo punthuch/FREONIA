@@ -1,6 +1,8 @@
 class_name ActorResources
 extends RefCounted
 
+const Rounding = preload("res://core/math/rounding.gd")
+
 const MAX_KEYS := {&"hp":"max_hp", &"mp":"max_mp", &"sta":"max_stamina"}
 var dead: bool = false
 var _actor: StringName
@@ -53,7 +55,7 @@ func update_maxima(stats: Dictionary) -> bool:
 	for key in MAX_KEYS:
 		var limit: int = stats[MAX_KEYS[key]]
 		if limit == maximum(key): continue
-		var scaled := roundi(float(current(key)) / maximum(key) * limit)
+		var scaled := Rounding.round_away(float(current(key)) * limit / maximum(key))
 		_amounts[key] = maxi(1, scaled) if key == &"hp" and not dead else scaled
 		_maxima[key] = limit
 		if current(key) == limit: _fractions[key] = 0.0
@@ -102,7 +104,7 @@ func revive(ratio: Variant) -> bool:
 	if not dead or not WeaponDef.numeric(ratio) or ratio <= 0 or ratio > 1: return false
 	var old := _amounts.duplicate()
 	_amounts = _maxima.duplicate()
-	_amounts.hp = maxi(1, roundi(_maxima.hp * ratio))
+	_amounts.hp = maxi(1, Rounding.round_away(_maxima.hp * ratio))
 	dead = false
 	_remaining = 0.0
 	_elapsed = 0.0
