@@ -6,5 +6,6 @@ signal action_phase_changed(actor_id: StringName, action_id: StringName, phase: 
 signal combo_triggered(actor_id: StringName, combo_id: StringName)
 signal resource_changed(actor_id: StringName, res: StringName, current: int, maximum: int)
 signal actor_died(actor_id: StringName)
+signal poise_broken(actor_id: StringName)
 signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
