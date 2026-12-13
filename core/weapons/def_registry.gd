@@ -4,6 +4,7 @@ extends RefCounted
 var _weapons: Dictionary = {}
 var _divisor: float
 var skills: Dictionary = {}
+var combos: Dictionary = {}
 var combat_rules: Dictionary = {}
 
 func load_defs(root: String = "res://data/defs") -> bool:
@@ -31,10 +32,34 @@ func load_defs(root: String = "res://data/defs") -> bool:
 		if not WeaponDef.numeric(rules.get(key)) or rules[key] <= 0: return false
 	if not _valid_table(rules.get("quality"), ["miss", "glancing", "normal", "critical", "weak_point", "perfect"]): return false
 	if not _valid_table(rules.get("defense"), ["none", "guard", "shield", "parry_window"]): return false
-	if not configure(rules, rows): return false
+	var combo_dir := root.path_join("combos")
+	if not DirAccess.dir_exists_absolute(combo_dir): return false
+	var combo_rows: Array = []
+	for file in DirAccess.get_files_at(combo_dir):
+		if file.ends_with(".json"): combo_rows.append(_read(combo_dir.path_join(file)))
+	var accepted := parse_combos(combo_rows, pending)
+	if accepted.is_empty() or not configure(rules, rows): return false
+	combos = accepted
 	skills = pending
 	combat_rules = rules
 	return true
+
+static func parse_combos(rows: Array, available: Dictionary) -> Dictionary:
+	var seen := {}
+	var result := {}
+	for row in rows:
+		if not row is Dictionary or row.get("schema") != "combo@1": return {}
+		if not row.get("id") is String or row.id.is_empty() or result.has(row.id): return {}
+		if not available.has(row.get("result_skill")): return {}
+		if not WeaponDef.numeric(row.get("max_gap")) or row.max_gap <= 0: return {}
+		if not row.get("sequence") is Array or row.sequence.is_empty(): return {}
+		for family in row.sequence:
+			if family not in ["atk_a", "atk_b", "atk_c", "atk_d"]: return {}
+		var key := ",".join(row.sequence)
+		if seen.has(key): return {}
+		seen[key] = true
+		result[row.id] = row.duplicate(true)
+	return result
 
 func _valid_table(table: Variant, keys: Array) -> bool:
 	if not table is Dictionary or table.size() != keys.size(): return false
@@ -63,6 +88,7 @@ func configure(rules: Dictionary, rows: Array) -> bool:
 		pending[item.id] = item
 	_weapons = pending
 	skills = {}
+	combos = {}
 	combat_rules = {}
 	_divisor = rules.mastery_divisor
 	return true

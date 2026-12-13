@@ -1,0 +1,1 @@
+{"schema":"combo@1","id":"muay_elephant_quake","label_key":"COMBO_ELEPHANT_QUAKE","sequence":["atk_b","atk_c","atk_d"],"max_gap":0.6,"result_skill":"warrior_elephant_quake"}

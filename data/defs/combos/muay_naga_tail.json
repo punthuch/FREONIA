@@ -1,0 +1,1 @@
+{"schema":"combo@1","id":"muay_naga_tail","label_key":"COMBO_NAGA_TAIL","sequence":["atk_d","atk_c","atk_b"],"max_gap":0.6,"result_skill":"warrior_naga_tail"}

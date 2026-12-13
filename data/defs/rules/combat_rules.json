@@ -9,5 +9,5 @@
   "sta_regen_delay":1.0,
   "resource_step":0.1,
   "action_hz":60,
-  "buffer_ticks":9
+  "buffer_ticks":12
 }
