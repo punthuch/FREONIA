@@ -82,3 +82,6 @@ Suites: 22, failures: 0
 ## Open questions
 - item@1 is new; numbers are drafts. Only the "hands" slot exists for P3.
 - Weapon power of wraps is not modelled (weapon@1 handles muay power); wraps only give armor and attribute modifiers.
+
+## Update after LEAD ruling (2026-12-13)
+- item@1 approved and documented in docs/13 with inventory_rules@1 (merged latest main first).

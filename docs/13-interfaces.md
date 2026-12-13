@@ -157,6 +157,13 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 {"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"rank_trainee"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"rank_adept"}]}
 // Rank IDs (stable English, Thai labels) live in data/defs/rules/progression_rules.json (progression_rules@1):
 // rank_novice ศิษย์ใหม่, rank_trainee ผู้ฝึกวิชา, rank_adept ผู้ชำนาญ, rank_expert ผู้เชี่ยวชาญ, rank_teacher ครูวิชา, rank_grandmaster ปรมาจารย์
+
+// data/defs/items/*.json  (item@1, WP-3.6, approved by LEAD 2026-12-13)
+{"schema":"item@1","id":"hand_wraps_basic","label_key":"ITEM_HAND_WRAPS_BASIC","kind":"equipment","slot":"hands","weapon":"muay","stack":1,"armor":1,"modifiers":{"PWR":1}}
+{"schema":"item@1","id":"potion_heal_small","label_key":"ITEM_POTION_HEAL_SMALL","kind":"consumable","stack":20,"effect":{"heal_hp":50}}
+// equipment: stack 1, slot in ["hands"] (P3), weapon id, armor int >= 0, modifiers {ATTR: int} applied as
+//   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
+// data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
