@@ -1,0 +1,1 @@
+{"schema":"combo@1","id":"muay_tiger_pounce","label_key":"COMBO_TIGER_POUNCE","sequence":["atk_a","atk_b","atk_a"],"max_gap":0.6,"result_skill":"warrior_tiger_pounce"}
