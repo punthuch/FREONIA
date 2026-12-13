@@ -43,6 +43,13 @@ func _test_data() -> void:
 	var ids := rows.map(func(r: Dictionary) -> String: return r.id)
 	ids.sort()
 	check(ids == ["armor_break", "bleed", "burn", "curse", "fear", "poison", "root", "seal", "slow", "stagger", "stun", "weaken"], "12 statuses " + str(ids))
+	var reaction_ids: Array = ReactionDetector.STATUS_IDS.duplicate()
+	reaction_ids.sort()
+	check(ids == reaction_ids, "status ids match ReactionDetector.STATUS_IDS")
+	for f in DirAccess.get_files_at("res://data/defs/reactions"):
+		var reaction: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/reactions/" + f))
+		if reaction.has("status"): check(reaction.status.id in ids, "reaction status exists " + f)
+		for c in reaction.get("cleanse", []): check(c in ids, "cleanse id exists " + f)
 	var csv := FileAccess.get_file_as_string("res://data/content/localization/strings.csv")
 	for r in rows:
 		check(EffectManager.valid_def(r), "valid " + r.id)
