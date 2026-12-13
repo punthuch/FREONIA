@@ -84,3 +84,6 @@ Suites: 22, failures: 0
 - `class@1` and `teacher@1` are new minimal schemas; please add them to docs/13 or adjust.
 - `requires_trials` for the warrior teacher is empty (the first class needs no trial). trial_parry_3 is listed under `trials` and unlocks loadout slot 3 (WP-3.3).
 - Class rank (ศิษย์ใหม่ → ปรมาจารย์) source is not defined yet. Loadout.refresh takes the rank as input.
+
+## Update after LEAD ruling (2026-12-13)
+- class@1 and teacher@1 approved and documented in docs/13 (with the trial@1 filter keys), placed apart from the loadout example so this merges cleanly with WP-3.3.
