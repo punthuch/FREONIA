@@ -14,6 +14,8 @@ const ACTIONS_DIR := "res://data/defs/actions"
 const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 
 @export var actor_id: StringName = &"actor"
+## WP-2.8.1: per-actor RNG. 0 → hash(actor_id). Seeded once; advances across resolves.
+@export var rng_seed: int = 0
 
 var attributes: RefCounted
 var resources: RefCounted
@@ -23,7 +25,7 @@ var _defs: DefRegistry
 var _systems_ready: bool = false
 var _rules: Dictionary = {}
 var _current_action_id: StringName = &""
-var _resolve_count: int = 0
+var _rng: RandomNumberGenerator
 var _action_hz: float = 60.0
 var _hit_stop_sec: float = 0.06
 
@@ -184,6 +186,7 @@ func snapshot_attrs() -> Dictionary:
 
 ## Builds CombatContext and calls CombatResolver (WP-1.5b). Sets defender_in_break from PoiseTracker.
 ## skill_id defaults to basic; SCENE passes combo result_skill for finishing hits (LEAD WP-3.8 note).
+## WP-2.8.1: uses per-actor RNG seeded once; event.tick from Engine.get_physics_frames().
 func resolve_against(
 	defender: CombatActor,
 	weapon_id: StringName = &"muay",
@@ -201,10 +204,7 @@ func resolve_against(
 	ctx.skill_id = skill_id if skill_id != &"" else &"basic"
 	ctx.quality_hint = &"normal"
 	ctx.defense_state = &"none"
-	ctx.rng = RandomNumberGenerator.new()
-	_resolve_count += 1
-	# Keep seed=1 for the common case so existing scene tests stay stable; break floor still applies.
-	ctx.rng.seed = 1
+	ctx.rng = _ensure_rng()
 	ctx.assisted = false
 	ctx.defender_in_break = defender.is_in_break()
 
@@ -217,7 +217,7 @@ func resolve_against(
 		defender.poise.apply(result)
 
 	var event := CombatEvent.new()
-	event.tick = Time.get_ticks_msec()
+	event.tick = Engine.get_physics_frames()
 	event.context = ctx
 	event.result = result
 
@@ -239,6 +239,24 @@ func resolve_against(
 	if bus != null:
 		bus.combat_event.emit(event)
 	return result
+
+
+## WP-2.8.1: one RNG per actor, seeded once.
+func _ensure_rng() -> RandomNumberGenerator:
+	if _rng != null:
+		return _rng
+	_rng = RandomNumberGenerator.new()
+	var seed_value: int = rng_seed
+	if seed_value == 0:
+		seed_value = int(hash(actor_id))
+	_rng.seed = seed_value
+	return _rng
+
+
+## Test seam: reset per-actor RNG to the configured seed (or hash(actor_id) when 0).
+func reset_rng_for_test() -> void:
+	_rng = null
+	_ensure_rng()
 
 
 func _on_poise_broken(id: StringName) -> void:

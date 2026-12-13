@@ -62,20 +62,11 @@ func _async_main() -> void:
 		_finish()
 		return
 	var label: Label3D = floater.get_node_or_null("Label3D") as Label3D
-	var defs := DefRegistry.new()
-	if not defs.load_defs():
-		_fail("DefRegistry.load_defs failed")
-		_finish()
-		return
-	var resolved: CombatResult = CombatResolver.resolve(first.context, defs)
-	if resolved == null:
-		_fail("CombatResolver.resolve returned null for event context")
-		_finish()
-		return
-	if label == null or label.text != str(resolved.damage):
+	# Compare to the event result (do not re-resolve: per-actor RNG has already advanced).
+	if label == null or label.text != str(first.result.damage):
 		_fail(
 			"damage number '%s' != resolver result %d"
-			% [label.text if label != null else "<missing>", resolved.damage]
+			% [label.text if label != null else "<missing>", first.result.damage]
 		)
 		_finish()
 		return
