@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"dodge_roll","family":"move","weapon":"any",
+ "windup":0.02,"active":0.25,"recovery":0.13,
+ "cancel_into":[],"tags":["dodge","iframe"],
+ "cost":{"sta":15},"poise_damage":0,"hitbox":null,
+ "iframe":{"from":0.0,"to":0.25}}

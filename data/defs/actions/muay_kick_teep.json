@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"muay_kick_teep","family":"atk_b","weapon":"muay",
+ "windup":0.18,"active":0.10,"recovery":0.32,
+ "cancel_into":["atk_a","atk_d"],"tags":["attack"],
+ "cost":{"sta":8},"poise_damage":12,
+ "hitbox":{"shape":"box","size":[0.8,1,1.6],"offset":[0,0.9,1.0]}}
