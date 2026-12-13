@@ -42,6 +42,7 @@ var defender_id: StringName
 var attacker_attrs: Dictionary   # snapshot จาก CharacterAttributes.effective
 var defender_attrs: Dictionary
 var defender_armor: int = 0       # caller supplies derived plus equipment armor
+var defender_barrier: int = 0
 var weapon_id: StringName
 var skill_id: StringName         # &"basic" ถ้าไม่ใช่วิชา
 var mastery: int
@@ -54,6 +55,7 @@ var assisted: bool               # true เมื่อคอมโบมาจ�
 class_name CombatResult extends RefCounted
 var hit: bool
 var damage: int
+var barrier_absorbed: int = 0
 var quality: StringName          # glancing/normal/critical/weak_point/perfect
 var poise_damage: int
 var broke_poise: bool
