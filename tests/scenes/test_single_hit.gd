@@ -22,7 +22,7 @@ func _async_main() -> void:
 	await process_frame
 	await physics_frame
 
-	var bus: Node = arena.get_node("CombatBus")
+	var bus: Node = root.get_node("CombatBus")
 	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
 	if bus == null or player == null or not player.has_method("request_punch"):
 		_fail("Arena missing CombatBus or Player.request_punch")
