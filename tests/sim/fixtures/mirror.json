@@ -1,0 +1,307 @@
+{
+  "schema": "simfixture@1",
+  "source_commit": "f201b285135afb978f23fe077a5c73453707ee54",
+  "interval": 0.45,
+  "cases": [
+    {
+      "level": 1,
+      "build": "นักมวยพลัง (PWR)",
+      "attrs": {
+        "PWR": 10,
+        "SPD": 10,
+        "END": 10,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 2,
+      "weapon_power": 12,
+      "equipment": 3,
+      "hp": 190,
+      "armor": 8,
+      "damage": 21
+    },
+    {
+      "level": 1,
+      "build": "สมดุล",
+      "attrs": {
+        "PWR": 10,
+        "SPD": 10,
+        "END": 10,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 2,
+      "weapon_power": 12,
+      "equipment": 3,
+      "hp": 190,
+      "armor": 8,
+      "damage": 21
+    },
+    {
+      "level": 1,
+      "build": "สายถึก (END)",
+      "attrs": {
+        "PWR": 10,
+        "SPD": 10,
+        "END": 10,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 2,
+      "weapon_power": 12,
+      "equipment": 3,
+      "hp": 190,
+      "armor": 8,
+      "damage": 21
+    },
+    {
+      "level": 10,
+      "build": "นักมวยพลัง (PWR)",
+      "attrs": {
+        "PWR": 32,
+        "SPD": 17,
+        "END": 17,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 17,
+        "INS": 10
+      },
+      "mastery": 20,
+      "weapon_power": 30,
+      "equipment": 30,
+      "hp": 283,
+      "armor": 38,
+      "damage": 50
+    },
+    {
+      "level": 10,
+      "build": "สมดุล",
+      "attrs": {
+        "PWR": 16,
+        "SPD": 16,
+        "END": 15,
+        "FOC": 15,
+        "MND": 16,
+        "KNO": 16,
+        "DEX": 15,
+        "INS": 16
+      },
+      "mastery": 20,
+      "weapon_power": 30,
+      "equipment": 30,
+      "hp": 237,
+      "armor": 37,
+      "damage": 43
+    },
+    {
+      "level": 10,
+      "build": "สายถึก (END)",
+      "attrs": {
+        "PWR": 19,
+        "SPD": 10,
+        "END": 38,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 20,
+      "weapon_power": 30,
+      "equipment": 30,
+      "hp": 404,
+      "armor": 49,
+      "damage": 39
+    },
+    {
+      "level": 30,
+      "build": "นักมวยพลัง (PWR)",
+      "attrs": {
+        "PWR": 63,
+        "SPD": 29,
+        "END": 29,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 28,
+        "INS": 10
+      },
+      "mastery": 60,
+      "weapon_power": 70,
+      "equipment": 90,
+      "hp": 429,
+      "armor": 104,
+      "damage": 97
+    },
+    {
+      "level": 30,
+      "build": "สมดุล",
+      "attrs": {
+        "PWR": 30,
+        "SPD": 30,
+        "END": 29,
+        "FOC": 29,
+        "MND": 30,
+        "KNO": 29,
+        "DEX": 29,
+        "INS": 29
+      },
+      "mastery": 60,
+      "weapon_power": 70,
+      "equipment": 90,
+      "hp": 363,
+      "armor": 104,
+      "damage": 85
+    },
+    {
+      "level": 30,
+      "build": "สายถึก (END)",
+      "attrs": {
+        "PWR": 31,
+        "SPD": 10,
+        "END": 73,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 60,
+      "weapon_power": 70,
+      "equipment": 90,
+      "hp": 673,
+      "armor": 126,
+      "damage": 72
+    },
+    {
+      "level": 50,
+      "build": "นักมวยพลัง (PWR)",
+      "attrs": {
+        "PWR": 87,
+        "SPD": 36,
+        "END": 36,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 36,
+        "INS": 10
+      },
+      "mastery": 100,
+      "weapon_power": 110,
+      "equipment": 150,
+      "hp": 526,
+      "armor": 168,
+      "damage": 138
+    },
+    {
+      "level": 50,
+      "build": "สมดุล",
+      "attrs": {
+        "PWR": 38,
+        "SPD": 38,
+        "END": 37,
+        "FOC": 38,
+        "MND": 38,
+        "KNO": 38,
+        "DEX": 37,
+        "INS": 38
+      },
+      "mastery": 100,
+      "weapon_power": 110,
+      "equipment": 150,
+      "hp": 435,
+      "armor": 168,
+      "damage": 120
+    },
+    {
+      "level": 50,
+      "build": "สายถึก (END)",
+      "attrs": {
+        "PWR": 40,
+        "SPD": 10,
+        "END": 99,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 100,
+      "weapon_power": 110,
+      "equipment": 150,
+      "hp": 873,
+      "armor": 199,
+      "damage": 102
+    },
+    {
+      "level": 100,
+      "build": "นักมวยพลัง (PWR)",
+      "attrs": {
+        "PWR": 100,
+        "SPD": 77,
+        "END": 77,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 77,
+        "INS": 10
+      },
+      "mastery": 100,
+      "weapon_power": 210,
+      "equipment": 300,
+      "hp": 839,
+      "armor": 338,
+      "damage": 163
+    },
+    {
+      "level": 100,
+      "build": "สมดุล",
+      "attrs": {
+        "PWR": 59,
+        "SPD": 59,
+        "END": 59,
+        "FOC": 59,
+        "MND": 59,
+        "KNO": 59,
+        "DEX": 58,
+        "INS": 59
+      },
+      "mastery": 100,
+      "weapon_power": 210,
+      "equipment": 300,
+      "hp": 631,
+      "armor": 329,
+      "damage": 152
+    },
+    {
+      "level": 100,
+      "build": "สายถึก (END)",
+      "attrs": {
+        "PWR": 100,
+        "SPD": 10,
+        "END": 100,
+        "FOC": 10,
+        "MND": 10,
+        "KNO": 10,
+        "DEX": 10,
+        "INS": 10
+      },
+      "mastery": 100,
+      "weapon_power": 210,
+      "equipment": 300,
+      "hp": 1000,
+      "armor": 350,
+      "damage": 145
+    }
+  ]
+}
