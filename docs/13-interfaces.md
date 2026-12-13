@@ -68,10 +68,14 @@ var components: Array[Dictionary] # [{type, element, amount}]
 static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult
 
 # core/actions/action_state_machine.gd
+func setup(actor: StringName, resources: Object, emitter: Object, rules: Dictionary, rows: Array) -> bool  # rows = action@2 defs
 func start(action_id: StringName) -> bool          # false ถ้ายังไม่ cancel ได้ → เข้าบัฟเฟอร์
 func buffer(action_id: StringName) -> void
 func tick(delta: float) -> void                     # เรียกจาก _physics_process ที่ 60 Hz
 func phase() -> StringName
+func phase_tick() -> int                            # WP-2.8: tick ที่ผ่านไปในเฟสปัจจุบัน (0 ตอนเข้าเฟส และตอน idle)
+func phase_length_ticks() -> int                    # WP-2.8: ความยาวเฟสปัจจุบันเป็น tick จาก ActionDef (0 ตอน idle)
+func action_id() -> StringName                      # WP-2.8: action ที่กำลังเล่น (&"" ตอน idle)
 func can_cancel_into(action_id: StringName) -> bool
 
 # core/combo/combo_resolver.gd
