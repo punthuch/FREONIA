@@ -101,8 +101,8 @@ func _test_schema() -> void:
 	var base: Dictionary = defs.skills[String(CROC)].duplicate(true)
 	check(SkillExecutor.valid_active(base), "crocodile valid")
 	var bad := [
-		["kind", "passive"], ["mastery", ""], ["mastery", 3], ["cost", {}], ["cost", {"stamina":-1}],
-		["cost", {"stamina":1.5}], ["cost", {"hp":1}], ["cooldown", -1], ["cooldown", "4"],
+		["kind", "passive"], ["mastery", ""], ["mastery", 3], ["cost", {}], ["cost", {"sta":-1}],
+		["cost", {"sta":1.5}], ["cost", {"hp":1}], ["cost", {"stamina":15}], ["cost", {"mana":0}], ["cooldown", -1], ["cooldown", "4"],
 		["requires", {"class_level":5}], ["requires", {"class_level":5, "mastery":101}],
 		["requires", {"class_level":-1, "mastery":1}], ["timing", {"windup":0.3, "active":0, "recovery":0.4}],
 		["timing", {"windup":-0.1, "active":0.1, "recovery":0.4}], ["timing", null],
@@ -111,6 +111,24 @@ func _test_schema() -> void:
 		var row := base.duplicate(true)
 		row[item[0]] = item[1]
 		check(not SkillExecutor.valid_active(row), "reject %s=%s" % item)
+	# Old docs/03 cost keys give a clear rename message, and the registry reports it.
+	var legacy := base.duplicate(true)
+	legacy.cost = {"stamina":15, "mana":0}
+	check(SkillExecutor.active_error(legacy).contains("\"stamina\" was renamed to \"sta\""), "rename message")
+	check(SkillExecutor.active_error(base) == "", "no error for valid row")
+	var root := "user://wp26_defs"
+	for dir in ["weapons", "skills", "combos", "rules"]:
+		DirAccess.make_dir_recursive_absolute(root.path_join(dir))
+		for file in DirAccess.get_files_at("res://data/defs".path_join(dir)):
+			if not file.ends_with(".json"): continue
+			var text := FileAccess.get_file_as_string("res://data/defs".path_join(dir).path_join(file))
+			if file == "warrior_crocodile_tail.json": text = JSON.stringify(legacy)
+			var out := FileAccess.open(root.path_join(dir).path_join(file), FileAccess.WRITE)
+			out.store_string(text)
+			out.close()
+	var registry := DefRegistry.new()
+	check(not registry.load_defs(root) and registry.load_error.contains("renamed"), "registry rejects old keys")
+	check(defs.load_error == "", "live registry has no error")
 
 func _test_mastery() -> void:
 	var rules := defs.combat_rules

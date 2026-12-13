@@ -4,7 +4,8 @@ class_name SkillExecutor
 extends RefCounted
 
 const Rounding = preload("res://core/math/rounding.gd")
-const COST_KEYS := {"stamina": &"sta", "mana": &"mp"}
+const COST_KEYS := {"sta": &"sta", "mp": &"mp"}
+const RENAMED_COST_KEYS := {"stamina": "sta", "mana": "mp"}
 const TIMING_KEYS := ["windup", "active", "recovery"]
 
 var _skills := {}
@@ -79,19 +80,29 @@ func tick(delta: float) -> void:
 
 ## Schema for skills with "kind" (docs/03, docs/13). Only "active" is executable in P2.
 static func valid_active(skill: Dictionary) -> bool:
-	if skill.get("kind") != "active": return false
-	if not skill.get("mastery") is String or skill.mastery.is_empty(): return false
-	if not skill.get("cost") is Dictionary or skill.cost.is_empty(): return false
+	return active_error(skill).is_empty()
+
+## "" when valid, otherwise a readable reason (DefRegistry.load_error reports it).
+static func active_error(skill: Dictionary) -> String:
+	var id := str(skill.get("id", "?"))
+	if skill.get("kind") != "active": return "%s: kind must be \"active\"" % id
+	if not skill.get("mastery") is String or skill.mastery.is_empty(): return "%s: mastery must be a non-empty string" % id
+	if not skill.get("cost") is Dictionary or skill.cost.is_empty(): return "%s: cost must be a non-empty object" % id
 	for key in skill.cost:
-		if not COST_KEYS.has(key) or not _whole(skill.cost[key], 0): return false
-	if not WeaponDef.numeric(skill.get("cooldown")) or skill.cooldown < 0: return false
-	if not skill.get("requires") is Dictionary: return false
-	if not _whole(skill.requires.get("class_level"), 0) or not _whole(skill.requires.get("mastery"), 0): return false
-	if skill.requires.mastery > 100: return false
-	if not skill.get("timing") is Dictionary: return false
+		if RENAMED_COST_KEYS.has(key):
+			return "%s: cost key \"%s\" was renamed to \"%s\" (resource IDs are hp/mp/sta)" % [id, key, RENAMED_COST_KEYS[key]]
+		if not COST_KEYS.has(key): return "%s: unknown cost key \"%s\" (use sta or mp)" % [id, key]
+		if not _whole(skill.cost[key], 0): return "%s: cost.%s must be a whole number >= 0" % [id, key]
+	if not WeaponDef.numeric(skill.get("cooldown")) or skill.cooldown < 0: return "%s: cooldown must be >= 0" % id
+	if not skill.get("requires") is Dictionary: return "%s: requires must be an object" % id
+	if not _whole(skill.requires.get("class_level"), 0) or not _whole(skill.requires.get("mastery"), 0) \
+			or skill.requires.mastery > 100:
+		return "%s: requires.class_level >= 0 and requires.mastery 0..100 (whole numbers)" % id
+	if not skill.get("timing") is Dictionary: return "%s: timing must be an object" % id
 	for key in TIMING_KEYS:
-		if not WeaponDef.numeric(skill.timing.get(key)) or skill.timing[key] < 0: return false
-	return skill.timing.active > 0
+		if not WeaponDef.numeric(skill.timing.get(key)) or skill.timing[key] < 0: return "%s: timing.%s must be >= 0" % [id, key]
+	if skill.timing.active <= 0: return "%s: timing.active must be > 0" % id
+	return ""
 
 static func _whole(value: Variant, minimum: int) -> bool:
 	return WeaponDef.numeric(value) and value >= minimum and floor(value) == value

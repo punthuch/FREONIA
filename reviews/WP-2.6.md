@@ -110,5 +110,7 @@ scenes/, ui/, game/. Wiring the executor into CombatActor/FSM. Passive skills, m
 
 ## Open questions / decisions needed (→ docs/06)
 - A parried hit gives no mastery xp (treated as "not landed").
-- Skill cost keys follow docs/03 (`stamina`, `mana`) and map to ActorResources `sta`/`mp`; action defs use `sta`/`mp`. One naming should win later.
 - Combo result skills (monkey_sky etc.) have no kind/cost/cooldown yet, so the executor ignores them.
+
+## Update after LEAD rulings (2026-12-13)
+- Resource IDs are hp/mp/sta everywhere: skill@1 cost keys are now `sta`/`mp` (crocodile tail data, loader, docs/03, docs/13). Old `stamina`/`mana` keys are rejected; `SkillExecutor.active_error()` and `DefRegistry.load_error` give a readable reason (e.g. `cost key "stamina" was renamed to "sta"`). Tested in test_skills.

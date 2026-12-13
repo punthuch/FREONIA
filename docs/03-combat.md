@@ -25,4 +25,4 @@ Burn, bleed, poison, slow, stagger, stun, fear, curse, seal, root, armor break, 
 ## Timing
 Windup, active, recovery, cooldown. Draft total action durations: fists .35–.6s, single sword .55–.85, dual .4–.65, two-handed .9–1.4, spear .75–1.1, bow .8–1.2, firearm 1.5–2.5, ordinary spell .8–2, advanced spell 2–4. Cap speed effects; avoid unreadable animations. PvE/PvP share engine, separate configuration. PvP tuning TBD.
 ## Skill data example
-`warrior_crocodile_tail`: Thai จระเข้ฟาดหาง, mastery muay_thai, active, max level 10, impact/neutral, multiplier 1.8, poise damage 20, stamina 15, mana 0, windup .3, active .15, recovery .4, cooldown 4, class level 5, mastery 15, area radius 2, knockback 2. Draft only.
+`warrior_crocodile_tail`: Thai จระเข้ฟาดหาง, mastery muay_thai, active, max level 10, impact/neutral, multiplier 1.8, poise damage 20, cost sta 15, mp 0 (resource IDs hp/mp/sta), windup .3, active .15, recovery .4, cooldown 4, class level 5, mastery 15, area radius 2, knockback 2. Draft only.
