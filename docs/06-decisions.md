@@ -48,3 +48,5 @@ Story, world and art direction (deferred). Training caps/reward authorization, r
 Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163 per hit against 839 HP versus 152 against 631 HP for balanced. Compare all builds against one fixed HP and armor target before changing the curve.
 
 Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.
+
+Q-12 (open, P4, WP-4.E): docs/03's arrow "earth→water→fire→wind→earth" is implemented as "is strong against the next one": earth beats water, water beats fire, fire beats wind, wind beats earth. Same element (not neutral) gives 0.85. Neutral on either side gives 1. Elements in neither the cycle nor the same mutual pair (e.g. fire against divine) give 1. Owner to confirm the direction; it is data (combat_rules.elements.cycle) and can be reversed without code changes.

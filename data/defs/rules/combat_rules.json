@@ -16,5 +16,16 @@
   "mastery_cap":100,
   "mastery_xp_base":10,
   "mastery_xp_per_level":2,
-  "hit_stop_sec":0.06
+  "hit_stop_sec":0.06,
+  "elements":{
+    "list":["neutral","earth","water","fire","wind","divine","occult"],
+    "cycle":["earth","water","fire","wind"],
+    "mutual":[["divine","occult"]],
+    "advantage":1.25,
+    "reverse":0.8,
+    "same":0.85,
+    "other":1.0,
+    "resist_min":-0.5,
+    "resist_max":0.9
+  }
 }
