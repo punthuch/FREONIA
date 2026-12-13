@@ -144,18 +144,25 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   rewards: exp (int >= 0), mastery {id: int}, flags {flag: value}. Flags are applied by QuestRunner; exp/mastery are reported.
 // dialogue@1 actions: "start_quest_step:<step_id>" (starts the owning quest if needed, moves forward only).
 //   A node has text_key unless it has choices; choices have text_key, optional next and set_flag. Keys are UPPER_CASE.
+// WP-3.8 (LEAD 2026-12-14): quest@1 and trial@1 may carry label_key (title shown in the quest log/HUD).
+//   A talk step may carry "dialogue": the dialogue@1 id the scene opens for that step. The scene reads it from the
+//   current step BEFORE calling notify_talk; for a quest not yet started it uses steps[0].dialogue, whose final
+//   action starts the quest. The above is a short example. The shipped warrior_first_lesson has 4 lessons:
+//   talk_intro → punch (trial_punch_basic_5) → talk_parry → parry (trial_parry_3) → talk_combo →
+//   combo (trial_combo_monkey_sky, skill warrior_monkey_sky) → talk_spar → spar (trial_spar_dummy: break the
+//   dummy's poise within 120 s) → report. Dialogue files: data/content/dialogue/dlg_warrior_lesson_*.json.
 
 // data/defs/classes/class_warrior.json  (class@1, WP-3.2, approved by LEAD 2026-12-13)
 {"schema":"class@1","id":"class_warrior","label_key":"CLASS_WARRIOR","loadout":"warrior_loadout"}
 // id must start with "class_" (docs/07 IDs). loadout = loadout@1 id used while this class is active.
 
 // data/defs/teachers/npc_teacher_warrior.json  (teacher@1, WP-3.2, approved by LEAD 2026-12-13)
-{"schema":"teacher@1","id":"npc_teacher_warrior","label_key":"NPC_TEACHER_WARRIOR","class":"class_warrior","requires_trials":[],"trials":["trial_parry_3"]}
+{"schema":"teacher@1","id":"npc_teacher_warrior","label_key":"NPC_TEACHER_WARRIOR","class":"class_warrior","requires_trials":[],"trials":["trial_punch_basic_5","trial_parry_3","trial_combo_monkey_sky","trial_spar_dummy"]}
 // Teaches `class` once every requires_trials id is passed. `trials` = trials this teacher offers.
 // trial@1 filter keys: parried, hit, broke_poise (bool); quality, defender, attacker, skill (string). time_limit 0 = none.
 
 // data/defs/trials/trial_parry_3.json
-{"schema":"trial@1","id":"trial_parry_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
+{"schema":"trial@1","id":"trial_parry_3","label_key":"TRIAL_PARRY_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
 
 // data/defs/loadout/warrior_loadout.json
 {"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"rank_trainee"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"rank_adept"}]}

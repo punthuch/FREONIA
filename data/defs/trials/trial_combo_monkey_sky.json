@@ -1,0 +1,1 @@
+{"schema":"trial@1","id":"trial_combo_monkey_sky","label_key":"TRIAL_COMBO_MONKEY_SKY","condition":{"event":"combat_event","filter":{"hit":true,"attacker":"player","defender":"training_dummy","skill":"warrior_monkey_sky"},"count":1},"time_limit":0}

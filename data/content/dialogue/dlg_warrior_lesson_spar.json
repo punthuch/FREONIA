@@ -1,0 +1,4 @@
+{"schema":"dialogue@1","id":"dlg_warrior_lesson_spar","nodes":[
+  {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WL_SPAR_001","next":"n2"},
+  {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WL_SPAR_002A","next":"n3"},{"text_key":"DLG_WL_SPAR_002B","next":"n3"}]},
+  {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WL_SPAR_003","action":"start_quest_step:spar"}]}
