@@ -1,0 +1,12 @@
+{"schema":"quest@1","id":"warrior_first_lesson","label_key":"QUEST_WARRIOR_FIRST_LESSON","giver":"npc_teacher_warrior",
+ "steps":[
+  {"id":"talk_intro","type":"talk","target":"npc_teacher_warrior","dialogue":"dlg_warrior_lesson_intro"},
+  {"id":"punch","type":"trial","trial":"trial_punch_basic_5"},
+  {"id":"talk_parry","type":"talk","target":"npc_teacher_warrior","dialogue":"dlg_warrior_lesson_parry"},
+  {"id":"parry","type":"trial","trial":"trial_parry_3"},
+  {"id":"talk_combo","type":"talk","target":"npc_teacher_warrior","dialogue":"dlg_warrior_lesson_combo"},
+  {"id":"combo","type":"trial","trial":"trial_combo_monkey_sky"},
+  {"id":"talk_spar","type":"talk","target":"npc_teacher_warrior","dialogue":"dlg_warrior_lesson_spar"},
+  {"id":"spar","type":"trial","trial":"trial_spar_dummy"},
+  {"id":"report","type":"talk","target":"npc_teacher_warrior","dialogue":"dlg_warrior_lesson_done"}],
+ "rewards":{"exp":120,"mastery":{"muay_thai":5},"flags":{"learned_basic_muay":true}}}
