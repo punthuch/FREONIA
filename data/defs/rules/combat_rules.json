@@ -1,1 +1,8 @@
-{"schema":"rules@1","mastery_divisor":200}
+{
+  "schema":"rules@1",
+  "mastery_divisor":200,
+  "armor_constant":200,
+  "quality":{"miss":0,"glancing":0.5,"normal":1,"critical":1.5,"weak_point":1.75,"perfect":2},
+  "defense":{"none":1,"guard":0.6,"shield":0.35,"parry_window":0},
+  "assist_multiplier":0.9
+}

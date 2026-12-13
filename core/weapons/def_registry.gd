@@ -3,6 +3,8 @@ extends RefCounted
 
 var _weapons: Dictionary = {}
 var _divisor: float
+var skills: Dictionary = {}
+var combat_rules: Dictionary = {}
 
 func load_defs(root: String = "res://data/defs") -> bool:
 	var directory := root.path_join("weapons")
@@ -11,7 +13,37 @@ func load_defs(root: String = "res://data/defs") -> bool:
 	for file in DirAccess.get_files_at(directory):
 		if file.ends_with(".json"):
 			rows.append(_read(directory.path_join(file)))
-	return configure(_read(root.path_join("rules/combat_rules.json")), rows)
+	var rules := _read(root.path_join("rules/combat_rules.json"))
+	var skill_dir := root.path_join("skills")
+	if not DirAccess.dir_exists_absolute(skill_dir): return false
+	var pending := {}
+	for file in DirAccess.get_files_at(skill_dir):
+		if not file.ends_with(".json"): continue
+		var skill := _read(skill_dir.path_join(file))
+		if skill.get("schema") != "skill@1" or skill.get("id") != file.get_basename(): return false
+		if not skill.get("parryable") is bool: return false
+		for key in ["multiplier", "flat", "poise_damage"]:
+			if not WeaponDef.numeric(skill.get(key)) or skill[key] < 0: return false
+		if floor(skill.poise_damage) != skill.poise_damage: return false
+		pending[skill.id] = skill
+	if not pending.has_all(["basic", "warrior_crocodile_tail"]): return false
+	for key in ["armor_constant", "assist_multiplier"]:
+		if not WeaponDef.numeric(rules.get(key)) or rules[key] <= 0: return false
+	if not _valid_table(rules.get("quality"), ["miss", "glancing", "normal", "critical", "weak_point", "perfect"]): return false
+	if not _valid_table(rules.get("defense"), ["none", "guard", "shield", "parry_window"]): return false
+	if not configure(rules, rows): return false
+	skills = pending
+	combat_rules = rules
+	return true
+
+func _valid_table(table: Variant, keys: Array) -> bool:
+	if not table is Dictionary or table.size() != keys.size(): return false
+	for key in keys:
+		if not WeaponDef.numeric(table.get(key)) or table[key] < 0: return false
+	return true
+
+func damage_type(id: String) -> StringName:
+	return StringName(_weapons[id].damage_type) if _weapons.has(id) else &""
 
 func _read(path: String) -> Dictionary:
 	if not FileAccess.file_exists(path): return {}
@@ -30,6 +62,8 @@ func configure(rules: Dictionary, rows: Array) -> bool:
 		if item == null or pending.has(item.id): return false
 		pending[item.id] = item
 	_weapons = pending
+	skills = {}
+	combat_rules = {}
 	_divisor = rules.mastery_divisor
 	return true
 
