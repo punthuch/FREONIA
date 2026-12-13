@@ -39,7 +39,7 @@ Allocated values are deltas; allocation cost excludes training/master bonuses; p
 |---|---|---|
 | P-07 | Godot 4.4.x stable pinned, Forward+ renderer for the game (prototype used gl_compatibility) | ADR-001 |
 | P-08 | GitHub private repo + GitHub Actions CI as the shared workspace for Codex and Cursor | 12 |
-| P-09 | Controls per 09 (4 attack families on LMB/RMB/Q/E; Space dodge; Shift guard/parry) | 09 |
+| P-09 | ~~Controls per 09 (4 attack families on LMB/RMB/Q/E; Space dodge; Shift guard/parry)~~ **Superseded** by owner choice: hybrid click-to-move + Q/E/R/F (docs/09, Q-07) | 09 |
 
 ## Open
 Story, world and art direction (deferred). Training caps/reward authorization, respec costs, exact class loadout rules, attribute modifier caps, resource changes when maxima change (provisional: keep ratio), damage rounding (provisional: round once at end, ADR-003), elemental reaction stacking, PvP coefficients, creature ecology, full class trees for Hunter/Sorcerer/Sage/Artisan (WP-4.0), EXP curve, weapon power per level (sim assumed 10+2×level), weapon power curve (see Q-10), networking and platform release order. Do not treat bundled code as production-ready.
