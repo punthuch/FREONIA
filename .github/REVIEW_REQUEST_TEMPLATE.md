@@ -4,7 +4,7 @@
 - Depends on:
 
 ## What changed
-- 
+-
 
 ## Files changed (`git diff --stat main...HEAD`)
 ```
@@ -15,7 +15,7 @@
 ```
 
 ## Acceptance criteria (from docs/11) — check each
-- [ ] 
+- [ ]
 
 ## Out of scope / not touched
 
