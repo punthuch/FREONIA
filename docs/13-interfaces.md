@@ -41,6 +41,7 @@ var attacker_id: StringName
 var defender_id: StringName
 var attacker_attrs: Dictionary   # snapshot จาก CharacterAttributes.effective
 var defender_attrs: Dictionary
+var defender_armor: int = 0       # caller supplies derived plus equipment armor
 var weapon_id: StringName
 var skill_id: StringName         # &"basic" ถ้าไม่ใช่วิชา
 var mastery: int
