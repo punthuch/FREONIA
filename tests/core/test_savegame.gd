@@ -102,14 +102,50 @@ func _initialize() -> void:
 	# The valid other save applies fully.
 	check(b.save.load_data(other) and b.save.save_data() == other and b.attrs.effective("PWR") == 10, "valid other save")
 
-	# File I/O, written via a temp file.
+	# v1 migration: an attributes-only save becomes v2 with fresh other blocks.
+	var v1: Dictionary = a.attrs.save_data()
+	var m := world()
+	check(m.save.load_json(JSON.stringify(v1)), "v1 save migrates")
+	check(m.attrs.level() == 3 and m.progression.level() == 3 and m.progression.track.points == 0, "v1 level kept, exp 0")
+	check(m.attrs.effective("PWR") == 11 and m.classes.active == &"" and m.inventory.save_data().bag.is_empty(), "v1 attributes, empty rest")
+	check(m.loadout.is_unlocked(1) and not m.loadout.is_unlocked(2), "v1 default loadout")
+	var bad_v1: Dictionary = v1.duplicate(true)
+	bad_v1.level = 0
+	var m_before: Dictionary = m.save.save_data()
+	check(not m.save.load_data(bad_v1) and m.save.save_data() == m_before, "invalid v1 rejected atomically")
+
+	# File I/O: temp → old slot to .bak → temp to slot.
 	var path := "user://wp37_slot.json"
-	check(a.save.save_to(path) and not FileAccess.file_exists(path + ".tmp"), "save_to")
-	check(a.save.save_to(path), "overwrite")
+	for suffix in ["", ".tmp", ".bak"]: DirAccess.remove_absolute(path + suffix)
+	check(a.save.save_to(path) and not FileAccess.file_exists(path + ".tmp"), "first save")
 	var c := world()
 	check(c.save.load_from(path) and c.save.save_data() == saved, "load_from")
+	# Second save with a newer state keeps the previous one as .bak.
+	a.inventory.add(&"potion_heal_small")
+	var newer: Dictionary = a.save.save_data()
+	check(a.save.save_to(path) and FileAccess.file_exists(path + ".bak"), "overwrite keeps .bak")
+	check(c.save.load_from(path) and c.save.save_data() == newer, "newest loads")
+	# Interrupt each step of a third save: the last complete save (newer) must always load.
+	a.inventory.add(&"potion_heal_small")
+	for step in [0, 1, 2, 3]:
+		a.save._interrupt_after = step
+		check(not a.save.save_to(path), "interrupted at %d" % step)
+		var r := world()
+		check(r.save.load_from(path) and r.save.save_data() == newer, "after interruption %d the last good save loads" % step)
+		# Repair the files to the "newer" state for the next case.
+		a.save._interrupt_after = -1
+		DirAccess.remove_absolute(path + ".tmp")
+		if not FileAccess.file_exists(path): DirAccess.rename_absolute(path + ".bak", path)
+	# Corrupt slot falls back to .bak.
+	var good: Dictionary = c.save.save_data()
+	check(a.save.save_to(path), "save again")
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	f.store_string("{\"version\": 2, \"broken\"")
+	f.close()
+	var r2 := world()
+	check(r2.save.load_from(path) and r2.save.save_data() == good, "corrupt slot → .bak")
 	check(not c.save.load_from("user://missing_slot.json"), "missing file")
-	DirAccess.remove_absolute(path)
+	for suffix in ["", ".tmp", ".bak"]: DirAccess.remove_absolute(path + suffix)
 	check(not SaveGame.new().setup(null, null, null, null, null, null, known_skills), "bad setup")
 	check(SaveGame.new().save_data().is_empty() and not SaveGame.new().load_data(saved), "unconfigured")
 

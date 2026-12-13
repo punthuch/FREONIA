@@ -16,6 +16,8 @@ var _loadout: Loadout
 var _inventory: Inventory
 var _quests: QuestRunner
 var _known_skills: Callable
+## Test hook: stop save_to after this many steps (1 temp written, 2 old .bak removed, 3 slot moved to .bak).
+var _interrupt_after: int = -1
 
 ## known_skills: Callable returning the learned skill ids the loadout may hold.
 func setup(attrs: RefCounted, progression: CharacterProgression, classes: ClassBook, loadout: Loadout,
@@ -41,6 +43,7 @@ func save_data() -> Dictionary:
 		"quests": quest_state.quests, "flags": quest_state.flags}
 
 func load_data(data: Dictionary) -> bool:
+	if _attrs != null and _whole(data.get("version")) and int(data.version) == 1: data = _migrate_v1(data)
 	if _attrs == null or not _whole(data.get("version")) or int(data.version) != VERSION: return false
 	if data.size() != BLOCKS.size() + 1: return false
 	for key in BLOCKS:
@@ -62,6 +65,15 @@ func load_data(data: Dictionary) -> bool:
 		return false
 	return true
 
+## v1 saves held only the attributes document. Wrap it into v2 with fresh other blocks
+## (progression at the same level with 0 EXP); load_data then validates it like any v2 save.
+func _migrate_v1(v1: Dictionary) -> Dictionary:
+	return {"version": VERSION, "attributes": v1,
+		"progression": {"level": v1.get("level"), "exp": 0},
+		"classes": {"active": "", "levels": {}},
+		"loadout": {"id": String(_loadout.id), "unlocked": [], "equipped": {}},
+		"inventory": {"bag": {}, "equipped": {}}, "quests": {}, "flags": {}}
+
 func to_json() -> String:
 	return JSON.stringify(save_data(), "  ")
 
@@ -70,19 +82,31 @@ func load_json(text: String) -> bool:
 	if parser.parse(text) != OK or not parser.data is Dictionary: return false
 	return load_data(parser.data)
 
-## Writes atomically: temp file first, then rename over the target.
+## Crash-safe write: (1) write <slot>.tmp, (2) drop the old <slot>.bak, (3) move the current slot
+## to <slot>.bak, (4) move .tmp into the slot. At every point either the slot or .bak holds a
+## complete earlier save; load_from() falls back to .bak.
 func save_to(path: String) -> bool:
 	if _attrs == null: return false
 	var temp := path + ".tmp"
+	var backup := path + ".bak"
+	var text := to_json()
 	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null: return false
-	file.store_string(to_json())
+	file.store_string(text.left(text.length() / 2) if _interrupt_after == 0 else text)
 	file.close()
-	if FileAccess.file_exists(path) and DirAccess.remove_absolute(path) != OK: return false
+	if _interrupt_after in [0, 1]: return false
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup) and DirAccess.remove_absolute(backup) != OK: return false
+		if _interrupt_after == 2: return false
+		if DirAccess.rename_absolute(path, backup) != OK: return false
+	if _interrupt_after == 3: return false
 	return DirAccess.rename_absolute(temp, path) == OK
 
+## Loads the slot; if it is missing or fails validation, loads <slot>.bak instead.
 func load_from(path: String) -> bool:
-	return FileAccess.file_exists(path) and load_json(FileAccess.get_file_as_string(path))
+	if FileAccess.file_exists(path) and load_json(FileAccess.get_file_as_string(path)): return true
+	var backup := path + ".bak"
+	return FileAccess.file_exists(backup) and load_json(FileAccess.get_file_as_string(backup))
 
 # JSON numbers are floats; whole finite floats become ints so every system sees TYPE_INT.
 static func _ints(value: Variant) -> Variant:

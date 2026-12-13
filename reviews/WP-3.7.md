@@ -88,3 +88,10 @@ Suites: 27, failures: 0
 ## Open questions
 - v1 saves (attributes only) are rejected rather than migrated. Is a v1 → v2 migration wanted?
 - Learned skills are not a saved system yet; the loadout validates against the caller's known-skills list.
+
+## Update: v1 migration + crash-safe save (LEAD request)
+- `load_data` migrates a version-1 save (attributes only) to v2: the attributes document is kept, progression starts at the same level with 0 EXP, and every other block is empty (no active class, default loadout, empty bag/equipment, no quests/flags). The result is then validated like any v2 save, so an invalid v1 is rejected atomically.
+- `save_to` now runs: (1) write `<slot>.tmp`, (2) delete old `<slot>.bak`, (3) rename slot → `.bak`, (4) rename `.tmp` → slot. It never deletes the only good copy.
+- `load_from` falls back to `<slot>.bak` when the slot is missing or fails validation.
+- Tests: v1 migration (level kept, EXP 0, empty blocks, default loadout), invalid v1 rejected without changes, an interruption after each of the 4 steps (including a half-written temp file) still loads the last complete save, and a corrupt slot falls back to `.bak`.
+- `godot --headless --path . --script tests/run_all.gd` → `Suites: 27, failures: 0`, exit 0.
