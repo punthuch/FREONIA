@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"spear_sweep","family":"atk_b","weapon":"spear",
+ "windup":0.45,"active":0.20,"recovery":0.45,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":15,"hitbox":{"shape":"box","size":[3.0,1,2.0],"offset":[0,1,1.0]}}
