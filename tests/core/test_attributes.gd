@@ -23,7 +23,7 @@ func _initialize() -> void:
 	check(a.set_modifier("equipment:sword", {"PWR": 3}))
 	check(a.effective("PWR") == 103)
 	var b = A.new()
-	check(b.load_data(JSON.parse_string(JSON.stringify(a.save_data()))))
+	check(b.load_json(JSON.stringify(a.save_data())))
 	check(b.effective("PWR") == 100)
 	b.retrain()
 	check(b.remaining() == 695 and b.permanent("SPD") == 15)
