@@ -140,23 +140,49 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
   {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_001","next":"n2"},
   {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WFL_002A","next":"n3"},{"text_key":"DLG_WFL_002B","next":"n3","set_flag":"teased_teacher"}]},
   {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_003","action":"start_quest_step:trial"}]}
+// quest@1 step types (WP-3.4, LEAD 2026-12-13): "talk" + target (npc id), "trial" + trial (trial@1 id; only a pass advances).
+//   rewards: exp (int >= 0), mastery {id: int}, flags {flag: value}. Flags are applied by QuestRunner; exp/mastery are reported.
+// dialogue@1 actions: "start_quest_step:<step_id>" (starts the owning quest if needed, moves forward only).
+//   A node has text_key unless it has choices; choices have text_key, optional next and set_flag. Keys are UPPER_CASE.
+// WP-3.8 (LEAD 2026-12-14): quest@1 and trial@1 may carry label_key (title shown in the quest log/HUD).
+//   A talk step may carry "dialogue": the dialogue@1 id the scene opens for that step. The scene reads it from the
+//   current step BEFORE calling notify_talk; for a quest not yet started it uses steps[0].dialogue, whose final
+//   action starts the quest. The above is a short example. The shipped warrior_first_lesson has 4 lessons:
+//   talk_intro → punch (trial_punch_basic_5) → talk_parry → parry (trial_parry_3) → talk_combo →
+//   combo (trial_combo_monkey_sky, skill warrior_monkey_sky) → talk_spar → spar (trial_spar_dummy: break the
+//   dummy's poise within 120 s) → report. Dialogue files: data/content/dialogue/dlg_warrior_lesson_*.json.
 
 // data/defs/classes/class_warrior.json  (class@1, WP-3.2, approved by LEAD 2026-12-13)
 {"schema":"class@1","id":"class_warrior","label_key":"CLASS_WARRIOR","loadout":"warrior_loadout"}
 // id must start with "class_" (docs/07 IDs). loadout = loadout@1 id used while this class is active.
 
 // data/defs/teachers/npc_teacher_warrior.json  (teacher@1, WP-3.2, approved by LEAD 2026-12-13)
-{"schema":"teacher@1","id":"npc_teacher_warrior","label_key":"NPC_TEACHER_WARRIOR","class":"class_warrior","requires_trials":[],"trials":["trial_parry_3"]}
+{"schema":"teacher@1","id":"npc_teacher_warrior","label_key":"NPC_TEACHER_WARRIOR","class":"class_warrior","requires_trials":[],"trials":["trial_punch_basic_5","trial_parry_3","trial_combo_monkey_sky","trial_spar_dummy"]}
 // Teaches `class` once every requires_trials id is passed. `trials` = trials this teacher offers.
 // trial@1 filter keys: parried, hit, broke_poise (bool); quality, defender, attacker, skill (string). time_limit 0 = none.
 
 // data/defs/trials/trial_parry_3.json
-{"schema":"trial@1","id":"trial_parry_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
+{"schema":"trial@1","id":"trial_parry_3","label_key":"TRIAL_PARRY_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
 
 // data/defs/loadout/warrior_loadout.json
 {"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"rank_trainee"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"rank_adept"}]}
 // Rank IDs (stable English, Thai labels) live in data/defs/rules/progression_rules.json (progression_rules@1):
 // rank_novice ศิษย์ใหม่, rank_trainee ผู้ฝึกวิชา, rank_adept ผู้ชำนาญ, rank_expert ผู้เชี่ยวชาญ, rank_teacher ครูวิชา, rank_grandmaster ปรมาจารย์
+
+// data/defs/items/*.json  (item@1, WP-3.6, approved by LEAD 2026-12-13)
+{"schema":"item@1","id":"hand_wraps_basic","label_key":"ITEM_HAND_WRAPS_BASIC","kind":"equipment","slot":"hands","weapon":"muay","stack":1,"armor":1,"modifiers":{"PWR":1}}
+{"schema":"item@1","id":"potion_heal_small","label_key":"ITEM_POTION_HEAL_SMALL","kind":"consumable","stack":20,"effect":{"heal_hp":50}}
+// equipment: stack 1, slot in ["hands"] (P3), weapon id, armor int >= 0, modifiers {ATTR: int} applied as
+//   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
+// data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)
+
+// data/defs/effects/wai_khru.json  (waikru@1, WP-3.10, approved by LEAD 2026-12-14)
+{"schema":"waikru@1","id":"wai_khru","label_key":"EFFECT_WAI_KHRU","ritual_sec":3,"duration_sec":60,"cooldown_sec":120,"damage_pct":0.05,"poise_bonus":10}
+// core/effects/wai_khru.gd (WaiKhru): start() begins the hold; release() or notify_hit(landed result) during the
+//   ritual cancels it (no buff, no cooldown). After ritual_sec the buff runs duration_sec and cooldown_sec starts.
+//   While active: scale_damage(result) multiplies the attacker's resolved damage by 1 + damage_pct (per component,
+//   rounded away from zero) and PoiseTracker.set_bonus(poise_bonus) raises the pool. Signals: ritual_started,
+//   ritual_cancelled(reason), buff_started, buff_ended. damage_pct in [0, 1], poise_bonus int >= 0.
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
