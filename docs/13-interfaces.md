@@ -13,7 +13,7 @@ data/
 game/                 # CURSOR: player/, enemies/, camera/, combat_nodes/, world/
 ui/                   # CURSOR: hud/, menus/, dialogue/, theme/
 scenes/               # CURSOR: arena/, training_ground/, field_01/
-assets/               # CURSOR/OWNER: models/, textures/, audio/, fonts/
+assets/               # CODEX designs, CURSOR integrates: models/ (placeholders/ = WP-A.1), textures/, audio/, fonts/
 tests/core/ tests/scenes/ tests/sim/   # CODEX (scene tests ที่ CURSOR ขอได้)
 tools/sim/            # CODEX/LEAD
 docs/ docs/wp/ docs/adr/ docs/qa/

@@ -15,6 +15,7 @@
 - 2026-12-13 Control scheme (Q-07): hybrid A — click-to-move/click-target auto-attack (Ragnarok feel) + WASD + four combo-family keys (Seal feel). Mapping in 09; gamepad stays action mode.
 
 - 2026-12-13 Mobile control plan approved (09): left joystick or tap-to-move; four big combo buttons; timing ring for perfect strike; swipe gestures; assist mode (one tap = preset combo, slightly less damage, draft ×0.9); separate dodge/parry. PC first; combat inputs must stay ≤ 6 buttons.
+- 2026-12-14 Visual asset design: CODEX (owner decision 2026-12-14); scene integration: CURSOR. `/assets/` owner in CODEOWNERS is now @codex. WP-A.1 (placeholder warrior, training dummy, dirt arena) was done by Claude as stand-in while Codex was rate-limited (owner: "เปลี่ยนงานให้คนอื่นทำแทน ไม่ต้องรอ codex").
 
 ## Questions for owner (raised by LEAD, not resolved)
 | ID | Question | LEAD suggestion |
