@@ -2,9 +2,10 @@ class_name CombatResolver
 extends RefCounted
 
 const Rounding = preload("res://core/math/rounding.gd")
+const QUALITY_ORDER: Array[StringName] = [&"glancing", &"normal", &"critical", &"weak_point", &"perfect"]
 
 static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
-	if ctx == null or defs == null or ctx.defender_armor < 0 or ctx.defender_barrier < 0: return null
+	if ctx == null or defs == null or ctx.rng == null or ctx.defender_armor < 0 or ctx.defender_barrier < 0: return null
 	var rules := defs.combat_rules
 	if not defs.skills.has(ctx.skill_id) or rules.is_empty(): return null
 	if not rules.quality.has(ctx.quality_hint) or not rules.defense.has(ctx.defense_state): return null
@@ -19,6 +20,8 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 	if defense == &"parry_window":
 		result.parried = skill.parryable
 		if not result.parried: defense = &"none"
+	if not result.parried:
+		result.quality = _select_quality(result.quality, ctx, rules.crit_base)
 	var kind := defs.damage_type(ctx.weapon_id)
 	var raw := 0.0
 	if not result.parried:
@@ -31,6 +34,17 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 	var parts: Array[Dictionary] = [{"type":kind, "element":&"neutral", "amount":raw}]
 	if not _apply_components(result, parts, ctx.defender_barrier): return null
 	return result
+
+# docs/03: collect every eligible quality, keep the highest; never stack multipliers.
+# The crit roll uses ctx.rng exactly once, only for a landed, unparried hit (WP-2.7).
+static func _select_quality(base: StringName, ctx: CombatContext, crit_base: float) -> StringName:
+	var best := base
+	var eligible: Array[StringName] = []
+	if ctx.rng.randf() < crit_base: eligible.append(&"critical")
+	if ctx.defender_in_break: eligible.append(&"critical")
+	for quality in eligible:
+		if QUALITY_ORDER.find(quality) > QUALITY_ORDER.find(best): best = quality
+	return best
 
 # ADR-003: consume the defender's pool in skill order, after rounding.
 static func _apply_components(result: CombatResult, parts: Array[Dictionary], pool: int) -> bool:

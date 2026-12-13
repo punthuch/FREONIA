@@ -29,6 +29,7 @@ signal action_phase_changed(actor_id: StringName, action_id: StringName, phase: 
 signal combo_triggered(actor_id: StringName, combo_id: StringName)
 signal resource_changed(actor_id: StringName, res: StringName, current: int, maximum: int)
 signal actor_died(actor_id: StringName)
+signal poise_broken(actor_id: StringName)         # WP-2.7: poise ถึง 0 แล้วเข้า break window (scene ส่งต่อจาก PoiseTracker.broken)
 signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
 ```
@@ -50,6 +51,7 @@ var quality_hint: StringName     # &"normal" | &"perfect_dodge" | &"counter" ...
 var defense_state: StringName    # &"none" | &"guard" | &"shield" | &"parry_window"
 var rng: RandomNumberGenerator   # seed ได้
 var assisted: bool               # true เมื่อคอมโบมาจากโหมดช่วยเล่น (มือถือ) → ตัวคูณ assist ใน data, ไม่ให้ perfect จากจังหวะ
+var defender_in_break: bool = false  # WP-2.7: ผู้ถูกตีอยู่ใน break window → quality ขั้นต่ำ critical (ยกระดับ ไม่คูณซ้อน)
 
 # core/contracts/combat_result.gd
 class_name CombatResult extends RefCounted

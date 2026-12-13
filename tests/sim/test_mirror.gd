@@ -12,6 +12,8 @@ func _initialize() -> void:
 	if not defs.load_defs() or not data is Dictionary or data.get("schema") != "simfixture@1" or data.cases.size() != 15:
 		quit(1)
 		return
+	# The Python mirror has no crit roll; the fixture pins crit_base (see its crit_note).
+	defs.combat_rules.crit_base = data.get("crit_base", 0.0)
 	var seen := {}
 	var worst := 0
 	var failures := 0

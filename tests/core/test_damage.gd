@@ -14,6 +14,10 @@ func resolve() -> CombatResult:
 
 func _initialize() -> void:
 	check(defs.load_defs())
+	# WP-2.7: crits now roll ctx.rng; pin crit_base to 0 so these WP-1.3 tables stay exact.
+	# Crit selection itself is covered by test_quality.gd with fixed seeds.
+	defs.combat_rules.crit_base = 0.0
+	ctx.rng.seed = 7
 	ctx.attacker_attrs = {"PWR":10, "SPD":10, "DEX":10, "INS":10}
 	var expected := {"glancing":10, "normal":20, "critical":30, "weak_point":35, "perfect":40}
 	for hint in expected:
@@ -43,10 +47,13 @@ func _initialize() -> void:
 	var miss := resolve()
 	check(not miss.hit and not miss.parried and miss.components.is_empty() and miss.damage == 0 and miss.poise_damage == 0)
 	ctx.quality_hint = &"normal"
+	# WP-2.7: a landed, unparried hit draws ctx.rng exactly once (replaces the WP-1.3 "never touch rng" check).
 	for seed_value in [1, 345]:
 		ctx.rng.seed = seed_value
-		var before := ctx.rng.state
-		check(resolve().damage == 18 and ctx.rng.state == before)
+		var reference := RandomNumberGenerator.new()
+		reference.seed = seed_value
+		reference.randf()
+		check(resolve().damage == 18 and ctx.rng.state == reference.state)
 	check(CombatResolver.resolve(null, defs) == null and CombatResolver.resolve(ctx, null) == null)
 	var invalid := {"defender_armor":-1,"weapon_id":&"bad","skill_id":&"bad","mastery":101,
 		"attacker_attrs":{},"quality_hint":&"bad","defense_state":&"bad"}

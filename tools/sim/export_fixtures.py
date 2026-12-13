@@ -26,7 +26,11 @@ def export():
                               weapon_power=sim.WEAPON_POWER_BY_LEVEL(level),
                               equipment=sim.GEAR_ARMOR_BY_LEVEL(level),
                               hp=derived["hp"], armor=derived["armor"], damage=damage))
-    payload = dict(schema="simfixture@1", source_commit=revision, interval=0.45, cases=cases)
+    payload = dict(schema="simfixture@1", source_commit=revision, interval=0.45,
+                   crit_base=0,
+                   crit_note="Python mirror has no crit roll; Godot pins crit_base=0 so the "
+                             "expected-damage baseline stays exact (WP-2.7).",
+                   cases=cases)
     path = ROOT / "tests/sim/fixtures/mirror.json"
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf8")
