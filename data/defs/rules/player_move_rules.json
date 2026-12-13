@@ -1,0 +1,8 @@
+{
+  "schema": "player_move_rules@1",
+  "walk_speed": 5.0,
+  "sprint_speed": 8.0,
+  "dodge_distance": 3.0,
+  "aim_ray_length": 80.0,
+  "gravity": 20.0
+}
