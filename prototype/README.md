@@ -1,0 +1,4 @@
+# Phase 1.1 — Character Attributes (Godot 4)
+Open project.godot in Godot 4 and press F6/F5 (F5 runs demo). Run tests: `godot --headless --path . --script tests/test_attributes.gd`.
+
+Eight attributes start at 10. Level 100 budget: 695; allocation 10 to 100 costs 250. Permanent cap includes training and master bonuses. Allocation cost depends only on allocated points, not bonuses. Retraining clears allocation only. Modifier IDs replace existing modifiers; remove by ID. Equipment and temporary effects are runtime sources and must be reapplied after load. Save data is a versioned dictionary; disk persistence and server validation are integration responsibilities. Bonus eligibility and duplicate reward prevention belong to the future training/quest service. Derived formulas are provisional. No class or weapon dependencies. No Godot runtime was available in the creation environment; tests are supplied but not executed.

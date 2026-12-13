@@ -1,0 +1,125 @@
+# Interfaces, โครงโปรเจกต์ และ Data Schemas (สัญญาร่วมระหว่าง agent)
+แก้ไฟล์นี้หรือ `core/contracts/` ได้ผ่าน PR ที่ขึ้นต้น `contract:` และ LEAD อนุมัติเท่านั้น
+
+## โครงโฟลเดอร์ (res://)
+```
+core/                 # CODEX: RefCounted บริสุทธิ์ ไม่อ้าง Node
+  contracts/          # LEAD: interface + stub
+  attributes/ weapons/ combat/ resources/ actions/ combo/ skills/ mastery/
+  progression/ classes/ loadout/ quests/ dialogue/ inventory/ save/ effects/ elements/
+data/
+  defs/               # WeaponDef, ActionDef, SkillDef, ComboDef, EnemyDef ... (.json หรือ .tres)
+  content/            # LEAD: quests/*.json, dialogue/*.json, localization/th.csv
+game/                 # CURSOR: player/, enemies/, camera/, combat_nodes/, world/
+ui/                   # CURSOR: hud/, menus/, dialogue/, theme/
+scenes/               # CURSOR: arena/, training_ground/, field_01/
+assets/               # CURSOR/OWNER: models/, textures/, audio/, fonts/
+tests/core/ tests/scenes/ tests/sim/   # CODEX (scene tests ที่ CURSOR ขอได้)
+tools/sim/            # CODEX/LEAD
+docs/ docs/wp/ docs/adr/ docs/qa/
+```
+
+## Physics layers (Godot 3D)
+1 world, 2 player_body, 3 enemy_body, 4 player_hitbox, 5 enemy_hitbox, 6 player_hurtbox, 7 enemy_hurtbox, 8 interact
+
+## Event bus (autoload `CombatBus`, ไฟล์ใน `core/contracts/combat_bus.gd` — Node บางตัวเดียวที่ core อนุญาต)
+```gdscript
+signal combat_event(event: CombatEvent)        # ทุกผลการโจมตี
+signal action_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName) # windup/active/recovery/idle
+signal combo_triggered(actor_id: StringName, combo_id: StringName)
+signal resource_changed(actor_id: StringName, res: StringName, current: int, maximum: int)
+signal actor_died(actor_id: StringName)
+signal quest_flag_set(flag: StringName, value: Variant)
+signal loadout_slot_unlocked(slot_index: int)
+```
+
+## Core contracts (signature ห้ามเปลี่ยนโดยไม่ผ่าน contract PR)
+```gdscript
+# core/contracts/combat_context.gd
+class_name CombatContext extends RefCounted
+var attacker_id: StringName
+var defender_id: StringName
+var attacker_attrs: Dictionary   # snapshot จาก CharacterAttributes.effective
+var defender_attrs: Dictionary
+var weapon_id: StringName
+var skill_id: StringName         # &"basic" ถ้าไม่ใช่วิชา
+var mastery: int
+var quality_hint: StringName     # &"normal" | &"perfect_dodge" | &"counter" ...
+var defense_state: StringName    # &"none" | &"guard" | &"shield" | &"parry_window"
+var rng: RandomNumberGenerator   # seed ได้
+var assisted: bool               # true เมื่อคอมโบมาจากโหมดช่วยเล่น (มือถือ) → ตัวคูณ assist ใน data, ไม่ให้ perfect จากจังหวะ
+
+# core/contracts/combat_result.gd
+class_name CombatResult extends RefCounted
+var hit: bool
+var damage: int
+var quality: StringName          # glancing/normal/critical/weak_point/perfect
+var poise_damage: int
+var broke_poise: bool
+var parried: bool
+var components: Array[Dictionary] # [{type, element, amount}]
+
+# core/combat/combat_resolver.gd
+static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult
+
+# core/actions/action_state_machine.gd
+func start(action_id: StringName) -> bool          # false ถ้ายังไม่ cancel ได้ → เข้าบัฟเฟอร์
+func buffer(action_id: StringName) -> void
+func tick(delta: float) -> void                     # เรียกจาก _physics_process ที่ 60 Hz
+func phase() -> StringName
+func can_cancel_into(action_id: StringName) -> bool
+
+# core/combo/combo_resolver.gd
+func push(family: StringName, t: float) -> StringName   # คืน combo_id หรือ &""
+
+# core/save/save_game.gd
+func save_data() -> Dictionary    # {"version":2, "attributes":{...v1}, "progression":{}, "classes":{}, "loadout":{}, "inventory":{}, "quests":{}, "flags":{}}
+func load_data(d: Dictionary) -> bool   # อะตอมมิก: ผิดส่วนใดส่วนหนึ่ง = ไม่เปลี่ยนอะไร
+```
+Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/combat_actor.gd` (Node) ที่ถือ `CharacterAttributes`, `ActionStateMachine`, resources แล้วส่ง `CombatContext` ไป resolver เมื่อ hitbox ชน hurtbox
+
+## Data schemas (JSON, ทุกไฟล์มี `"schema": "<name>@<ver>"`)
+```json
+// data/defs/actions/muay_punch_jab.json
+{"schema":"action@1","id":"muay_punch_jab","family":"atk_a","weapon":"muay",
+ "windup":0.10,"active":0.08,"recovery":0.22,"cancel_from":0.12,
+ "stamina":4,"poise_damage":5,"hitbox":{"shape":"box","size":[0.8,1,1.0],"offset":[0,1,0.7]}}
+
+// data/defs/combos/muay_monkey_sky.json
+{"schema":"combo@1","id":"muay_monkey_sky","label_key":"COMBO_MONKEY_SKY",
+ "sequence":["atk_a","atk_a","atk_d"],"max_gap":0.6,"result_skill":"warrior_monkey_sky"}
+
+// data/defs/skills/warrior_crocodile_tail.json  (ตามตัวอย่างใน 03)
+{"schema":"skill@1","id":"warrior_crocodile_tail","label_key":"SKILL_CROCODILE_TAIL","mastery":"muay_thai",
+ "kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.8,
+ "poise_damage":20,"cost":{"stamina":15,"mana":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
+ "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
+
+// data/defs/enemies/soldier_spear.json
+{"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
+ "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
+ "ai":{"aggro_range":8,"attack_range":2.5,"telegraph":0.4},"resist":{"pierce":0.1},"drops":"loot_soldier_basic"}
+
+// data/content/quests/warrior_first_lesson.json
+{"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",
+ "steps":[{"id":"talk","type":"talk","target":"npc_teacher_warrior"},
+          {"id":"trial","type":"trial","trial":"trial_parry_3"},
+          {"id":"report","type":"talk","target":"npc_teacher_warrior"}],
+ "rewards":{"exp":120,"mastery":{"muay_thai":5},"flags":{"learned_basic_muay":true}}}
+
+// data/content/dialogue/warrior_first_lesson.json
+{"schema":"dialogue@1","id":"dlg_warrior_first_lesson","nodes":[
+  {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_001","next":"n2"},
+  {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WFL_002A","next":"n3"},{"text_key":"DLG_WFL_002B","next":"n3","set_flag":"teased_teacher"}]},
+  {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_003","action":"start_quest_step:trial"}]}
+
+// data/defs/trials/trial_parry_3.json
+{"schema":"trial@1","id":"trial_parry_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
+
+// data/defs/loadout/warrior_loadout.json
+{"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"ผู้ฝึกวิชา"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"ผู้ชำนาญ"}]}
+```
+ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
+
+## Localization
+ข้อความทุกบรรทัดใช้ key (`DLG_*`, `SKILL_*`, `UI_*`) ใน `data/content/localization/strings.csv` คอลัมน์ `keys,th,en` ไทยคือภาษาหลัก
