@@ -16,6 +16,8 @@ var _break_sec: float = 0.0
 var _reset_sec: float = 0.0
 var _break_left: float = 0.0
 var _idle: float = 0.0
+var _base: int = 0
+var bonus: int = 0
 
 ## Returns false (and keeps the tracker unusable) for invalid input.
 func configure(id: StringName, attrs: Dictionary, rules: Dictionary) -> bool:
@@ -26,12 +28,24 @@ func configure(id: StringName, attrs: Dictionary, rules: Dictionary) -> bool:
 	var pool: int = Derived.calculate(_with_defaults(attrs)).poise
 	if pool <= 0: return false
 	actor_id = id
+	_base = pool
+	bonus = 0
 	maximum = pool
 	current = pool
 	_break_sec = rules.poise_break_sec
 	_reset_sec = rules.poise_reset_sec
 	_break_left = 0.0
 	_idle = 0.0
+	return true
+
+## Temporary extra poise (e.g. the wai khru buff). Raising it adds the difference to the
+## current pool; lowering it clamps the pool to the new maximum. Negative values are ignored.
+func set_bonus(amount: int) -> bool:
+	if _base <= 0 or amount < 0: return false
+	var diff := amount - bonus
+	bonus = amount
+	maximum = _base + amount
+	current = clampi(current + maxi(diff, 0), 0, maximum)
 	return true
 
 func in_break() -> bool:
