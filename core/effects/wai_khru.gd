@@ -6,7 +6,6 @@
 class_name WaiKhru
 extends RefCounted
 
-const Rounding = preload("res://core/math/rounding.gd")
 const EPSILON := 1e-9
 const KEYS := ["ritual_sec", "duration_sec", "cooldown_sec", "damage_pct", "poise_bonus"]
 
@@ -90,19 +89,12 @@ func tick(delta: float) -> void:
 func damage_multiplier() -> float:
 	return 1.0 + damage_pct if buff_active() else 1.0
 
-## Scales an attacker's resolved hit while the buff runs (per component, ADR-003 rounding).
-## Called by the owner of the attacker after CombatResolver.resolve; returns true if changed.
-func scale_damage(result: CombatResult) -> bool:
-	if not buff_active() or result == null or not result.hit or result.damage <= 0: return false
-	var total := 0
-	var parts: Array[Dictionary] = []
-	for part in result.components:
-		var amount := Rounding.round_away(float(part.get("amount", 0)) * damage_multiplier())
-		total += amount
-		parts.append(part.merged({"amount": amount}, true))
-	if parts.is_empty(): total = Rounding.round_away(result.damage * damage_multiplier())
-	result.components = parts
-	result.damage = total
+## Applies the buff to an outgoing attack before CombatResolver.resolve: multiplies
+## ctx.attacker_damage_mult (contract Q-11), so the bonus lands before rounding and barrier.
+## Returns true if the buff was applied.
+func apply_to(ctx: CombatContext) -> bool:
+	if not buff_active() or ctx == null: return false
+	ctx.attacker_damage_mult *= damage_multiplier()
 	return true
 
 ## Clears every timer and removes the buff (e.g. on death or leaving the area).
