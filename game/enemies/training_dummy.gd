@@ -1,4 +1,4 @@
-## Training dummy with enemy hurtbox (docs/13 layer 7).
+## Training dummy with enemy hurtbox (docs/13 layer 7) + PoiseTracker via CombatActor.
 extends Node3D
 
 @onready var combat_actor: CombatActor = $CombatActor
@@ -12,3 +12,9 @@ func _ready() -> void:
 	hurtbox.monitorable = true
 	hurtbox.collision_layer = PhysicsLayers.ENEMY_HURTBOX
 	hurtbox.collision_mask = 0
+	combat_actor.ensure_action_systems()
+
+
+func _physics_process(delta: float) -> void:
+	if combat_actor != null:
+		combat_actor.tick_actions(delta)
