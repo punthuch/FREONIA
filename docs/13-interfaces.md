@@ -145,7 +145,9 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 {"schema":"trial@1","id":"trial_parry_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
 
 // data/defs/loadout/warrior_loadout.json
-{"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"ผู้ฝึกวิชา"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"ผู้ชำนาญ"}]}
+{"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"rank_trainee"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"rank_adept"}]}
+// Rank IDs (stable English, Thai labels) live in data/defs/rules/progression_rules.json (progression_rules@1):
+// rank_novice ศิษย์ใหม่, rank_trainee ผู้ฝึกวิชา, rank_adept ผู้ชำนาญ, rank_expert ผู้เชี่ยวชาญ, rank_teacher ครูวิชา, rank_grandmaster ปรมาจารย์
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
