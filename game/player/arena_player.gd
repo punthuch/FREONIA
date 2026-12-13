@@ -1,5 +1,6 @@
-## Capsule player for WP-1.5 arena: one jab from action def timing (LMB).
-extends CharacterBody3D
+## Capsule player: WP-2.2 locomotion (PlayerController) + WP-1.5 jab from action def (LMB).
+## TODO(WP-2.8): move jab onto the same ActionStateMachine as dodge (CombatActor.action_machine).
+extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
 
@@ -19,6 +20,7 @@ var _phase_left: float = 0.0
 
 
 func _ready() -> void:
+	super._ready()
 	collision_layer = PhysicsLayers.PLAYER_BODY
 	collision_mask = PhysicsLayers.WORLD
 	_load_action_def()
@@ -28,7 +30,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# WP-1.5 handoff: one punch on LMB. Full InputMap is WP-2.1 (project.godot out of scope).
+	# WP-1.5 handoff: one punch on LMB. Full InputMap routing is WP-2.1+.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -36,6 +38,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	# TODO(WP-2.8): jab phases via ActionStateMachine instead of this scene timer.
 	if _phase == &"idle":
 		return
 	_phase_left -= delta
@@ -57,6 +61,8 @@ func _physics_process(delta: float) -> void:
 ## Public entry for play and headless tests (one press → one active window).
 func request_punch() -> bool:
 	if _phase != &"idle":
+		return false
+	if get_dodge_phase() != &"idle":
 		return false
 	_enter_phase(&"windup", _windup)
 	return true
