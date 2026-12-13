@@ -10,7 +10,7 @@ Action combat แบบ direct control (ไม่ใช่ click-to-move) มุ
 |---|---|---|---|
 | `click_primary` | คลิกพื้น = เดินไปตามทาง (navmesh), กดค้าง = เดินตามเคอร์เซอร์; คลิกศัตรู = ล็อกเป้าแล้วเดินไปตีอัตโนมัติ (ตระกูล A ต่อเนื่อง); คลิก NPC/ของ = เดินไปคุย/เก็บ | LMB | — |
 | `move_up/down/left/right` | เดินตรง (ยกเลิกเส้นทางคลิก) | W/S/A/D | Left stick |
-| `aim` (analog) | ทิศของท่าเมื่อไม่มีเป้า | ตำแหน่งเมาส์บนพื้น | Right stick |
+| `aim_x` / `aim_y` (analog) | ทิศของท่าเมื่อไม่มีเป้า (สติ๊ก); เมาส์บนพื้นเป็น raycast ฝั่ง consumer (WP-2.2) | — (เมาส์ไม่ใช่ InputMap) | Right stick X / Y |
 | `atk_a` | ตระกูล A (มวย: หมัด) | Q | X |
 | `atk_b` | ตระกูล B (มวย: เตะ) | E | Y |
 | `atk_c` | ตระกูล C (มวย: เข่า) | R | RB |
