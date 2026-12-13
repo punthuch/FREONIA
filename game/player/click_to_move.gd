@@ -10,6 +10,8 @@ signal path_started(destination: Vector3)
 signal path_cancelled(reason: StringName)
 signal auto_engaged(target_id: StringName)
 signal auto_stopped(reason: StringName)
+## Emitted when ComboResolver completes a combo (id + result_skill from combo@1).
+signal combo_finished(combo_id: StringName, result_skill: StringName)
 
 @export var agent_path: NodePath = NodePath("../NavigationAgent3D")
 @export var stop_distance: float = 0.4
@@ -147,13 +149,21 @@ func cancel_path(reason: StringName = &"player_command") -> void:
 	path_cancelled.emit(reason)
 
 
-## Manual family press while auto may be engaged (docs/09 combo continue).
+## Manual family press: push combo when the action actually starts (LEAD PR #18).
+## If auto-attack is engaged, ends auto and continues the same combo chain.
+var manual_family_notify_count: int = 0
+var _defs: DefRegistry
+
+
 func notify_manual_family(family: StringName) -> StringName:
-	if _auto == null:
-		return &""
-	if bool(_auto.call("active")):
-		return _auto.call("command_family", family, _now()) as StringName
-	return &""
+	manual_family_notify_count += 1
+	var combo_id: StringName = &""
+	if _auto != null and bool(_auto.call("active")):
+		combo_id = _auto.call("command_family", family, _now()) as StringName
+	elif _combo != null:
+		combo_id = _combo.call("push", family, _now()) as StringName
+	_emit_combo_if_any(combo_id)
+	return combo_id
 
 
 func _poll_click_primary() -> void:
@@ -207,13 +217,31 @@ func _tick_auto_attack() -> void:
 	if _auto == null:
 		return
 	# Chase without ticking AutoAttack until in range (OOR would cancel engagement).
+	# Out-of-range after engage: keep chase + keep auto engaged; do not feed OOR to core AutoAttack.
 	if not _in_auto_range():
 		return
 	if not bool(_auto.call("active")):
 		_engage_auto_if_needed()
 	if not bool(_auto.call("active")):
 		return
-	_auto.call("update", _now(), _target_alive(), true)
+	var combo_id: StringName = _auto.call("update", _now(), _target_alive(), true) as StringName
+	_emit_combo_if_any(combo_id)
+
+
+func _emit_combo_if_any(combo_id: StringName) -> void:
+	if combo_id == &"":
+		return
+	var result_skill: StringName = _result_skill_for_combo(combo_id)
+	combo_finished.emit(combo_id, result_skill)
+
+
+func _result_skill_for_combo(combo_id: StringName) -> StringName:
+	if _defs == null or not _defs.combos.has(combo_id):
+		return &""
+	var row: Variant = _defs.combos[combo_id]
+	if typeof(row) != TYPE_DICTIONARY:
+		return &""
+	return StringName(str((row as Dictionary).get("result_skill", "")))
 
 
 func _in_auto_range() -> bool:
@@ -253,11 +281,11 @@ func _ensure_auto_attack() -> bool:
 	actor.ensure_action_systems()
 	if actor.action_machine == null:
 		return false
-	var defs := DefRegistry.new()
-	if not defs.load_defs():
+	_defs = DefRegistry.new()
+	if not _defs.load_defs():
 		push_error("ClickToMove: DefRegistry.load_defs failed")
 		return false
-	_combo = ComboResolverScript.new(defs)
+	_combo = ComboResolverScript.new(_defs)
 	_auto = AutoAttackScript.new()
 	if not bool(_auto.call("setup", actor.action_machine, _combo, _action_id)):
 		push_error("ClickToMove: AutoAttack.setup failed")

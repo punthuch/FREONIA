@@ -19,6 +19,7 @@ func _async_main() -> void:
 	_check_move_data()
 	await _check_ground_click_and_wasd_cancel()
 	await _check_click_enemy_auto_attack()
+	await _check_punch_combo_buffer_rules()
 	await _check_ro_camera_still_present()
 	if _failed:
 		print("WP-2.12 click-to-move tests FAILED")
@@ -137,6 +138,84 @@ func _check_click_enemy_auto_attack() -> void:
 		await physics_frame
 		if bool(click.call("is_auto_attacking")) or bool(click.call("has_click_move")):
 			_fail("dodge did not cancel click/auto")
+
+	arena.queue_free()
+	await process_frame
+
+
+func _check_punch_combo_buffer_rules() -> void:
+	# LEAD PR #18: failed start does not advance combo; late-recovery buffer starts next after.
+	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
+	root.add_child(arena)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
+	var click: Node = player.get("click_move")
+	click.set("test_disable_input", true)
+	click.set("manual_family_notify_count", 0)
+
+	# Start a jab.
+	if not bool(player.call("request_punch")):
+		_fail("first request_punch should start jab")
+		arena.queue_free()
+		await process_frame
+		return
+	var notifies_after_start: int = int(click.get("manual_family_notify_count"))
+	if notifies_after_start < 1:
+		_fail("successful start should notify combo family")
+
+	# During windup/active, another press must fail and must NOT notify again.
+	var mid_ok: bool = bool(player.call("request_punch"))
+	if mid_ok:
+		_fail("request_punch during busy ASM should not return true (expect buffer/false)")
+	var notifies_mid: int = int(click.get("manual_family_notify_count"))
+	if notifies_mid != notifies_after_start:
+		_fail("failed start advanced combo notify count (%d → %d)" % [notifies_after_start, notifies_mid])
+
+	# Wait until recovery with <= buffer_ticks remaining, then press.
+	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/combat_rules.json"))
+	var buffer_ticks: int = int(rules.get("buffer_ticks", 12))
+	var saw_buffer_window := false
+	var start_returned_true := false
+	for _i in 120:
+		await physics_frame
+		var phase: StringName = player.call("get_phase") as StringName
+		if phase != &"recovery":
+			continue
+		var actor: CombatActor = player.get_node("CombatActor") as CombatActor
+		if actor == null:
+			continue
+		var left: int = maxi(0, int(actor.call("get_phase_length_ticks")) - int(actor.call("get_phase_tick")))
+		if left <= buffer_ticks and left > 0:
+			saw_buffer_window = true
+			start_returned_true = bool(player.call("request_punch"))
+			break
+	if not saw_buffer_window:
+		_fail("never reached late recovery buffer window")
+		arena.queue_free()
+		await process_frame
+		return
+
+	# Buffered start returns false; cancel-into may return true. Either way next windup notifies.
+	var notifies_before_next: int = int(click.get("manual_family_notify_count"))
+	if start_returned_true:
+		# Cancelled into next immediately — notify already happened on this start.
+		if notifies_before_next < notifies_after_start + 1:
+			_fail("cancel-into start did not notify combo family")
+	else:
+		var saw_next_windup := false
+		for _j in 90:
+			await physics_frame
+			if player.call("get_phase") == &"windup":
+				saw_next_windup = true
+				break
+		if not saw_next_windup:
+			_fail("buffered punch never reached next windup")
+		var notifies_after_buffer: int = int(click.get("manual_family_notify_count"))
+		if notifies_after_buffer < notifies_before_next + 1:
+			_fail("buffered start did not notify combo family on windup")
 
 	arena.queue_free()
 	await process_frame

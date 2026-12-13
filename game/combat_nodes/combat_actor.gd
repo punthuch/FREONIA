@@ -183,7 +183,12 @@ func snapshot_attrs() -> Dictionary:
 
 
 ## Builds CombatContext and calls CombatResolver (WP-1.5b). Sets defender_in_break from PoiseTracker.
-func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> CombatResult:
+## skill_id defaults to basic; SCENE passes combo result_skill for finishing hits (LEAD WP-3.8 note).
+func resolve_against(
+	defender: CombatActor,
+	weapon_id: StringName = &"muay",
+	skill_id: StringName = &"basic"
+) -> CombatResult:
 	if defender != null:
 		defender.ensure_action_systems()
 	var ctx := CombatContext.new()
@@ -193,7 +198,7 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 	ctx.defender_attrs = defender.snapshot_attrs()
 	ctx.defender_armor = _derived_armor(ctx.defender_attrs)
 	ctx.weapon_id = weapon_id
-	ctx.skill_id = &"basic"
+	ctx.skill_id = skill_id if skill_id != &"" else &"basic"
 	ctx.quality_hint = &"normal"
 	ctx.defense_state = &"none"
 	ctx.rng = RandomNumberGenerator.new()
