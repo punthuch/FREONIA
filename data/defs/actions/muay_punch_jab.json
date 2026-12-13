@@ -1,0 +1,17 @@
+{
+  "schema": "action@1",
+  "id": "muay_punch_jab",
+  "family": "atk_a",
+  "weapon": "muay",
+  "windup": 0.10,
+  "active": 0.08,
+  "recovery": 0.22,
+  "cancel_from": 0.12,
+  "stamina": 4,
+  "poise_damage": 5,
+  "hitbox": {
+    "shape": "box",
+    "size": [0.8, 1, 1.0],
+    "offset": [0, 1, 0.7]
+  }
+}
