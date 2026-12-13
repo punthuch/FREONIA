@@ -113,10 +113,9 @@ func get_facing() -> Vector3:
 func get_dodge_phase() -> StringName:
 	if _combat_actor == null:
 		return &"idle"
-	var phase: StringName = _combat_actor.get_action_phase()
-	if _dodging or phase != &"idle":
-		return phase
-	return &"idle"
+	if not _dodging:
+		return &"idle"
+	return _combat_actor.get_action_phase()
 
 
 func is_invulnerable() -> bool:
@@ -157,9 +156,10 @@ func request_dodge(dir: Vector3 = Vector3.ZERO) -> bool:
 		horizontal = horizontal.normalized()
 	_dodge_dir = horizontal
 	var travel_time := maxf(_dodge_active_sec, 0.001)
-	# Prefer ASM-quantised active length when available.
-	var active_ticks := maxi(1, Rounding.round_away(_dodge_active_sec * 60.0))
-	travel_time = float(active_ticks) / 60.0
+	# Prefer ASM-quantised active length; Hz from combat_rules via CombatActor (not hard-coded 60).
+	var hz := _action_hz()
+	var active_ticks := maxi(1, Rounding.round_away(_dodge_active_sec * hz))
+	travel_time = float(active_ticks) / hz
 	_dodge_speed = dodge_distance / travel_time
 	_active_physics_ticks = -1
 	var started: bool = _combat_actor.start_action(_dodge_id)
@@ -394,5 +394,14 @@ func _load_dodge_action() -> void:
 	if typeof(iframe) == TYPE_DICTIONARY:
 		_iframe_from = float(iframe.get("from", 0.0))
 		_iframe_to = float(iframe.get("to", _dodge_active_sec))
-	_iframe_from_tick = Rounding.round_away(_iframe_from * 60.0)
-	_iframe_to_tick = Rounding.round_away(_iframe_to * 60.0)
+	var hz := _action_hz()
+	_iframe_from_tick = Rounding.round_away(_iframe_from * hz)
+	_iframe_to_tick = Rounding.round_away(_iframe_to * hz)
+
+
+func _action_hz() -> float:
+	if _combat_actor != null:
+		var hz := _combat_actor.get_action_hz()
+		if hz > 0.0:
+			return hz
+	return 60.0

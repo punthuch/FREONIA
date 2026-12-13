@@ -1,5 +1,5 @@
-## Capsule player: WP-2.2 locomotion (PlayerController) + WP-1.5 jab from action def (LMB).
-## TODO(WP-2.8): move jab onto the same ActionStateMachine as dodge (CombatActor.action_machine).
+## Capsule player: WP-2.2 locomotion + WP-2.8 jab via ActionStateMachine (same as dodge).
+## Hitbox enabled only while ASM phase == active for an attack action (ActionDef hitbox).
 extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
@@ -7,16 +7,12 @@ const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
 @onready var combat_actor: CombatActor = $CombatActor
 @onready var hitbox: HitboxArea = $Hitbox
 
-var _windup: float = 0.10
-var _active: float = 0.08
-var _recovery: float = 0.22
 var _weapon_id: StringName = &"muay"
 var _action_id: StringName = &"muay_punch_jab"
 var _hitbox_size: Vector3 = Vector3(0.8, 1.0, 1.0)
 var _hitbox_offset: Vector3 = Vector3(0.0, 1.0, 0.7)
-
-var _phase: StringName = &"idle"
-var _phase_left: float = 0.0
+var _attack_active_ticks: int = -1
+var _punching: bool = false
 
 
 func _ready() -> void:
@@ -27,10 +23,11 @@ func _ready() -> void:
 	_apply_hitbox_shape()
 	hitbox.hit_hurtbox.connect(_on_hit_hurtbox)
 	hitbox.set_window_active(false)
+	if combat_actor != null and not combat_actor.action_phase_changed.is_connected(_on_attack_phase_changed):
+		combat_actor.action_phase_changed.connect(_on_attack_phase_changed)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# WP-1.5 handoff: one punch on LMB. Full InputMap routing is WP-2.1+.
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
@@ -39,55 +36,75 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
-	# TODO(WP-2.8): jab phases via ActionStateMachine instead of this scene timer.
-	if _phase == &"idle":
-		return
-	_phase_left -= delta
-	if _phase_left > 0.0:
-		return
-	match _phase:
-		&"windup":
-			_enter_phase(&"active", _active)
-			hitbox.set_window_active(true)
-		&"active":
-			hitbox.set_window_active(false)
-			_enter_phase(&"recovery", _recovery)
-		&"recovery":
-			_enter_phase(&"idle", 0.0)
-		_:
-			_enter_phase(&"idle", 0.0)
+	if _punching and get_phase() == &"active":
+		_attack_active_ticks += 1
 
 
-## Public entry for play and headless tests (one press → one active window).
+## Public entry for play and headless tests (one press → one ASM jab / one active window).
 func request_punch() -> bool:
-	if _phase != &"idle":
+	if combat_actor == null and not _bind_combat_actor():
 		return false
 	if get_dodge_phase() != &"idle":
 		return false
-	_enter_phase(&"windup", _windup)
+	if get_phase() != &"idle":
+		return false
+	_attack_active_ticks = -1
+	var started: bool = combat_actor.start_action(_action_id)
+	if not started:
+		return false
+	_punching = true
 	return true
 
 
 func get_phase() -> StringName:
-	return _phase
+	if combat_actor == null:
+		return &"idle"
+	var phase: StringName = combat_actor.get_action_phase()
+	if _punching or (_current_action_is_jab() and phase != &"idle"):
+		return phase
+	return &"idle"
 
 
-func _enter_phase(phase: StringName, duration: float) -> void:
-	_phase = phase
-	_phase_left = duration
-	_emit_phase()
+func get_attack_active_ticks() -> int:
+	return _attack_active_ticks
 
 
-func _emit_phase() -> void:
-	var bus := combat_actor.find_combat_bus()
-	if bus != null and bus.has_signal("action_phase_changed"):
-		bus.action_phase_changed.emit(combat_actor.actor_id, _action_id, _phase)
+func is_hitbox_monitoring() -> bool:
+	return hitbox != null and hitbox.monitoring
+
+
+func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName) -> void:
+	if combat_actor != null and actor_id != combat_actor.actor_id:
+		return
+	if action_id == _dodge_id:
+		# Dodge never opens the strike hitbox.
+		return
+	if action_id != _action_id:
+		# Other non-jab actions: still gate hitbox on active if they carry a hitbox def later.
+		pass
+	var is_jab := action_id == _action_id
+	if is_jab:
+		_punching = phase != &"idle"
+		if phase == &"active":
+			_attack_active_ticks = -1
+			hitbox.set_window_active(true)
+		else:
+			hitbox.set_window_active(false)
+		if phase == &"idle":
+			_attack_active_ticks = -1
+
+
+func _current_action_is_jab() -> bool:
+	if combat_actor == null:
+		return false
+	return combat_actor.get_current_action_id() == _action_id
 
 
 func _on_hit_hurtbox(hurtbox: Area3D) -> void:
 	var defender := _find_combat_actor(hurtbox)
 	if defender == null:
 		return
+	# Damage only via CombatResolver through CombatActor — never scene-side formulas.
 	combat_actor.resolve_against(defender, _weapon_id)
 
 
@@ -115,9 +132,6 @@ func _load_action_def() -> void:
 	var d: Dictionary = data
 	_action_id = StringName(str(d.get("id", "muay_punch_jab")))
 	_weapon_id = StringName(str(d.get("weapon", "muay")))
-	_windup = float(d.get("windup", 0.10))
-	_active = float(d.get("active", 0.08))
-	_recovery = float(d.get("recovery", 0.22))
 	var hit: Variant = d.get("hitbox", {})
 	if typeof(hit) == TYPE_DICTIONARY:
 		var h: Dictionary = hit
