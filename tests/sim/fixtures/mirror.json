@@ -2,6 +2,8 @@
   "schema": "simfixture@1",
   "source_commit": "f201b285135afb978f23fe077a5c73453707ee54",
   "interval": 0.45,
+  "crit_base": 0,
+  "crit_note": "Python mirror has no crit roll; Godot pins crit_base=0 so the expected-damage baseline stays exact (WP-2.7).",
   "cases": [
     {
       "level": 1,

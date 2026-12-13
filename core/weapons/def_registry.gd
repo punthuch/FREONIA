@@ -28,8 +28,9 @@ func load_defs(root: String = "res://data/defs") -> bool:
 		if floor(skill.poise_damage) != skill.poise_damage: return false
 		pending[skill.id] = skill
 	if not pending.has_all(["basic", "warrior_crocodile_tail"]): return false
-	for key in ["armor_constant", "assist_multiplier"]:
+	for key in ["armor_constant", "assist_multiplier", "poise_break_sec", "poise_reset_sec"]:
 		if not WeaponDef.numeric(rules.get(key)) or rules[key] <= 0: return false
+	if not WeaponDef.numeric(rules.get("crit_base")) or rules.crit_base < 0 or rules.crit_base > 1: return false
 	if not _valid_table(rules.get("quality"), ["miss", "glancing", "normal", "critical", "weak_point", "perfect"]): return false
 	if not _valid_table(rules.get("defense"), ["none", "guard", "shield", "parry_window"]): return false
 	var combo_dir := root.path_join("combos")
