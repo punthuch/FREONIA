@@ -1,4 +1,18 @@
 keys,th,en
+UI_SETTINGS_TITLE,ตั้งค่า,Settings
+UI_SETTINGS_LANGUAGE,ภาษา,Language
+UI_LANG_TH,ไทย,ไทย
+UI_LANG_EN,English,English
+UI_SETTINGS_TEXT_SIZE,ขนาดตัวอักษร,Text size
+UI_TEXT_SIZE_1,ปกติ,Normal
+UI_TEXT_SIZE_2,ใหญ่,Large
+UI_TEXT_SIZE_3,ใหญ่มาก,Extra large
+UI_SETTINGS_REDUCE_SHAKE,ลดการสั่นของจอ,Reduce screen shake
+UI_SETTINGS_TOGGLE_GUARD,กดครั้งเดียวเพื่อตั้งการ์ด (แทนกดค้าง),Toggle guard instead of hold
+UI_SETTINGS_TOGGLE_SPRINT,กดครั้งเดียวเพื่อวิ่ง (แทนกดค้าง),Toggle sprint instead of hold
+UI_SETTINGS_TOGGLE_WAI_KHRU,กดครั้งเดียวเพื่อไหว้ครู (แทนกดค้าง),Toggle wai khru instead of hold
+UI_SETTINGS_RESET,คืนค่าเริ่มต้น,Reset to defaults
+UI_SETTINGS_CLOSE,ปิด,Close
 NPC_TEACHER_WARRIOR,ครูมวย,Muay Teacher
 LOC_TRAINING_YARD,ลานฝึกมวยประจำหมู่บ้าน,Village Training Yard
 ENEMY_TRAINING_DUMMY,หุ่นฝึก,Training Dummy
