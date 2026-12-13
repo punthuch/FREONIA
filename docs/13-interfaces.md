@@ -34,6 +34,15 @@ signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
 ```
 
+## WP-4.C FightingSpirit (จิตนักรบ)
+Resource IDs include `&"fspirit"` alongside hp/mp/sta. No change to skill@1 costs.
+Call `setup(actor: StringName, rules: Dictionary) -> bool` once with fighting_spirit_rules.json.
+Relay CombatBus through `on_combat_event(event: CombatEvent)`, `on_combo_triggered(actor_id: StringName, combo_id: StringName)` and `on_actor_died(actor_id: StringName)`.
+Reuse the same event instance for one strike and set result.broke_poise before dispatch.
+Call `advance(delta: float)` in seconds and `revive()` on respawn. Read `current`.
+`spend(amount: Variant) -> bool` accepts positive integers only. Relay the local
+`resource_changed(actor_id, res, current, maximum)` signal to CombatBus on changes.
+
 ## Core contracts (signature ห้ามเปลี่ยนโดยไม่ผ่าน contract PR)
 ```gdscript
 # core/contracts/combat_context.gd
@@ -112,7 +121,7 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // cancel_into accepts action IDs or families. A null hitbox never attacks.
 // iframe.from and iframe.to are relative to the active phase.
 
-// Resource IDs are hp/mp/sta everywhere (LEAD 2026-12-13); skill@1 cost uses "sta"/"mp", old "stamina"/"mana" are rejected.
+// Base resource IDs are hp/mp/sta (LEAD 2026-12-13); skill@1 cost uses "sta"/"mp", old "stamina"/"mana" are rejected.
 
 // data/defs/combos/muay_monkey_sky.json
 {"schema":"combo@1","id":"muay_monkey_sky","label_key":"COMBO_MONKEY_SKY",

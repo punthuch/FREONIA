@@ -1,0 +1,7 @@
+{
+  "schema": "fighting_spirit_rules@1",
+  "note": "Draft warrior resource",
+  "maximum": 100, "initial": 0,
+  "hit": 3, "critical": 5, "parry": 10, "combo": 8, "break": 6,
+  "hz": 60, "decay_delay": 5, "decay_per_sec": 10
+}
