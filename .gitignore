@@ -31,3 +31,9 @@ venv/
 
 # Local agent / scratch (keep reviews/ tracked)
 *.log
+
+# Secrets and installers (never commit)
+secret.env
+*.env
+.env*
+*.msi
