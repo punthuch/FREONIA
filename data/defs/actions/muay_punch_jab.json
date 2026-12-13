@@ -1,13 +1,14 @@
 {
-  "schema": "action@1",
+  "schema": "action@2",
   "id": "muay_punch_jab",
   "family": "atk_a",
   "weapon": "muay",
   "windup": 0.10,
   "active": 0.08,
   "recovery": 0.22,
-  "cancel_from": 0.12,
-  "stamina": 4,
+  "cancel_into": ["atk_a","atk_b","atk_c","atk_d"],
+  "tags": ["attack"],
+  "cost": {"sta":4},
   "poise_damage": 5,
   "hitbox": {
     "shape": "box",

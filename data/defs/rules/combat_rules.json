@@ -7,5 +7,7 @@
   "assist_multiplier":0.9,
   "regen_per_sec":{"hp":1,"mp":2,"sta":20},
   "sta_regen_delay":1.0,
-  "resource_step":0.1
+  "resource_step":0.1,
+  "action_hz":60,
+  "buffer_ticks":9
 }
