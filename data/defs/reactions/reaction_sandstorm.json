@@ -1,0 +1,1 @@
+{"schema":"reaction@1","id":"reaction_sandstorm","label_key":"REACTION_SANDSTORM","elements":["earth","wind"],"bonus_pct":0.15,"status":{"id":"stagger","sec":1}}

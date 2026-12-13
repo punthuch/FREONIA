@@ -13,6 +13,8 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 	var attack: Variant = defs.attack(ctx.weapon_id, ctx.attacker_attrs, ctx.mastery)
 	if attack == null: return null
 	var skill: Dictionary = defs.skills[ctx.skill_id]
+	var elements: Dictionary = rules.elements
+	if not ElementMatrix.is_element(ctx.defender_element, elements): return null
 	var result := CombatResult.new()
 	result.quality = &"normal" if ctx.assisted and ctx.quality_hint == &"perfect" else ctx.quality_hint
 	if result.quality == &"miss": return result
@@ -30,10 +32,16 @@ static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult:
 		raw *= rules.quality[result.quality]
 		if ctx.assisted: raw *= rules.assist_multiplier
 		raw *= ctx.attacker_damage_mult
-		raw *= _element_factor() * _resistance_factor() * rules.defense[defense]
+		raw *= rules.defense[defense]
 		raw *= rules.armor_constant / (float(rules.armor_constant) + ctx.defender_armor)
 		result.poise_damage = Rounding.round_away(skill.poise_damage)
-	var parts: Array[Dictionary] = [{"type":kind, "element":&"neutral", "amount":raw}]
+	# docs/03: each component gets its element factor and type resistance before rounding.
+	var parts: Array[Dictionary] = []
+	for part in DefRegistry.skill_components(skill, kind):
+		var resist: Variant = ElementMatrix.resist_factor(ctx.defender_resist, part.type, elements)
+		if resist == null: return null
+		var amount: float = raw * part.ratio * ElementMatrix.factor(part.element, ctx.defender_element, elements) * resist
+		parts.append({"type": part.type, "element": part.element, "amount": amount})
 	if not _apply_components(result, parts, ctx.defender_barrier): return null
 	return result
 
@@ -69,9 +77,4 @@ static func _apply_components(result: CombatResult, parts: Array[Dictionary], po
 	result.barrier_absorbed = pool - remaining
 	return true
 
-# P1 has a single neutral component.
-static func _element_factor() -> float:
-	return 1.0
 
-static func _resistance_factor() -> float:
-	return 1.0

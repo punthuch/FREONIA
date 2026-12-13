@@ -53,6 +53,8 @@ var rng: RandomNumberGenerator   # seed ได้
 var assisted: bool               # true เมื่อคอมโบมาจากโหมดช่วยเล่น (มือถือ) → ตัวคูณ assist ใน data, ไม่ให้ perfect จากจังหวะ
 var defender_in_break: bool = false  # WP-2.7: ผู้ถูกตีอยู่ใน break window → quality ขั้นต่ำ critical (ยกระดับ ไม่คูณซ้อน)
 var attacker_damage_mult: float = 1.0  # contract Q-11 (LEAD 2026-12-14): บัฟฝั่งผู้โจมตี คูณรวมกับตัวคูณอื่นก่อนปัด ADR-003 และก่อน barrier; ต้อง finite และ >= 0 ไม่งั้น resolve() คืน null
+var defender_element: StringName = &"neutral"  # contract WP-4.E (LEAD 2026-12-14): ธาตุผู้ถูกตี (รายชื่อใน combat_rules.elements.list) ไม่รู้จัก → resolve() คืน null
+var defender_resist: Dictionary = {}           # {damage_type: r} ความต้านทานชนิดดาเมจ คูณ 1-r, r ถูก clamp ตาม rules (ร่าง -0.5..0.9); r ไม่ใช่ตัวเลข → null
 
 # core/contracts/combat_result.gd
 class_name CombatResult extends RefCounted
@@ -121,6 +123,21 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
  "kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.8,
  "poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
  "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
+
+// WP-4.E: skill@1 optional "element" (default "neutral") and optional "components":
+//   [{"type":"slash","element":"fire","ratio":0.6},{"type":"pierce","element":"wind","ratio":0.4}] (ratios sum to 1,
+//   types from docs/03). Without components a hit is one component: the weapon's damage_type + the skill's element.
+// combat_rules.json "elements": {"list":[...7],"cycle":["earth","water","fire","wind"],"mutual":[["divine","occult"]],
+//   "advantage":1.25,"reverse":0.8,"same":0.85,"other":1.0,"resist_min":-0.5,"resist_max":0.9}
+//   Per component: amount = raw × ratio × ElementMatrix.factor(element, defender_element) × (1 − clamp(r[type])),
+//   then ADR-003 rounding, then barrier in component order. Neutral attacker or defender = other (1).
+
+// data/defs/reactions/*.json  (reaction@1, WP-4.R, draft numbers; Thai names from docs/03 in strings.csv)
+{"schema":"reaction@1","id":"reaction_flame_gale","label_key":"REACTION_FLAME_GALE","elements":["fire","wind"],"bonus_pct":0.3,"status":{"id":"burn","sec":4}}
+// optional status {id (docs/03 status id), sec > 0}, optional cleanse [status ids]. One row per unordered pair.
+// data/defs/rules/reaction_rules.json {"schema":"reaction_rules@1","icd_sec":2,"aura_sec":6}
+// ReactionDetector.on_combat_event(event) -> {} or {"id","label_key","target","owner","aura","trigger","bonus_damage","status","cleanse"};
+//   signal reaction_triggered(reaction). tick(delta) at 60 Hz; forget(target) on death.
 
 // data/defs/statuses/<id>.json  (status@1, WP-4.S, draft numbers) — the 12 docs/03 statuses:
 {"schema":"status@1","id":"bleed","label_key":"STATUS_BLEED","duration_sec":6,"max_stacks":5,"refresh":"stack","tags":["debuff","dot","physical"],"dot":{"per_stack":3,"tick_sec":1}}
