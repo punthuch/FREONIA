@@ -23,9 +23,9 @@ Action combat แบบ direct control (ไม่ใช่ click-to-move) มุ
 | `wai_khru` | ไหว้ครู (กดค้าง) | V (hold) | L3 (hold) |
 | `interact` | คุย เก็บของ เปิด (ใกล้สุด) | G | B |
 | `sprint` | วิ่ง (ใช้ STA) | Ctrl (toggle) | Left stick click |
-| `cam_rotate` | หมุนกล้องอิสระแบบ RO | RMB ลาก / Z, C | Right stick (ขณะกด LB ค้าง) / D-pad ←/→ |
+| `cam_rotate_left` / `cam_rotate_right` / `cam_rotate_drag` | หมุนกล้องอิสระแบบ RO | Z / C / RMB ลาก | D-pad ← / → (Right stick ขณะกด LB ค้าง) |
 | `cam_reset_north` | คืนกล้องทิศเหนือ | Home | D-pad ↓ (ค้าง) |
-| `cam_zoom` | ซูม 3 ระดับ | Wheel | D-pad ↑/↓ |
+| `cam_zoom_in` / `cam_zoom_out` | ซูม 3 ระดับ | Wheel ขึ้น / ลง | D-pad ↑ / ↓ (แตะ; ค้าง ↓ = คืนทิศเหนือ) |
 | `menu`,`inventory`,`skills`,`journal`,`map` | เมนู | Esc, I, K, J, M | Start, View (+ วงล้อเมนู) |
 
 กติกาการผสม: คลิกศัตรูแล้วกดปุ่มตระกูลท่า = ต่อคอมโบใส่เป้านั้นทันที (ตีอัตโนมัติถูกนับเป็นตระกูล A จึงต่อคอมโบได้ เช่น ตีอัตโนมัติ 2 ครั้ง + F = A,A,D วานรทะลวงฟ้า); WASD หรือ dodge ยกเลิกการเดินตามเส้นทาง; บน gamepad ใช้โหมดแอ็กชันล้วน
