@@ -1,4 +1,5 @@
-## Capsule player: WP-2.2 locomotion (PlayerController) + WP-1.5 jab from action def (LMB / atk_a).
+## Capsule player: WP-2.2 locomotion (PlayerController) + WP-1.5 jab from action def (LMB).
+## TODO(WP-2.8): move jab onto the same ActionStateMachine as dodge (CombatActor.action_machine).
 extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
@@ -38,6 +39,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	# TODO(WP-2.8): jab phases via ActionStateMachine instead of this scene timer.
 	if _phase == &"idle":
 		return
 	_phase_left -= delta

@@ -1,4 +1,5 @@
-[gd_scene load_steps=16 format=3 uid="uid://carenagreybox001"]
+[gd_scene load_steps=17 format=3 uid="uid://carenagreybox001"]
+
 
 [ext_resource type="Script" path="res://scenes/arena/arena_grey.gd" id="1_arena"]
 [ext_resource type="Script" path="res://game/player/arena_player.gd" id="3_player"]
@@ -41,7 +42,12 @@ height = 1.8
 radius = 0.45
 height = 1.8
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_player_hurt"]
+radius = 0.4
+height = 1.8
+
 [node name="ArenaGrey" type="Node3D"]
+
 script = ExtResource("1_arena")
 
 [node name="Floor" type="StaticBody3D" parent="."]
@@ -83,7 +89,17 @@ script = ExtResource("5_hitbox")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player/Hitbox"]
 shape = SubResource("BoxShape_hitbox")
 
+[node name="Hurtbox" type="Area3D" parent="Player"]
+collision_layer = 32
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player/Hurtbox"]
+shape = SubResource("CapsuleShape_player_hurt")
+
 [node name="TrainingDummy" type="Node3D" parent="."]
+
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 1.1)
 script = ExtResource("6_dummy")
 

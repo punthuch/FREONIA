@@ -1,22 +1,27 @@
 ## WP-2.2: CharacterBody3D walk / sprint / dodge / facing.
-## Speeds and dodge distance from data/defs/rules/player_move_rules.json.
-## Dodge i-frame window from ActionDef `dodge_roll` (iframe relative to active phase).
+## Movement from data/defs/movement/player.json (movement@1).
+## Dodge through CombatActor → ActionStateMachine (dodge_roll); i-frames on hurtbox.
 ## Click-to-move stays WP-2.12; camera follow WP-2.3.
 class_name PlayerController
 extends CharacterBody3D
 
-const MOVE_RULES_PATH := "res://data/defs/rules/player_move_rules.json"
+const MOVE_PATH := "res://data/defs/movement/player.json"
 const DODGE_ACTION_PATH := "res://data/defs/actions/dodge_roll.json"
+const Rounding = preload("res://core/math/rounding.gd")
 
 signal dodge_started
 signal dodge_finished
 signal facing_changed(facing: Vector3)
 
 @export var camera_path: NodePath
+@export var combat_actor_path: NodePath = NodePath("CombatActor")
+@export var hurtbox_path: NodePath = NodePath("Hurtbox")
 
-var walk_speed: float = 5.0
-var sprint_speed: float = 8.0
-var dodge_distance: float = 3.0
+var walk_speed: float = 4.0
+var sprint_speed: float = 6.5
+var accel: float = 30.0
+var turn_rate: float = 720.0
+var dodge_distance: float = 4.0
 var aim_ray_length: float = 80.0
 var gravity: float = 20.0
 
@@ -30,18 +35,21 @@ var _facing: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _sprint_on: bool = false
 
 var _dodge_id: StringName = &"dodge_roll"
-var _dodge_windup: float = 0.02
-var _dodge_active: float = 0.25
-var _dodge_recovery: float = 0.13
+var _dodge_active_sec: float = 0.25
 var _iframe_from: float = 0.0
 var _iframe_to: float = 0.25
-var _dodge_sta_cost: int = 15
+var _iframe_from_tick: int = 0
+var _iframe_to_tick: int = 0
 
-var _dodge_phase: StringName = &"idle"
-var _dodge_phase_left: float = 0.0
-var _dodge_active_elapsed: float = 0.0
 var _dodge_dir: Vector3 = Vector3(0.0, 0.0, -1.0)
 var _dodge_speed: float = 0.0
+var _active_physics_ticks: int = -1
+var _last_action_phase: StringName = &"idle"
+var _dodging: bool = false
+
+var _combat_actor: CombatActor
+var _hurtbox: Area3D
+var _hurtbox_shape: CollisionShape3D
 
 
 func _ready() -> void:
@@ -51,23 +59,35 @@ func _ready() -> void:
 		collision_layer = PhysicsLayers.PLAYER_BODY
 	if collision_mask == 0:
 		collision_mask = PhysicsLayers.WORLD
+	_bind_combat_actor()
+	_bind_hurtbox()
 
 
 func _physics_process(delta: float) -> void:
 	_poll_sprint_toggle()
-	if _dodge_phase != &"idle":
-		_tick_dodge(delta)
+	if _combat_actor != null:
+		_combat_actor.tick_actions(delta)
+	_sync_phase_from_asm()
+	if _dodging and get_dodge_phase() == &"active":
+		_active_physics_ticks += 1
+		velocity.x = _dodge_dir.x * _dodge_speed
+		velocity.z = _dodge_dir.z * _dodge_speed
+		_apply_iframe_hurtbox()
+	elif _dodging:
+		velocity.x = 0.0
+		velocity.z = 0.0
+		_set_hurtbox_vulnerable(true)
 	else:
 		_apply_locomotion(delta)
+		_set_hurtbox_vulnerable(true)
 	if not is_on_floor():
 		velocity.y -= gravity * delta
 	else:
 		velocity.y = 0.0
 	move_and_slide()
-	_update_facing()
+	_update_facing(delta)
 
 
-## WASD / stick move. Returns horizontal unit-ish Vector2 (x=right, y=forward in camera/world XZ).
 func get_move_vector() -> Vector2:
 	if test_move_vector is Vector2:
 		return test_move_vector as Vector2
@@ -91,32 +111,148 @@ func get_facing() -> Vector3:
 
 
 func get_dodge_phase() -> StringName:
-	return _dodge_phase
+	if _combat_actor == null:
+		return &"idle"
+	var phase: StringName = _combat_actor.get_action_phase()
+	if _dodging or phase != &"idle":
+		return phase
+	return &"idle"
 
 
-## True while inside ActionDef iframe window during dodge active phase.
 func is_invulnerable() -> bool:
-	if _dodge_phase != &"active":
+	if get_dodge_phase() != &"active" or _active_physics_ticks < 0:
 		return false
-	return _dodge_active_elapsed >= _iframe_from and _dodge_active_elapsed <= _iframe_to
+	return _active_physics_ticks >= _iframe_from_tick and _active_physics_ticks < _iframe_to_tick
+
+
+func get_iframe_tick_window() -> Vector2i:
+	return Vector2i(_iframe_from_tick, _iframe_to_tick)
+
+
+func get_active_physics_ticks() -> int:
+	return _active_physics_ticks
+
+
+func is_hurtbox_monitorable() -> bool:
+	if _hurtbox == null:
+		return false
+	return _hurtbox.monitorable
 
 
 ## Public entry for InputRouter combat_request(&"dodge") and headless tests.
+## No-arg / zero dir: current move input, else facing (not mouse aim).
 func request_dodge(dir: Vector3 = Vector3.ZERO) -> bool:
-	if _dodge_phase != &"idle":
+	if _combat_actor == null and not _bind_combat_actor():
 		return false
 	var horizontal := dir
 	horizontal.y = 0.0
 	if horizontal.length_squared() < 0.0001:
-		horizontal = _facing
-	horizontal = horizontal.normalized()
+		var move2 := get_move_vector()
+		var wish := Vector3(move2.x, 0.0, -move2.y)
+		if wish.length_squared() > 0.0001:
+			horizontal = wish.normalized()
+		else:
+			horizontal = _facing
+	else:
+		horizontal = horizontal.normalized()
 	_dodge_dir = horizontal
-	var travel_time := maxf(_dodge_active, 0.001)
+	var travel_time := maxf(_dodge_active_sec, 0.001)
+	# Prefer ASM-quantised active length when available.
+	var active_ticks := maxi(1, Rounding.round_away(_dodge_active_sec * 60.0))
+	travel_time = float(active_ticks) / 60.0
 	_dodge_speed = dodge_distance / travel_time
-	_dodge_active_elapsed = 0.0
-	_enter_dodge_phase(&"windup", _dodge_windup)
-	dodge_started.emit()
+	_active_physics_ticks = -1
+	var started: bool = _combat_actor.start_action(_dodge_id)
+	if not started:
+		return false
+	_dodging = true
+	_last_action_phase = _combat_actor.get_action_phase()
 	return true
+
+
+
+func _bind_combat_actor() -> bool:
+	var node := get_node_or_null(combat_actor_path)
+	if node is CombatActor:
+		_combat_actor = node as CombatActor
+	else:
+		_combat_actor = get_node_or_null("CombatActor") as CombatActor
+	if _combat_actor == null:
+		push_error("PlayerController: CombatActor child required")
+		return false
+	_combat_actor.actor_id = &"player" if _combat_actor.actor_id == &"actor" else _combat_actor.actor_id
+	if not _combat_actor.ensure_action_systems():
+		return false
+	if not _combat_actor.action_phase_changed.is_connected(_on_action_phase_changed):
+		_combat_actor.action_phase_changed.connect(_on_action_phase_changed)
+	return true
+
+
+func _bind_hurtbox() -> void:
+	var node := get_node_or_null(hurtbox_path)
+	if node is Area3D:
+		_hurtbox = node as Area3D
+	else:
+		_hurtbox = get_node_or_null("Hurtbox") as Area3D
+	if _hurtbox == null:
+		_hurtbox = Area3D.new()
+		_hurtbox.name = "Hurtbox"
+		add_child(_hurtbox)
+		var shape := CollisionShape3D.new()
+		var cap := CapsuleShape3D.new()
+		cap.radius = 0.4
+		cap.height = 1.8
+		shape.shape = cap
+		_hurtbox.add_child(shape)
+	_hurtbox.add_to_group(&"hurtbox")
+	_hurtbox.monitoring = false
+	_hurtbox.monitorable = true
+	_hurtbox.collision_layer = PhysicsLayers.PLAYER_HURTBOX
+	_hurtbox.collision_mask = 0
+	_hurtbox_shape = _hurtbox.get_node_or_null("CollisionShape3D") as CollisionShape3D
+
+
+func _on_action_phase_changed(_actor: StringName, action_id: StringName, phase: StringName) -> void:
+	if action_id != _dodge_id:
+		return
+	_last_action_phase = phase
+	if phase == &"windup":
+		_dodging = true
+		_active_physics_ticks = -1
+		dodge_started.emit()
+	elif phase == &"active":
+		_active_physics_ticks = -1
+	elif phase == &"idle":
+		_dodging = false
+		_active_physics_ticks = -1
+		_set_hurtbox_vulnerable(true)
+		dodge_finished.emit()
+
+
+func _sync_phase_from_asm() -> void:
+	if _combat_actor == null:
+		return
+	var phase: StringName = _combat_actor.get_action_phase()
+	if phase != _last_action_phase:
+		# Bus may already have emitted; keep local dodge flag coherent.
+		if phase == &"idle" and _dodging:
+			_dodging = false
+			_active_physics_ticks = -1
+			_set_hurtbox_vulnerable(true)
+			dodge_finished.emit()
+		_last_action_phase = phase
+
+
+func _apply_iframe_hurtbox() -> void:
+	_set_hurtbox_vulnerable(not is_invulnerable())
+
+
+func _set_hurtbox_vulnerable(vulnerable: bool) -> void:
+	if _hurtbox == null:
+		return
+	_hurtbox.monitorable = vulnerable
+	if _hurtbox_shape != null:
+		_hurtbox_shape.disabled = not vulnerable
 
 
 func _poll_sprint_toggle() -> void:
@@ -126,72 +262,61 @@ func _poll_sprint_toggle() -> void:
 		_sprint_on = not _sprint_on
 
 
-func _apply_locomotion(_delta: float) -> void:
+func _apply_locomotion(delta: float) -> void:
 	var move2 := get_move_vector()
 	var wish := Vector3(move2.x, 0.0, -move2.y)
+	var target := Vector3.ZERO
 	if wish.length_squared() > 0.0001:
 		wish = wish.normalized()
 		var speed := sprint_speed if is_sprinting() else walk_speed
-		velocity.x = wish.x * speed
-		velocity.z = wish.z * speed
+		target = wish * speed
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z)
+	var max_step := accel * delta
+	var delta_v := target - horizontal
+	if delta_v.length() <= max_step:
+		horizontal = target
 	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
+		horizontal += delta_v.normalized() * max_step
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
 
 
-
-func _tick_dodge(delta: float) -> void:
-	_dodge_phase_left -= delta
-	if _dodge_phase == &"active":
-		_dodge_active_elapsed += delta
-		velocity.x = _dodge_dir.x * _dodge_speed
-		velocity.z = _dodge_dir.z * _dodge_speed
-	else:
-		velocity.x = 0.0
-		velocity.z = 0.0
-	if _dodge_phase_left > 0.0:
-		return
-	match _dodge_phase:
-		&"windup":
-			_enter_dodge_phase(&"active", _dodge_active)
-			_dodge_active_elapsed = 0.0
-		&"active":
-			velocity.x = 0.0
-			velocity.z = 0.0
-			_enter_dodge_phase(&"recovery", _dodge_recovery)
-		&"recovery":
-			_enter_dodge_phase(&"idle", 0.0)
-			dodge_finished.emit()
-		_:
-			_enter_dodge_phase(&"idle", 0.0)
-
-
-func _enter_dodge_phase(phase: StringName, duration: float) -> void:
-	_dodge_phase = phase
-	_dodge_phase_left = duration
-
-
-func _update_facing() -> void:
+func _update_facing(delta: float) -> void:
 	var aim: Variant = _resolve_aim_point()
-	var next: Vector3 = _facing
+	var desired: Vector3 = _facing
 	if aim is Vector3:
 		var aim_point: Vector3 = aim
 		var to_aim: Vector3 = aim_point - global_position
 		to_aim.y = 0.0
 		if to_aim.length_squared() > 0.0001:
-			next = to_aim.normalized()
+			desired = to_aim.normalized()
 	else:
 		var move2: Vector2 = get_move_vector()
 		var wish := Vector3(move2.x, 0.0, -move2.y)
 		if wish.length_squared() > 0.0001:
-			next = wish.normalized()
-		elif _dodge_phase == &"active" or _dodge_phase == &"windup":
-			next = _dodge_dir
+			desired = wish.normalized()
+		elif _dodging:
+			desired = _dodge_dir
+	desired.y = 0.0
+	if desired.length_squared() < 0.0001:
+		return
+	desired = desired.normalized()
+	var max_deg := turn_rate * delta
+	var angle := rad_to_deg(acos(clampf(_facing.dot(desired), -1.0, 1.0)))
+	var next: Vector3
+	if angle <= max_deg or angle < 0.01:
+		next = desired
+	else:
+		var t := max_deg / angle
+		next = _facing.slerp(desired, t).normalized()
+		next.y = 0.0
+		if next.length_squared() > 0.0001:
+			next = next.normalized()
+		else:
+			next = desired
 	if next.distance_squared_to(_facing) > 0.0001:
 		_facing = next
 		facing_changed.emit(_facing)
-	# Do not look_at() the CharacterBody3D: hitbox/hurtbox offsets are authored in
-	# body space (arena jab along +Z). Rotate a visual mesh child only when present.
 	var mesh := get_node_or_null("MeshInstance3D") as Node3D
 	if mesh != null and _facing.length_squared() > 0.0001:
 		var mesh_target: Vector3 = mesh.global_position + _facing
@@ -199,8 +324,6 @@ func _update_facing() -> void:
 			mesh.look_at(mesh_target, Vector3.UP)
 
 
-
-## Returns Vector3 aim point, or null when unavailable.
 func _resolve_aim_point() -> Variant:
 	if test_aim_point is Vector3:
 		return test_aim_point
@@ -235,16 +358,22 @@ func _resolve_camera() -> Camera3D:
 	return viewport.get_camera_3d()
 
 
-
 func _load_move_rules() -> void:
-	if not FileAccess.file_exists(MOVE_RULES_PATH):
+	if not FileAccess.file_exists(MOVE_PATH):
+		push_error("Missing movement def: " + MOVE_PATH)
 		return
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MOVE_RULES_PATH))
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(MOVE_PATH))
 	if typeof(data) != TYPE_DICTIONARY:
+		push_error("Invalid movement JSON: " + MOVE_PATH)
 		return
 	var d: Dictionary = data
+	if str(d.get("schema", "")) != "movement@1":
+		push_error("movement schema must be movement@1: " + MOVE_PATH)
+		return
 	walk_speed = float(d.get("walk_speed", walk_speed))
 	sprint_speed = float(d.get("sprint_speed", sprint_speed))
+	accel = float(d.get("accel", accel))
+	turn_rate = float(d.get("turn_rate", turn_rate))
 	dodge_distance = float(d.get("dodge_distance", dodge_distance))
 	aim_ray_length = float(d.get("aim_ray_length", aim_ray_length))
 	gravity = float(d.get("gravity", gravity))
@@ -260,13 +389,10 @@ func _load_dodge_action() -> void:
 		return
 	var d: Dictionary = data
 	_dodge_id = StringName(str(d.get("id", "dodge_roll")))
-	_dodge_windup = float(d.get("windup", 0.02))
-	_dodge_active = float(d.get("active", 0.25))
-	_dodge_recovery = float(d.get("recovery", 0.13))
-	var cost: Variant = d.get("cost", {})
-	if typeof(cost) == TYPE_DICTIONARY and cost.has("sta"):
-		_dodge_sta_cost = int(cost["sta"])
+	_dodge_active_sec = float(d.get("active", 0.25))
 	var iframe: Variant = d.get("iframe", {})
 	if typeof(iframe) == TYPE_DICTIONARY:
 		_iframe_from = float(iframe.get("from", 0.0))
-		_iframe_to = float(iframe.get("to", _dodge_active))
+		_iframe_to = float(iframe.get("to", _dodge_active_sec))
+	_iframe_from_tick = Rounding.round_away(_iframe_from * 60.0)
+	_iframe_to_tick = Rounding.round_away(_iframe_to * 60.0)
