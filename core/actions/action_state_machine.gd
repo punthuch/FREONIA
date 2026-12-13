@@ -52,6 +52,18 @@ func setup(actor: StringName, resources: Object, emitter: Object, rules: Diction
 func phase() -> StringName:
 	return _phase
 
+## contract (WP-2.8): ticks elapsed in the current phase; 0 on the tick a phase is entered and while idle.
+func phase_tick() -> int:
+	return 0 if _phase == &"idle" else phase_length_ticks() - _left
+
+## contract (WP-2.8): total ticks of the current phase from ActionDef data; 0 while idle.
+func phase_length_ticks() -> int:
+	return 0 if _phase == &"idle" else int(_actions[_action][_phase])
+
+## contract (WP-2.8): id of the running action; &"" while idle.
+func action_id() -> StringName:
+	return &"" if _phase == &"idle" else _action
+
 func can_cancel_into(id: StringName) -> bool:
 	if not _actions.has(id) or _phase not in [&"windup", &"recovery"]: return false
 	var target: Dictionary = _actions[id]

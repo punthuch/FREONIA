@@ -13,5 +13,8 @@
   "resource_step":0.1,
   "action_hz":60,
   "buffer_ticks":12,
+  "mastery_cap":100,
+  "mastery_xp_base":10,
+  "mastery_xp_per_level":2,
   "hit_stop_sec":0.06
 }

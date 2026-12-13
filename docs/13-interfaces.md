@@ -13,7 +13,7 @@ data/
 game/                 # CURSOR: player/, enemies/, camera/, combat_nodes/, world/
 ui/                   # CURSOR: hud/, menus/, dialogue/, theme/
 scenes/               # CURSOR: arena/, training_ground/, field_01/
-assets/               # CURSOR/OWNER: models/, textures/, audio/, fonts/
+assets/               # CODEX designs, CURSOR integrates: models/ (placeholders/ = WP-A.1), textures/, audio/, fonts/
 tests/core/ tests/scenes/ tests/sim/   # CODEX (scene tests ที่ CURSOR ขอได้)
 tools/sim/            # CODEX/LEAD
 docs/ docs/wp/ docs/adr/ docs/qa/
@@ -68,10 +68,14 @@ var components: Array[Dictionary] # [{type, element, amount}]
 static func resolve(ctx: CombatContext, defs: DefRegistry) -> CombatResult
 
 # core/actions/action_state_machine.gd
+func setup(actor: StringName, resources: Object, emitter: Object, rules: Dictionary, rows: Array) -> bool  # rows = action@2 defs
 func start(action_id: StringName) -> bool          # false ถ้ายังไม่ cancel ได้ → เข้าบัฟเฟอร์
 func buffer(action_id: StringName) -> void
 func tick(delta: float) -> void                     # เรียกจาก _physics_process ที่ 60 Hz
 func phase() -> StringName
+func phase_tick() -> int                            # WP-2.8: tick ที่ผ่านไปในเฟสปัจจุบัน (0 ตอนเข้าเฟส และตอน idle)
+func phase_length_ticks() -> int                    # WP-2.8: ความยาวเฟสปัจจุบันเป็น tick จาก ActionDef (0 ตอน idle)
+func action_id() -> StringName                      # WP-2.8: action ที่กำลังเล่น (&"" ตอน idle)
 func can_cancel_into(action_id: StringName) -> bool
 
 # core/combo/combo_resolver.gd
@@ -105,6 +109,8 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // cancel_into accepts action IDs or families. A null hitbox never attacks.
 // iframe.from and iframe.to are relative to the active phase.
 
+// Resource IDs are hp/mp/sta everywhere (LEAD 2026-12-13); skill@1 cost uses "sta"/"mp", old "stamina"/"mana" are rejected.
+
 // data/defs/combos/muay_monkey_sky.json
 {"schema":"combo@1","id":"muay_monkey_sky","label_key":"COMBO_MONKEY_SKY",
  "sequence":["atk_a","atk_a","atk_d"],"max_gap":0.6,"result_skill":"warrior_monkey_sky"}
@@ -112,13 +118,15 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // data/defs/skills/warrior_crocodile_tail.json  (ตามตัวอย่างใน 03)
 {"schema":"skill@1","id":"warrior_crocodile_tail","label_key":"SKILL_CROCODILE_TAIL","mastery":"muay_thai",
  "kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.8,
- "poise_damage":20,"cost":{"stamina":15,"mana":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
+ "poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
  "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
 
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
  "ai":{"aggro_range":8,"attack_range":2.5,"telegraph":0.4},"resist":{"pierce":0.1},"drops":"loot_soldier_basic"}
+// ai.mobile (bool, default true): false = never chases (e.g. training dummy). ai.attacks_enabled (bool, default true):
+// false = perceives and faces the target but never telegraphs or attacks. Both approved by LEAD 2026-12-13 (WP-2.9).
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",

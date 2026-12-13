@@ -1,0 +1,207 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_r78eo"]
+resource_name = "mat_wood_dark"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.36078432, 0.22745098, 0.13333334, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_xjojg"]
+material = SubResource("StandardMaterial3D_r78eo")
+size = Vector3(0.8, 0.1, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4ijsa"]
+material = SubResource("StandardMaterial3D_r78eo")
+size = Vector3(0.14, 0.1, 0.8)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ccj52"]
+resource_name = "mat_wood"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.5411765, 0.3529412, 0.20784314, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1hrte"]
+material = SubResource("StandardMaterial3D_ccj52")
+top_radius = 0.06
+bottom_radius = 0.07
+height = 1.45
+radial_segments = 6
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_x3oo4"]
+resource_name = "mat_straw"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.8509804, 0.7058824, 0.3529412, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_bq3g2"]
+material = SubResource("StandardMaterial3D_x3oo4")
+top_radius = 0.24
+bottom_radius = 0.27
+height = 0.7
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m5q41"]
+resource_name = "mat_rope"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.7882353, 0.6509804, 0.41960785, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2lufy"]
+material = SubResource("StandardMaterial3D_m5q41")
+top_radius = 0.255
+bottom_radius = 0.255
+height = 0.04
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8n3uw"]
+material = SubResource("StandardMaterial3D_m5q41")
+top_radius = 0.265
+bottom_radius = 0.265
+height = 0.04
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yrnok"]
+material = SubResource("StandardMaterial3D_m5q41")
+top_radius = 0.275
+bottom_radius = 0.275
+height = 0.04
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xn4bp"]
+resource_name = "mat_straw_dark"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.65882355, 0.5176471, 0.22745098, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tmlcp"]
+material = SubResource("StandardMaterial3D_xn4bp")
+top_radius = 0.27
+bottom_radius = 0.32
+height = 0.12
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_stbnq"]
+material = SubResource("StandardMaterial3D_ccj52")
+size = Vector3(0.95, 0.08, 0.08)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_me30d"]
+material = SubResource("StandardMaterial3D_x3oo4")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mmn6i"]
+material = SubResource("StandardMaterial3D_x3oo4")
+top_radius = 0.07
+bottom_radius = 0.07
+height = 0.18
+radial_segments = 8
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_m3ee7"]
+material = SubResource("StandardMaterial3D_x3oo4")
+radius = 0.19
+height = 0.38
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_iqfgo"]
+material = SubResource("StandardMaterial3D_m5q41")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 0.08
+radial_segments = 8
+rings = 1
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_y4e5f"]
+resource_name = "mat_cloth_red"
+diffuse_mode = 3
+specular_mode = 1
+albedo_color = Color(0.72156864, 0.19607843, 0.16470589, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_k5qru"]
+material = SubResource("StandardMaterial3D_y4e5f")
+top_radius = 0.195
+bottom_radius = 0.195
+height = 0.05
+radial_segments = 8
+rings = 1
+
+[node name="PlaceholderTrainingDummy" type="Node3D" unique_id=646707223]
+metadata/wp = "WP-A.1"
+metadata/height_m = 1.7
+
+[node name="Base" type="Node3D" parent="." unique_id=183749798]
+
+[node name="FootBeamX" type="MeshInstance3D" parent="Base" unique_id=820810147]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_xjojg")
+
+[node name="FootBeamZ" type="MeshInstance3D" parent="Base" unique_id=655579038]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("BoxMesh_4ijsa")
+
+[node name="Post" type="MeshInstance3D" parent="Base" unique_id=1024184431]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+mesh = SubResource("CylinderMesh_1hrte")
+
+[node name="Body" type="Node3D" parent="." unique_id=4689682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+
+[node name="StrawTorso" type="MeshInstance3D" parent="Body" unique_id=483038707]
+mesh = SubResource("CylinderMesh_bq3g2")
+
+[node name="RopeBand0" type="MeshInstance3D" parent="Body" unique_id=535373848]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+mesh = SubResource("CylinderMesh_2lufy")
+
+[node name="RopeBand1" type="MeshInstance3D" parent="Body" unique_id=841509772]
+mesh = SubResource("CylinderMesh_8n3uw")
+
+[node name="RopeBand2" type="MeshInstance3D" parent="Body" unique_id=1567760293]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+mesh = SubResource("CylinderMesh_yrnok")
+
+[node name="StrawSkirt" type="MeshInstance3D" parent="Body" unique_id=347399076]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.4, 0)
+mesh = SubResource("CylinderMesh_tmlcp")
+
+[node name="ArmBeam" type="MeshInstance3D" parent="Body" unique_id=136214185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("BoxMesh_stbnq")
+
+[node name="ArmStrawL" type="MeshInstance3D" parent="Body" unique_id=918902363]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, -0.43, 0.22, 0)
+mesh = SubResource("CylinderMesh_me30d")
+
+[node name="ArmStrawR" type="MeshInstance3D" parent="Body" unique_id=515093992]
+transform = Transform3D(-4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0, 0, 1, 0.43, 0.22, 0)
+mesh = SubResource("CylinderMesh_mmn6i")
+
+[node name="Head" type="Node3D" parent="." unique_id=967017459]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.52, 0)
+
+[node name="StrawHead" type="MeshInstance3D" parent="Head" unique_id=1690216192]
+mesh = SubResource("SphereMesh_m3ee7")
+
+[node name="HeadTie" type="MeshInstance3D" parent="Head" unique_id=1674482253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+mesh = SubResource("CylinderMesh_iqfgo")
+
+[node name="ClothBand" type="MeshInstance3D" parent="Head" unique_id=1015133910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+mesh = SubResource("CylinderMesh_k5qru")

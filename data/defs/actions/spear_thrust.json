@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"spear_thrust","family":"atk_a","weapon":"spear",
+ "windup":0.35,"active":0.15,"recovery":0.40,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":10,"hitbox":{"shape":"box","size":[0.6,1,2.2],"offset":[0,1,1.3]}}
