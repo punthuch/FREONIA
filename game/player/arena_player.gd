@@ -1,5 +1,6 @@
 ## Capsule player: WP-2.2 locomotion + WP-2.8 jab via ActionStateMachine (same as dodge).
 ## Hitbox enabled only while ASM phase == active for jab (driven by action_id/phase_tick).
+## WP-2.12: LMB is click_primary (move/target) via ClickToMove; jab stays on atk_a / request_punch.
 extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
@@ -24,13 +25,8 @@ func _ready() -> void:
 	hitbox.set_window_active(false)
 	if combat_actor != null and not combat_actor.action_phase_changed.is_connected(_on_attack_phase_changed):
 		combat_actor.action_phase_changed.connect(_on_attack_phase_changed)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			request_punch()
+	if click_move != null:
+		click_move.setup(self, _action_id)
 
 
 func _physics_process(delta: float) -> void:
@@ -46,6 +42,8 @@ func request_punch() -> bool:
 		return false
 	if get_phase() != &"idle":
 		return false
+	if click_move != null:
+		click_move.notify_manual_family(&"atk_a")
 	var started: bool = combat_actor.start_action(_action_id)
 	if not started:
 		return false
