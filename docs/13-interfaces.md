@@ -210,3 +210,17 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 
 ## Localization
 ข้อความทุกบรรทัดใช้ key (`DLG_*`, `SKILL_*`, `UI_*`) ใน `data/content/localization/strings.csv` คอลัมน์ `keys,th,en` ไทยคือภาษาหลัก
+
+WP-3.11 (LEAD 2026-12-14): Godot imports strings.csv into `strings.th.translation` and `strings.en.translation` (generated, gitignored; run `--import` first). These are listed in project setting `internationalization/locale/translations`, with fallback `th`. UI shows only `tr(KEY)` or a Control's `text = KEY` (auto-translate). `game/localization/localization.gd` (`Localization`) provides `ensure_loaded()`, `set_locale(l)` and `csv_keys()`.
+
+### Settings (autoload `Settings`, `ui/settings/game_settings.gd`, class `GameSettings`)
+```json
+// data/defs/feel/accessibility.json (accessibility@1, draft values)
+{"schema":"accessibility@1","locales":["th","en"],"text_scales":[1.0,1.25,1.5],"base_font_size":16,
+ "toggle_actions":["guard","sprint","wai_khru"],"reduced_shake_scale":0.0,
+ "defaults":{"locale":"th","text_scale":0,"reduce_screen_shake":false,"hold_to_toggle":{"guard":false,"sprint":true,"wai_khru":false}}}
+```
+- Player choices are stored in `user://settings.cfg`. A bad entry in that file keeps its default.
+- Read: `locale`, `text_scale()`, `font_size()`, `shake_scale()` (multiply every shake amplitude; 0 when reduced), `is_toggle(action)`, `hold_toggle` (`HoldToggle.poll(action)` replaces `Input.is_action_pressed` for toggle-able actions), and signal `changed(key)`.
+- Text size sets `default_font_size` on the root window theme.
+- `SettingsMenu` (`ui/settings/settings_menu.gd`): `bind(settings)`, `open()`, `close()` (which saves), signal `closed`.
