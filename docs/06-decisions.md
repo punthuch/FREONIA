@@ -48,3 +48,5 @@ Story, world and art direction (deferred). Training caps/reward authorization, r
 Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163 per hit against 839 HP versus 152 against 631 HP for balanced. Compare all builds against one fixed HP and armor target before changing the curve.
 
 Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.
+
+Q-15 (open, WP-4.0): Class tree proposal for Hunter, Sorcerer, Sage and Artisan is in docs/proposals/4.0-class-trees.md (PROPOSAL, not binding). Owner to answer the questions in its section 7 before any data or code.
