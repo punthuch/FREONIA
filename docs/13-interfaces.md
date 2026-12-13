@@ -52,6 +52,7 @@ var defense_state: StringName    # &"none" | &"guard" | &"shield" | &"parry_wind
 var rng: RandomNumberGenerator   # seed ได้
 var assisted: bool               # true เมื่อคอมโบมาจากโหมดช่วยเล่น (มือถือ) → ตัวคูณ assist ใน data, ไม่ให้ perfect จากจังหวะ
 var defender_in_break: bool = false  # WP-2.7: ผู้ถูกตีอยู่ใน break window → quality ขั้นต่ำ critical (ยกระดับ ไม่คูณซ้อน)
+var attacker_damage_mult: float = 1.0  # contract Q-11 (LEAD 2026-12-14): บัฟฝั่งผู้โจมตี คูณรวมกับตัวคูณอื่นก่อนปัด ADR-003 และก่อน barrier; ต้อง finite และ >= 0 ไม่งั้น resolve() คืน null
 
 # core/contracts/combat_result.gd
 class_name CombatResult extends RefCounted
