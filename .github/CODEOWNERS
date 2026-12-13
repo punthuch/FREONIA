@@ -1,0 +1,10 @@
+# Ownership by folder (see docs/12). Used as reference locally; enforced once a remote exists.
+/core/        @codex
+/tests/       @codex
+/tools/       @codex
+/.github/workflows/ @codex
+/scenes/      @cursor
+/ui/          @cursor
+/assets/      @cursor
+/docs/        @claude
+/data/        @claude
