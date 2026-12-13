@@ -68,3 +68,4 @@ Q-14 (open, P4, WP-4.S): Status rules as implemented (draft):
 - **Fear:** sets no_act and feared. The scene moves the actor away.
 - **DoT:** DoT amounts are flat numbers. Who applies them, and whether armor applies, is left to the scene. Proposed: DoT ignores armor and barrier-first is TBD.
 - **Placeholders:** Thai labels (เผาไหม้, เลือดออก, พิษ, เชื่องช้า, เสียหลัก, มึนงง, หวาดกลัว, คำสาป, ผนึก, ตรึง, เกราะแตก, อ่อนแรง) and all numbers are placeholders for owner review.
+Q-15 (open, WP-4.0): Class tree proposal for Hunter, Sorcerer, Sage and Artisan is in docs/proposals/4.0-class-trees.md (PROPOSAL, not binding). Owner to answer the questions in its section 7 before any data or code.
