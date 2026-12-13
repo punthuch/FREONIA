@@ -1,5 +1,5 @@
 ## Scene bridge to core combat contracts. Never computes damage locally.
-## Owns CharacterAttributes, ActorResources, and ActionStateMachine (docs/13).
+## Owns CharacterAttributes, ActorResources, ActionStateMachine, PoiseTracker (docs/13).
 class_name CombatActor
 extends Node
 
@@ -7,6 +7,7 @@ const CharacterAttributesScript = preload("res://core/attributes/character_attri
 const DerivedStats = preload("res://core/attributes/derived_stats.gd")
 const ActorResourcesScript = preload("res://core/resources/actor_resources.gd")
 const ActionStateMachineScript = preload("res://core/actions/action_state_machine.gd")
+const PoiseTrackerScript = preload("res://core/combat/poise_tracker.gd")
 const Rounding = preload("res://core/math/rounding.gd")
 
 const ACTIONS_DIR := "res://data/defs/actions"
@@ -17,12 +18,19 @@ const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 var attributes: RefCounted
 var resources: RefCounted
 var action_machine: RefCounted
+var poise: RefCounted
 var _defs: DefRegistry
 var _systems_ready: bool = false
+var _rules: Dictionary = {}
+var _current_action_id: StringName = &""
+var _resolve_count: int = 0
+var _action_hz: float = 60.0
+var _hit_stop_sec: float = 0.06
 
 signal combat_resolved(event: CombatEvent)
 ## Relayed from ActionStateMachine via CombatBus (same signature).
 signal action_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName)
+signal poise_broken(actor_id: StringName)
 
 
 func _ready() -> void:
@@ -34,7 +42,7 @@ func _ready() -> void:
 	ensure_action_systems()
 
 
-## Sets up ActorResources + ActionStateMachine once. Safe to call from tests after add_child.
+## Sets up ActorResources + ActionStateMachine + PoiseTracker once. Safe after add_child.
 func ensure_action_systems() -> bool:
 	if _systems_ready:
 		return true
@@ -48,6 +56,9 @@ func ensure_action_systems() -> bool:
 	if typeof(rules) != TYPE_DICTIONARY:
 		push_error("CombatActor: invalid combat_rules.json")
 		return false
+	_rules = rules
+	_action_hz = float(_rules.get("action_hz", 60))
+	_hit_stop_sec = float(_rules.get("hit_stop_sec", 0.06))
 	var derived: Dictionary = DerivedStats.calculate(snapshot_attrs())
 	resources = ActorResourcesScript.new()
 	if not resources.setup(
@@ -70,6 +81,12 @@ func ensure_action_systems() -> bool:
 	if not action_machine.setup(actor_id, resources, bus, rules, rows):
 		push_error("CombatActor: ActionStateMachine.setup failed")
 		return false
+	poise = PoiseTrackerScript.new()
+	if not poise.configure(actor_id, snapshot_attrs(), rules):
+		push_error("CombatActor: PoiseTracker.configure failed")
+		return false
+	if not poise.broken.is_connected(_on_poise_broken):
+		poise.broken.connect(_on_poise_broken)
 	if not bus.action_phase_changed.is_connected(_on_bus_action_phase_changed):
 		bus.action_phase_changed.connect(_on_bus_action_phase_changed)
 	_systems_ready = true
@@ -83,9 +100,15 @@ func start_action(action_id: StringName) -> bool:
 
 
 func tick_actions(delta: float) -> void:
-	if not _systems_ready or action_machine == null:
+	if not _systems_ready:
 		return
-	action_machine.tick(delta)
+	# STA regen + ASM share the same physics step (WP-2.2 follow-up / WP-2.8).
+	if resources != null:
+		resources.tick(delta)
+	if action_machine != null:
+		action_machine.tick(delta)
+	if poise != null:
+		poise.tick(delta)
 
 
 func get_action_phase() -> StringName:
@@ -94,12 +117,59 @@ func get_action_phase() -> StringName:
 	return action_machine.phase()
 
 
+func get_current_action_id() -> StringName:
+	if action_machine != null and action_machine.has_method("action_id"):
+		return action_machine.action_id() as StringName
+	return _current_action_id
+
+
+## contract WP-2.8: ASM phase_tick (0 on enter / idle).
+func get_phase_tick() -> int:
+	if action_machine == null or not action_machine.has_method("phase_tick"):
+		return 0
+	return int(action_machine.phase_tick())
+
+
+## contract WP-2.8: ASM phase_length_ticks (0 while idle).
+func get_phase_length_ticks() -> int:
+	if action_machine == null or not action_machine.has_method("phase_length_ticks"):
+		return 0
+	return int(action_machine.phase_length_ticks())
+
+
+func get_action_hz() -> float:
+	return _action_hz
+
+
+func get_hit_stop_sec() -> float:
+	return _hit_stop_sec
+
+
 func get_sta() -> int:
 	if resources == null:
 		return 0
 	return int(resources.current(&"sta"))
 
 
+func get_poise_current() -> int:
+	if poise == null:
+		return 0
+	return int(poise.current)
+
+
+func get_poise_maximum() -> int:
+	if poise == null:
+		return 0
+	return int(poise.maximum)
+
+
+func is_in_break() -> bool:
+	if poise == null:
+		return false
+	return bool(poise.in_break())
+
+
+## Test helper: drain STA via real resource spend (prefer action costs in play).
 func spend_sta_for_test(amount: int) -> bool:
 	if resources == null:
 		return false
@@ -112,8 +182,10 @@ func snapshot_attrs() -> Dictionary:
 	return {}
 
 
-## Builds CombatContext and calls CombatResolver (WP-1.5b).
+## Builds CombatContext and calls CombatResolver (WP-1.5b). Sets defender_in_break from PoiseTracker.
 func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> CombatResult:
+	if defender != null:
+		defender.ensure_action_systems()
 	var ctx := CombatContext.new()
 	ctx.attacker_id = actor_id
 	ctx.defender_id = defender.actor_id
@@ -125,13 +197,19 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 	ctx.quality_hint = &"normal"
 	ctx.defense_state = &"none"
 	ctx.rng = RandomNumberGenerator.new()
+	_resolve_count += 1
+	# Keep seed=1 for the common case so existing scene tests stay stable; break floor still applies.
 	ctx.rng.seed = 1
 	ctx.assisted = false
+	ctx.defender_in_break = defender.is_in_break()
 
 	var result := _call_resolver(ctx)
 	if result == null:
 		push_error("CombatResolver.resolve returned null")
 		return null
+
+	if defender.poise != null:
+		defender.poise.apply(result)
 
 	var event := CombatEvent.new()
 	event.tick = Time.get_ticks_msec()
@@ -158,9 +236,17 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 	return result
 
 
+func _on_poise_broken(id: StringName) -> void:
+	poise_broken.emit(id)
+	var bus := find_combat_bus()
+	if bus != null and bus.has_signal("poise_broken"):
+		bus.poise_broken.emit(id)
+
+
 func _on_bus_action_phase_changed(id: StringName, action_id: StringName, phase: StringName) -> void:
 	if id != actor_id:
 		return
+	_current_action_id = &"" if phase == &"idle" else action_id
 	action_phase_changed.emit(id, action_id, phase)
 
 
