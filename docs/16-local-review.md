@@ -1,5 +1,5 @@
 # 16 — Local review & merge (ไม่มี remote)
-สถานะ: ใช้จนกว่าจะมี GitHub remote แล้วกลับไปใช้ PR ตาม docs/12
+สถานะ: **เลิกใช้แล้ว (LEAD 2026-12-13)** — มี GitHub remote `punthuch/FREONIA` แล้ว ทุก WP ส่งเป็น PR ตาม docs/12, CI `verify` ต้องเขียว, LEAD รีวิวบน PR ห้าม merge/commit/force-push ตรงบน `main` ส่วนด้านล่างเก็บไว้เป็นประวัติ
 
 ## Branch
 - 1 WP = 1 branch: `cursor/WP-x.y-slug`, `codex/WP-x.y-slug`, `claude/WP-x.y-slug`
