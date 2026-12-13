@@ -2,6 +2,7 @@
 ## WP-2.2: InputRouter dodge → PlayerController.request_dodge.
 ## WP-2.8: jab on ASM, hitbox on active, PoiseTracker via CombatActor, hit-stop visual-only.
 ## WP-2.3: lock_on + stick cam_rotate → IsoTestCamera.
+## WP-2.9: TrainingDummy + SoldierSpear via EnemyController / EnemyBrain.
 extends Node3D
 
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
@@ -12,6 +13,7 @@ const CombatDebugOverlayScript := preload("res://ui/hud/combat_debug_overlay.gd"
 
 @onready var player: CharacterBody3D = $Player
 @onready var dummy: Node3D = $TrainingDummy
+@onready var soldier: Node3D = get_node_or_null("SoldierSpear")
 @onready var camera: Camera3D = $IsoTestCamera
 
 var combat_bus: Node
@@ -59,7 +61,7 @@ func _ensure_anim_bridges_and_hit_stop() -> void:
 		hit_stop = HitStopControllerScript.new() as HitStopController
 		hit_stop.name = "HitStop"
 		add_child(hit_stop)
-	for host in [player, dummy]:
+	for host in [player, dummy, soldier]:
 		if host == null:
 			continue
 		var bridge := host.get_node_or_null("ActionAnimBridge") as ActionAnimBridge
@@ -102,7 +104,18 @@ func _on_cam_rotate_vector(vector: Vector2) -> void:
 func _on_combat_event(event: CombatEvent) -> void:
 	if event == null or event.result == null:
 		return
-	var spawn_pos := dummy.global_position if dummy != null else global_position
+	var spawn_pos := global_position
+	var defender_id: StringName = &""
+	if event.context != null:
+		defender_id = event.context.defender_id
+	if defender_id == &"training_dummy" and dummy != null:
+		spawn_pos = dummy.global_position
+	elif defender_id == &"soldier_spear" and soldier != null:
+		spawn_pos = soldier.global_position
+	elif defender_id == &"player" and player != null:
+		spawn_pos = player.global_position
+	elif dummy != null:
+		spawn_pos = dummy.global_position
 	var floater: Node3D = FLOATING_SCENE.instantiate() as Node3D
 	add_child(floater)
 	if floater.has_method("setup"):

@@ -59,6 +59,7 @@ func _ready() -> void:
 		collision_layer = PhysicsLayers.PLAYER_BODY
 	if collision_mask == 0:
 		collision_mask = PhysicsLayers.WORLD
+	add_to_group(&"player_target")
 	_bind_combat_actor()
 	_recompute_iframe_ticks()
 	_bind_hurtbox()
