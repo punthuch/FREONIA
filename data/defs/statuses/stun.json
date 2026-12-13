@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "stun", "label_key": "STATUS_STUN", "duration_sec": 2, "max_stacks": 1, "refresh": "ignore", "tags": ["debuff", "cc"], "flags": ["no_move", "no_act"], "immunity_sec": 2, "pvp_dr": "stun"}
