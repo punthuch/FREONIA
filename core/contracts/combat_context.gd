@@ -7,6 +7,7 @@ var defender_id: StringName = &""
 var attacker_attrs: Dictionary = {}
 var defender_attrs: Dictionary = {}
 var defender_armor: int = 0
+var defender_barrier: int = 0
 var weapon_id: StringName = &"muay"
 var skill_id: StringName = &"basic"
 var mastery: int = 0
