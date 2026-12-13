@@ -1,0 +1,1 @@
+{"schema":"reaction@1","id":"reaction_flame_gale","label_key":"REACTION_FLAME_GALE","elements":["fire","wind"],"bonus_pct":0.3,"status":{"id":"burn","sec":4}}

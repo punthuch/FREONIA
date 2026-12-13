@@ -1,0 +1,1 @@
+{"schema":"reaction@1","id":"reaction_magma","label_key":"REACTION_MAGMA","elements":["earth","fire"],"bonus_pct":0.25,"status":{"id":"armor_break","sec":5}}

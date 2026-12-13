@@ -40,3 +40,10 @@ UI_DIALOGUE_CONTINUE,ต่อไป,Continue
 UI_INTERACT_TALK,[{key}] คุยกับ{name},[{key}] Talk to {name}
 UI_OBJ_TALK,ไปคุยกับ{npc},Talk to {npc}
 UI_OBJ_TRIAL,{trial} ({count}/{total}),{trial} ({count}/{total})
+REACTION_FLAME_GALE,เพลิงวายุ,Flame Gale
+REACTION_WHIRLPOOL,วังวนวารี,Whirlpool
+REACTION_MUD,ธรณีโคลน,Mudslide
+REACTION_MAGMA,เพลิงปฐพี,Magma
+REACTION_STEAM_VEIL,ม่านไอน้ำ,Steam Veil
+REACTION_SANDSTORM,พายุทราย,Sandstorm
+REACTION_PURIFY,ชำระอาถรรพ์,Purify
