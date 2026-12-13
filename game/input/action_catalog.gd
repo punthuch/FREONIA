@@ -27,9 +27,12 @@ const ALL_ACTION_IDS: Array[StringName] = [
 	&"wai_khru",
 	&"interact",
 	&"sprint",
-	&"cam_rotate",
+	&"cam_rotate_left",
+	&"cam_rotate_right",
+	&"cam_rotate_drag",
 	&"cam_reset_north",
-	&"cam_zoom",
+	&"cam_zoom_in",
+	&"cam_zoom_out",
 	&"menu",
 	&"inventory",
 	&"skills",
@@ -104,19 +107,24 @@ static func default_events_for(action_id: StringName) -> Array[InputEvent]:
 		&"sprint":
 			events.append(_key(KEY_CTRL))
 			events.append(_joy_button(JOY_BUTTON_LEFT_STICK))
-		&"cam_rotate":
+		&"cam_rotate_left":
 			events.append(_key(KEY_Z))
-			events.append(_key(KEY_C))
-			events.append(_mouse(MOUSE_BUTTON_RIGHT))
 			events.append(_joy_button(JOY_BUTTON_DPAD_LEFT))
+		&"cam_rotate_right":
+			events.append(_key(KEY_C))
 			events.append(_joy_button(JOY_BUTTON_DPAD_RIGHT))
+		&"cam_rotate_drag":
+			# RMB held; mouse motion is read raw while this action is pressed.
+			events.append(_mouse(MOUSE_BUTTON_RIGHT))
 		&"cam_reset_north":
+			# Keyboard Home. Joypad D-pad ↓ hold→reset is handled in camera (tap = cam_zoom_out).
 			events.append(_key(KEY_HOME))
-			events.append(_joy_button(JOY_BUTTON_DPAD_DOWN))
-		&"cam_zoom":
+		&"cam_zoom_in":
 			events.append(_mouse(MOUSE_BUTTON_WHEEL_UP))
-			events.append(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
 			events.append(_joy_button(JOY_BUTTON_DPAD_UP))
+		&"cam_zoom_out":
+			# Wheel down + D-pad ↓ tap. Hold D-pad ↓ → reset north (camera, avoids InputMap clash).
+			events.append(_mouse(MOUSE_BUTTON_WHEEL_DOWN))
 			events.append(_joy_button(JOY_BUTTON_DPAD_DOWN))
 		&"menu":
 			events.append(_key(KEY_ESCAPE))

@@ -42,6 +42,10 @@ func _check_all_action_ids_present() -> void:
 			missing.append(String(action_id))
 	if not missing.is_empty():
 		_fail("InputMap missing action IDs: %s" % ", ".join(missing))
+	# WP-2.3 LEAD: legacy cam_rotate / cam_zoom must be split away.
+	for legacy in [&"cam_rotate", &"cam_zoom"]:
+		if InputMap.has_action(legacy):
+			_fail("legacy action '%s' must be removed; use split cam_* actions" % String(legacy))
 
 
 func _check_aim_split() -> void:
@@ -75,6 +79,18 @@ func _check_keyboard_and_pad_bindings() -> void:
 	_expect_event_matches(&"guard", _joy_button(JOY_BUTTON_LEFT_SHOULDER))
 	_expect_event_matches(&"move_left", _joy_axis(JOY_AXIS_LEFT_X, -1.0))
 	_expect_event_matches(&"move_right", _joy_axis(JOY_AXIS_LEFT_X, 1.0))
+
+	# WP-2.3 split camera InputMap (LEAD REQUEST CHANGES PR #17).
+	_expect_event_matches(&"cam_rotate_left", _key(KEY_Z))
+	_expect_event_matches(&"cam_rotate_left", _joy_button(JOY_BUTTON_DPAD_LEFT))
+	_expect_event_matches(&"cam_rotate_right", _key(KEY_C))
+	_expect_event_matches(&"cam_rotate_right", _joy_button(JOY_BUTTON_DPAD_RIGHT))
+	_expect_event_matches(&"cam_rotate_drag", _mouse(MOUSE_BUTTON_RIGHT))
+	_expect_event_matches(&"cam_reset_north", _key(KEY_HOME))
+	_expect_event_matches(&"cam_zoom_in", _mouse(MOUSE_BUTTON_WHEEL_UP))
+	_expect_event_matches(&"cam_zoom_in", _joy_button(JOY_BUTTON_DPAD_UP))
+	_expect_event_matches(&"cam_zoom_out", _mouse(MOUSE_BUTTON_WHEEL_DOWN))
+	_expect_event_matches(&"cam_zoom_out", _joy_button(JOY_BUTTON_DPAD_DOWN))
 
 
 func _check_input_rules_data() -> void:

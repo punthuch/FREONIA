@@ -1,4 +1,5 @@
 ## Training dummy with enemy hurtbox (docs/13 layer 7) + PoiseTracker via CombatActor.
+## WP-2.3: group lock_on_target for isometric camera lock-on.
 extends Node3D
 
 @onready var combat_actor: CombatActor = $CombatActor
@@ -7,6 +8,7 @@ extends Node3D
 
 func _ready() -> void:
 	combat_actor.actor_id = &"training_dummy"
+	add_to_group(&"lock_on_target")
 	hurtbox.add_to_group(&"hurtbox")
 	hurtbox.monitoring = false
 	hurtbox.monitorable = true
