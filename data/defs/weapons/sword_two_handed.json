@@ -1,0 +1,13 @@
+{
+  "schema": "weapon@1",
+  "id": "sword_two_handed",
+  "name_th": "ดาบสองมือ",
+  "name_en": "Two-handed sword",
+  "weapon_power": 10,
+  "weights": {
+    "PWR": 0.7,
+    "END": 0.2,
+    "DEX": 0.1
+  },
+  "damage_type": "slash"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "muay",
+  "name_th": "มวยไทย",
+  "name_en": "Muay",
+  "weapon_power": 10,
+  "weights": {
+    "PWR": 0.5,
+    "SPD": 0.2,
+    "DEX": 0.2,
+    "INS": 0.1
+  },
+  "damage_type": "impact"
+}

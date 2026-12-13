@@ -1,0 +1,13 @@
+{
+  "schema": "weapon@1",
+  "id": "arcane",
+  "name_th": "คัมภีร์อาคม",
+  "name_en": "Arcane",
+  "weapon_power": 10,
+  "weights": {
+    "MND": 0.5,
+    "KNO": 0.3,
+    "FOC": 0.2
+  },
+  "damage_type": "arcane"
+}

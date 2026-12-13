@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "spear",
+  "name_th": "ทวน",
+  "name_en": "Spear/lance",
+  "weapon_power": 10,
+  "weights": {
+    "PWR": 0.4,
+    "DEX": 0.3,
+    "FOC": 0.2,
+    "INS": 0.1
+  },
+  "damage_type": "pierce"
+}

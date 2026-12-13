@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "firearm",
+  "name_th": "ปืนไฟ",
+  "name_en": "Firearm",
+  "weapon_power": 10,
+  "weights": {
+    "FOC": 0.5,
+    "DEX": 0.2,
+    "INS": 0.2,
+    "KNO": 0.1
+  },
+  "damage_type": "pierce"
+}
