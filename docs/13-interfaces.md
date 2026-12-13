@@ -183,6 +183,20 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   While active: scale_damage(result) multiplies the attacker's resolved damage by 1 + damage_pct (per component,
 //   rounded away from zero) and PoiseTracker.set_bonus(poise_bonus) raises the pool. Signals: ritual_started,
 //   ritual_cancelled(reason), buff_started, buff_ended. damage_pct in [0, 1], poise_bonus int >= 0.
+// Scene-side data schemas (LEAD 2026-12-13, documented after merge)
+// data/defs/movement/player.json  (movement@1, WP-2.2/2.12)
+{"schema":"movement@1","walk_speed":4.0,"sprint_speed":6.5,"accel":30.0,"turn_rate":720.0,"dodge_distance":4.0,
+ "aim_ray_length":80.0,"gravity":20.0,"click_stop_distance":0.4,"auto_attack_range":1.6}
+// speeds m/s, accel m/s², turn_rate °/s, dodge_distance m travelled over the dodge_roll active phase.
+// data/defs/camera/iso.json  (camera_iso@1, WP-2.3): pitch_degrees 50 (clamped 40–60), fov_degrees 30, north_yaw_degrees,
+//   follow/yaw/distance lerps, rotate_deg_per_sec, mouse/stick sensitivity, zoom_distances [3 levels], default_zoom_index,
+//   lock_on_max_distance, lock_on_framing_padding, occlusion_fade_alpha, occlusion_fade_lerp.
+// data/defs/rules/exp_rules.json  (exp_rules@1, WP-3.1)
+{"schema":"exp_rules@1","character":{"max_level":100,"base":100,"exponent":1.5},"class":{"max_level":50,"base":80,"exponent":1.4}}
+// exp_to_next(level) = max(1, round_away(base * level^exponent)); EXP is 0 at max level.
+// combat_rules.json extra keys: mastery_cap / mastery_xp_base / mastery_xp_per_level (WP-2.6),
+//   hit_stop_sec (WP-2.8, visual only; per-quality table planned for G2 tuning).
+// Camera actions (WP-2.3): cam_rotate_left, cam_rotate_right, cam_rotate_drag, cam_zoom_in, cam_zoom_out (tap; hold D-pad ↓ = reset north), cam_reset_north.
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
