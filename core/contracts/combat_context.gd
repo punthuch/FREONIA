@@ -16,3 +16,6 @@ var defense_state: StringName = &"none"
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var assisted: bool = false
 var defender_in_break: bool = false
+## Contract (Q-11, LEAD 2026-12-14): attacker-side damage buffs (e.g. wai khru). Multiplies raw damage with the
+## other multipliers, before ADR-003 rounding and before barrier. Must be finite and >= 0, else resolve() is null.
+var attacker_damage_mult: float = 1.0

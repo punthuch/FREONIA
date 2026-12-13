@@ -64,5 +64,30 @@ func _initialize() -> void:
 		ctx.set(field, old)
 	ctx.mastery = -1
 	check(resolve() == null)
+	# Q-11 contract: attacker_damage_mult multiplies before rounding and before barrier.
+	ctx.mastery = 0
+	ctx.skill_id = &"basic"
+	ctx.defense_state = &"none"
+	ctx.defender_armor = 0
+	ctx.defender_barrier = 0
+	ctx.quality_hint = &"normal"
+	check(resolve().damage == 20)
+	ctx.attacker_damage_mult = 1.05
+	check(resolve().damage == 21)
+	ctx.attacker_damage_mult = 1.025
+	check(resolve().damage == 21)   # 20.5 rounds away from zero
+	ctx.attacker_damage_mult = 0.0
+	var zero := resolve()
+	check(zero.hit and zero.damage == 0)
+	ctx.attacker_damage_mult = 1.5
+	ctx.defender_barrier = 5
+	var shielded := resolve()
+	check(shielded.damage == 25 and shielded.barrier_absorbed == 5)   # (20 x 1.5) - 5, not (20 - 5) x 1.5
+	ctx.defender_barrier = 0
+	for bad in [NAN, INF, -INF, -0.01]:
+		ctx.attacker_damage_mult = bad
+		check(resolve() == null)
+	ctx.attacker_damage_mult = 1.0
+	check(CombatContext.new().attacker_damage_mult == 1.0)
 	print("Damage failures: ", failures)
 	quit(1 if failures else 0)
