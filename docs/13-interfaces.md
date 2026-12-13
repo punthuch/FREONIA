@@ -117,6 +117,8 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
  "ai":{"aggro_range":8,"attack_range":2.5,"telegraph":0.4},"resist":{"pierce":0.1},"drops":"loot_soldier_basic"}
+// ai.mobile (bool, default true): false = never chases (e.g. training dummy). ai.attacks_enabled (bool, default true):
+// false = perceives and faces the target but never telegraphs or attacks. Both approved by LEAD 2026-12-13 (WP-2.9).
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",

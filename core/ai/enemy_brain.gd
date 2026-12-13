@@ -18,6 +18,7 @@ var _aggro: float = 0.0
 var _reach: float = 0.0
 var _telegraph_ticks: int = 0
 var _mobile: bool = true
+var _attacks: bool = true
 var _rng: RandomNumberGenerator
 var _hz: int = 0
 var _elapsed: float = 0.0
@@ -33,6 +34,7 @@ func setup(row: Dictionary, rules: Dictionary, rng: RandomNumberGenerator) -> bo
 	_aggro = row.ai.aggro_range
 	_reach = row.ai.attack_range
 	_mobile = row.ai.get("mobile", true)
+	_attacks = row.ai.get("attacks_enabled", true)
 	_hz = int(hz)
 	_telegraph_ticks = maxi(1, roundi(row.ai.telegraph * _hz))
 	_rng = rng
@@ -66,7 +68,7 @@ func update(delta: float, alive: bool, target_alive: bool, distance: float, fsm_
 		if _left > 0: return _decision(&"")
 		_enter_state(&"attack")
 		return _decision(_chosen)
-	if distance <= _reach and fsm_idle and not _actions.is_empty():
+	if _attacks and distance <= _reach and fsm_idle and not _actions.is_empty():
 		_chosen = _actions[_rng.randi_range(0, _actions.size() - 1)]
 		_left = _telegraph_ticks
 		_enter_state(&"telegraph")
@@ -87,7 +89,7 @@ func _decision(action: StringName) -> Dictionary:
 	var engaged := state in [&"watch", &"chase", &"telegraph", &"attack"]
 	return {"state": state, "chase": state == &"chase", "face": engaged, "start_action": action}
 
-## enemy@1 (docs/13) fields used by the brain. ai.mobile is optional (default true).
+## enemy@1 (docs/13) fields used by the brain. ai.mobile and ai.attacks_enabled are optional (default true).
 static func valid_def(row: Dictionary) -> bool:
 	if row.get("schema") != "enemy@1" or not row.get("id") is String or row.id.is_empty(): return false
 	if not row.get("actions") is Array: return false
@@ -98,4 +100,6 @@ static func valid_def(row: Dictionary) -> bool:
 	for key in ["aggro_range", "attack_range", "telegraph"]:
 		if not WeaponDef.numeric(ai.get(key)) or ai[key] < 0: return false
 	if ai.aggro_range <= 0 or ai.attack_range > ai.aggro_range: return false
-	return not ai.has("mobile") or ai.mobile is bool
+	for key in ["mobile", "attacks_enabled"]:
+		if ai.has(key) and not ai[key] is bool: return false
+	return true

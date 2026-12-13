@@ -56,7 +56,8 @@ func _test_schema() -> void:
 		["ai", null], ["ai", {"aggro_range":0, "attack_range":0, "telegraph":0}],
 		["ai", {"aggro_range":8, "attack_range":9, "telegraph":0.4}], ["ai", {"aggro_range":8, "attack_range":2}],
 		["ai", {"aggro_range":8, "attack_range":2, "telegraph":-1}],
-		["ai", {"aggro_range":8, "attack_range":2, "telegraph":0.4, "mobile":"no"}]]
+		["ai", {"aggro_range":8, "attack_range":2, "telegraph":0.4, "mobile":"no"}],
+		["ai", {"aggro_range":8, "attack_range":2, "telegraph":0.4, "attacks_enabled":1}]]
 	for item in bad:
 		var r := base.duplicate(true)
 		r[item[0]] = item[1]
@@ -135,6 +136,18 @@ func _test_dummy() -> void:
 	for i in 59: b.update(STEP, true, true, 1.0, true)
 	d = b.update(STEP, true, true, 1.0, true)
 	check(d.start_action == &"muay_punch_jab", "dummy jab")
+
+	# attacks_enabled=false: same dummy perceives and faces, never telegraphs or attacks.
+	telegraphs.clear()
+	var passive_row := row("training_dummy")
+	passive_row.ai.attacks_enabled = false
+	var passive := EnemyBrain.new()
+	check(passive.setup(passive_row, rules, RandomNumberGenerator.new()), "passive setup")
+	passive.telegraph_started.connect(func(a: StringName, n: int) -> void: telegraphs.append([a, n]))
+	for i in 600:
+		d = passive.update(STEP, true, true, 1.0, true)
+		check(d.state == &"watch" and d.face and not d.chase and d.start_action == &"", "passive tick %d" % i)
+	check(telegraphs.is_empty(), "passive never telegraphs")
 
 # 5 minutes at 60 Hz against a wandering, sometimes dying target. The real FSM runs the attacks.
 # "Stuck" = alive, target alive within attack range, FSM idle, not staggered, yet no telegraph

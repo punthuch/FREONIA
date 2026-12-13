@@ -112,3 +112,7 @@ scenes/, ui/, game/ (EnemyController node, navigation, telegraph VFX, hit reacti
 - Should the training dummy attack at all? I gave it a slow 1 s telegraphed jab for parry practice (trial_parry_3). Set `actions: []` to make it passive; the brain supports that.
 - A leash range is not implemented; aggro range is used both to acquire and to drop the target.
 - Labels `ENEMY_TRAINING_DUMMY` / `ENEMY_SOLDIER_SPEAR` need strings.csv entries (LEAD content).
+
+## Update after LEAD rulings (2026-12-13)
+- `ai.mobile` approved and documented in docs/13 next to the enemy@1 example.
+- New `ai.attacks_enabled` (bool, default true): false keeps perception and facing but never telegraphs or attacks. The dummy keeps its 1 s telegraphed jab (`attacks_enabled: true` in data). Tested: 600 ticks in range with the flag off, no telegraph, and bad flag types rejected.
