@@ -76,3 +76,6 @@ Suites: 21, failures: 0
 
 ## Open questions
 - Should docs/13 list the supported step types and dialogue actions? I left docs/13 alone here to avoid conflicts with the WP-3.2/3.3 doc edits.
+
+## Update after LEAD ruling (2026-12-13)
+- docs/13 now lists the supported quest step types, rewards and dialogue actions (merged latest main first).

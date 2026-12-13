@@ -140,6 +140,10 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
   {"id":"n1","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_001","next":"n2"},
   {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WFL_002A","next":"n3"},{"text_key":"DLG_WFL_002B","next":"n3","set_flag":"teased_teacher"}]},
   {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_003","action":"start_quest_step:trial"}]}
+// quest@1 step types (WP-3.4, LEAD 2026-12-13): "talk" + target (npc id), "trial" + trial (trial@1 id; only a pass advances).
+//   rewards: exp (int >= 0), mastery {id: int}, flags {flag: value}. Flags are applied by QuestRunner; exp/mastery are reported.
+// dialogue@1 actions: "start_quest_step:<step_id>" (starts the owning quest if needed, moves forward only).
+//   A node has text_key unless it has choices; choices have text_key, optional next and set_flag. Keys are UPPER_CASE.
 
 // data/defs/classes/class_warrior.json  (class@1, WP-3.2, approved by LEAD 2026-12-13)
 {"schema":"class@1","id":"class_warrior","label_key":"CLASS_WARRIOR","loadout":"warrior_loadout"}
