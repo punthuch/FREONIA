@@ -1,0 +1,21 @@
+{
+  "schema": "camera_iso@1",
+  "pitch_degrees": 50.0,
+  "pitch_min_degrees": 40.0,
+  "pitch_max_degrees": 60.0,
+  "fov_degrees": 30.0,
+  "north_yaw_degrees": 45.0,
+  "focus_height": 1.0,
+  "follow_lerp": 8.0,
+  "yaw_lerp": 12.0,
+  "distance_lerp": 10.0,
+  "rotate_deg_per_sec": 90.0,
+  "mouse_yaw_sensitivity": 0.18,
+  "stick_yaw_sensitivity": 120.0,
+  "zoom_distances": [10.0, 14.0, 22.0],
+  "default_zoom_index": 1,
+  "lock_on_max_distance": 18.0,
+  "lock_on_framing_padding": 1.25,
+  "occlusion_fade_alpha": 0.28,
+  "occlusion_fade_lerp": 10.0
+}

@@ -1,6 +1,7 @@
 ## Grey-box hitbox arena: CombatBus → floating damage, hit-stop, debug overlay, ASM anim bridges.
 ## WP-2.2: InputRouter dodge → PlayerController.request_dodge.
 ## WP-2.8: jab on ASM, hitbox on active, PoiseTracker via CombatActor, hit-stop visual-only.
+## WP-2.3: lock_on + stick cam_rotate → IsoTestCamera.
 extends Node3D
 
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
@@ -11,6 +12,7 @@ const CombatDebugOverlayScript := preload("res://ui/hud/combat_debug_overlay.gd"
 
 @onready var player: CharacterBody3D = $Player
 @onready var dummy: Node3D = $TrainingDummy
+@onready var camera: Camera3D = $IsoTestCamera
 
 var combat_bus: Node
 var input_router: Node = null
@@ -25,11 +27,18 @@ func _ready() -> void:
 		return
 	if not combat_bus.combat_event.is_connected(_on_combat_event):
 		combat_bus.combat_event.connect(_on_combat_event)
+	_ensure_floor_no_fade()
 	_ensure_input_router()
 	_ensure_anim_bridges_and_hit_stop()
 	_ensure_debug_overlay()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
+
+
+func _ensure_floor_no_fade() -> void:
+	var floor_body := get_node_or_null("Floor")
+	if floor_body != null and not floor_body.is_in_group(&"no_camera_fade"):
+		floor_body.add_to_group(&"no_camera_fade")
 
 
 func _ensure_input_router() -> void:
@@ -40,6 +49,8 @@ func _ensure_input_router() -> void:
 		add_child(input_router)
 	if input_router.has_signal("combat_request") and not input_router.combat_request.is_connected(_on_combat_request):
 		input_router.combat_request.connect(_on_combat_request)
+	if input_router.has_signal("cam_rotate_vector") and not input_router.cam_rotate_vector.is_connected(_on_cam_rotate_vector):
+		input_router.cam_rotate_vector.connect(_on_cam_rotate_vector)
 
 
 func _ensure_anim_bridges_and_hit_stop() -> void:
@@ -70,12 +81,22 @@ func _ensure_debug_overlay() -> void:
 
 
 func _on_combat_request(action_id: StringName) -> void:
+	if action_id == &"lock_on":
+		if camera != null and camera.has_method("toggle_lock_on"):
+			camera.call("toggle_lock_on")
+		return
 	if player == null:
 		return
 	if action_id == &"dodge" and player.has_method("request_dodge"):
 		player.call("request_dodge")
 	elif action_id == &"atk_a" and player.has_method("request_punch"):
 		player.call("request_punch")
+
+
+func _on_cam_rotate_vector(vector: Vector2) -> void:
+	if camera == null or not camera.has_method("apply_cam_rotate_vector"):
+		return
+	camera.call("apply_cam_rotate_vector", vector, get_process_delta_time())
 
 
 func _on_combat_event(event: CombatEvent) -> void:
