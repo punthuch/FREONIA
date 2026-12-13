@@ -1,15 +1,19 @@
-## Grey-box hitbox arena root: wires CombatBus → floating damage numbers.
+## Grey-box hitbox arena root: wires CombatBus autoload → floating damage numbers.
 extends Node3D
 
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 
-@onready var combat_bus: Node = $CombatBus
 @onready var player: CharacterBody3D = $Player
 @onready var dummy: Node3D = $TrainingDummy
 
+var combat_bus: Node
+
 
 func _ready() -> void:
-	combat_bus.add_to_group(&"combat_bus")
+	combat_bus = get_node_or_null("/root/CombatBus")
+	if combat_bus == null:
+		push_error("ArenaGrey: CombatBus autoload missing")
+		return
 	if not combat_bus.combat_event.is_connected(_on_combat_event):
 		combat_bus.combat_event.connect(_on_combat_event)
 

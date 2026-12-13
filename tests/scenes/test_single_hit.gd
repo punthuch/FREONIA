@@ -1,4 +1,4 @@
-## Headless: one punch press → exactly one CombatBus.combat_event (WP-1.5).
+## Headless: one punch press → exactly one CombatBus.combat_event (WP-1.5 / WP-1.5b).
 extends SceneTree
 
 const ARENA_SCENE := preload("res://scenes/arena/arena_grey.tscn")
@@ -54,6 +54,32 @@ func _async_main() -> void:
 		_finish()
 		return
 
+	# Floating damage number must show CombatResolver result (not a scene-side formula).
+	await process_frame
+	var floater: Node = _find_floating_damage(arena)
+	if floater == null:
+		_fail("expected floating damage number after hit")
+		_finish()
+		return
+	var label: Label3D = floater.get_node_or_null("Label3D") as Label3D
+	var defs := DefRegistry.new()
+	if not defs.load_defs():
+		_fail("DefRegistry.load_defs failed")
+		_finish()
+		return
+	var resolved: CombatResult = CombatResolver.resolve(first.context, defs)
+	if resolved == null:
+		_fail("CombatResolver.resolve returned null for event context")
+		_finish()
+		return
+	if label == null or label.text != str(resolved.damage):
+		_fail(
+			"damage number '%s' != resolver result %d"
+			% [label.text if label != null else "<missing>", resolved.damage]
+		)
+		_finish()
+		return
+
 	# --- Still in recovery / ensure second press only after idle ---
 	for _j in 30:
 		await physics_frame
@@ -79,6 +105,13 @@ func _async_main() -> void:
 
 func _on_combat_event(event: CombatEvent) -> void:
 	_events.append(event)
+
+
+func _find_floating_damage(arena: Node) -> Node:
+	for child in arena.get_children():
+		if child.has_method("setup") and child.get_node_or_null("Label3D") is Label3D:
+			return child
+	return null
 
 
 func _fail(message: String) -> void:

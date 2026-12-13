@@ -3,10 +3,12 @@ class_name CombatActor
 extends Node
 
 const CharacterAttributesScript = preload("res://core/attributes/character_attributes.gd")
+const DerivedStats = preload("res://core/attributes/derived_stats.gd")
 
 @export var actor_id: StringName = &"actor"
 
 var attributes: RefCounted
+var _defs: DefRegistry
 
 signal combat_resolved(event: CombatEvent)
 
@@ -14,6 +16,9 @@ signal combat_resolved(event: CombatEvent)
 func _ready() -> void:
 	if attributes == null:
 		attributes = CharacterAttributesScript.new()
+	_defs = DefRegistry.new()
+	if not _defs.load_defs():
+		push_error("CombatActor: DefRegistry.load_defs failed")
 
 
 func snapshot_attrs() -> Dictionary:
@@ -22,13 +27,14 @@ func snapshot_attrs() -> Dictionary:
 	return {}
 
 
-## Builds CombatContext and calls resolver stub (WP-1.3 real resolver not merged yet).
+## Builds CombatContext and calls CombatResolver (WP-1.5b).
 func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> CombatResult:
 	var ctx := CombatContext.new()
 	ctx.attacker_id = actor_id
 	ctx.defender_id = defender.actor_id
 	ctx.attacker_attrs = snapshot_attrs()
 	ctx.defender_attrs = defender.snapshot_attrs()
+	ctx.defender_armor = _derived_armor(ctx.defender_attrs)
 	ctx.weapon_id = weapon_id
 	ctx.skill_id = &"basic"
 	ctx.quality_hint = &"normal"
@@ -38,6 +44,10 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 	ctx.assisted = false
 
 	var result := _call_resolver(ctx)
+	if result == null:
+		push_error("CombatResolver.resolve returned null")
+		return null
+
 	var event := CombatEvent.new()
 	event.tick = Time.get_ticks_msec()
 	event.context = ctx
@@ -64,15 +74,19 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 
 
 func _call_resolver(ctx: CombatContext) -> CombatResult:
-	# WP-1.3 CombatResolver not merged yet — use contract stub (docs/13 / handoff).
-	return CombatResolverStub.resolve(ctx, null)
+	if _defs == null:
+		_defs = DefRegistry.new()
+		if not _defs.load_defs():
+			return null
+	return CombatResolver.resolve(ctx, _defs)
+
+
+func _derived_armor(attrs: Dictionary) -> int:
+	if attrs.is_empty():
+		return 0
+	var derived: Dictionary = DerivedStats.calculate(attrs)
+	return int(derived.get("armor", 0))
 
 
 func find_combat_bus() -> Node:
-	var autoload := get_node_or_null("/root/CombatBus")
-	if autoload != null:
-		return autoload
-	var nodes := get_tree().get_nodes_in_group(&"combat_bus")
-	if not nodes.is_empty():
-		return nodes[0]
-	return null
+	return get_node_or_null("/root/CombatBus")
