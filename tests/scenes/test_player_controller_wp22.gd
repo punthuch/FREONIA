@@ -221,7 +221,8 @@ func _check_iframe_ticks_and_hit() -> void:
 		var phase: StringName = player.call("get_dodge_phase")
 		if phase == &"active":
 			saw_active = true
-			var t: int = int(player.call("get_active_physics_ticks"))
+			# ASM phase_tick (contract), not scene physics-frame counting.
+			var t: int = int(player.call("get_phase_tick"))
 			tick_states[t] = bool(player.call("is_hurtbox_monitorable"))
 			var expect_invuln := t >= from_tick and t < to_tick
 			var mon: bool = bool(player.call("is_hurtbox_monitorable"))

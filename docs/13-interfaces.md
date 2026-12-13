@@ -141,11 +141,22 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
   {"id":"n2","speaker":"player","choices":[{"text_key":"DLG_WFL_002A","next":"n3"},{"text_key":"DLG_WFL_002B","next":"n3","set_flag":"teased_teacher"}]},
   {"id":"n3","speaker":"npc_teacher_warrior","text_key":"DLG_WFL_003","action":"start_quest_step:trial"}]}
 
+// data/defs/classes/class_warrior.json  (class@1, WP-3.2, approved by LEAD 2026-12-13)
+{"schema":"class@1","id":"class_warrior","label_key":"CLASS_WARRIOR","loadout":"warrior_loadout"}
+// id must start with "class_" (docs/07 IDs). loadout = loadout@1 id used while this class is active.
+
+// data/defs/teachers/npc_teacher_warrior.json  (teacher@1, WP-3.2, approved by LEAD 2026-12-13)
+{"schema":"teacher@1","id":"npc_teacher_warrior","label_key":"NPC_TEACHER_WARRIOR","class":"class_warrior","requires_trials":[],"trials":["trial_parry_3"]}
+// Teaches `class` once every requires_trials id is passed. `trials` = trials this teacher offers.
+// trial@1 filter keys: parried, hit, broke_poise (bool); quality, defender, attacker, skill (string). time_limit 0 = none.
+
 // data/defs/trials/trial_parry_3.json
 {"schema":"trial@1","id":"trial_parry_3","condition":{"event":"combat_event","filter":{"parried":true,"defender":"player"},"count":3},"time_limit":90}
 
 // data/defs/loadout/warrior_loadout.json
-{"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"ผู้ฝึกวิชา"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"ผู้ชำนาญ"}]}
+{"schema":"loadout@1","id":"warrior_loadout","slots":[{"index":1,"unlock":"default"},{"index":2,"unlock_rank":"rank_trainee"},{"index":3,"unlock_trial":"trial_parry_3"},{"index":4,"unlock_rank":"rank_adept"}]}
+// Rank IDs (stable English, Thai labels) live in data/defs/rules/progression_rules.json (progression_rules@1):
+// rank_novice ศิษย์ใหม่, rank_trainee ผู้ฝึกวิชา, rank_adept ผู้ชำนาญ, rank_expert ผู้เชี่ยวชาญ, rank_teacher ครูวิชา, rank_grandmaster ปรมาจารย์
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด
 
