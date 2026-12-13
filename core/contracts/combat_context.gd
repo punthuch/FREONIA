@@ -15,3 +15,4 @@ var quality_hint: StringName = &"normal"
 var defense_state: StringName = &"none"
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
 var assisted: bool = false
+var defender_in_break: bool = false
