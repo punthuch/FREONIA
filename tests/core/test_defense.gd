@@ -10,7 +10,10 @@ func check(ok: bool) -> void:
 func _initialize() -> void:
 	var defs := DefRegistry.new()
 	check(defs.load_defs())
+	# WP-2.7: crits roll ctx.rng; pin crit_base to 0 so the defense table stays exact.
+	defs.combat_rules.crit_base = 0.0
 	var ctx := CombatContext.new()
+	ctx.rng.seed = 7
 	ctx.attacker_attrs = {"PWR":10,"SPD":10,"DEX":10,"INS":10}
 	var modes := {"none":20,"guard":12,"shield":7,"parry_window":0}
 	for mode in modes:
