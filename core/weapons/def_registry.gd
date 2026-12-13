@@ -29,6 +29,9 @@ func load_defs(root: String = "res://data/defs") -> bool:
 		for key in ["multiplier", "flat", "poise_damage"]:
 			if not WeaponDef.numeric(skill.get(key)) or skill[key] < 0: return false
 		if floor(skill.poise_damage) != skill.poise_damage: return false
+		if not ElementMatrix.valid_rules(rules.get("elements")) or not valid_skill_elements(skill, rules.elements):
+			load_error = "%s: element/components must use combat_rules.elements and ratios summing to 1" % skill.id
+			return false
 		if skill.has("kind"):
 			load_error = SkillExecutor.active_error(skill)
 			if not load_error.is_empty(): return false
@@ -68,6 +71,33 @@ static func parse_combos(rows: Array, available: Dictionary) -> Dictionary:
 		seen[key] = true
 		result[row.id] = row.duplicate(true)
 	return result
+
+const DAMAGE_TYPES := ["slash", "pierce", "impact", "blast", "arcane", "spiritual"]
+
+## skill@1 element (optional, default neutral) and optional components
+## [{"type", "element", "ratio"}] whose ratios sum to 1 (docs/03 multi-type damage).
+static func valid_skill_elements(skill: Dictionary, elements: Dictionary) -> bool:
+	if skill.has("element") and not ElementMatrix.is_element(StringName(str(skill.element)), elements): return false
+	if not skill.has("components"): return true
+	if not skill.components is Array or skill.components.is_empty(): return false
+	var total := 0.0
+	for part in skill.components:
+		if not part is Dictionary or not part.get("type") in DAMAGE_TYPES: return false
+		if not part.get("element") is String or not ElementMatrix.is_element(StringName(part.element), elements): return false
+		if not WeaponDef.numeric(part.get("ratio")) or part.ratio <= 0: return false
+		total += part.ratio
+	return absf(total - 1.0) <= 0.001
+
+## Components of a hit: the skill's own list, else one component of the weapon's damage type
+## and the skill's element (neutral by default).
+static func skill_components(skill: Dictionary, weapon_type: StringName) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	if skill.has("components"):
+		for part in skill.components:
+			out.append({"type": StringName(part.type), "element": StringName(part.element), "ratio": float(part.ratio)})
+	else:
+		out.append({"type": weapon_type, "element": StringName(str(skill.get("element", "neutral"))), "ratio": 1.0})
+	return out
 
 func _valid_table(table: Variant, keys: Array) -> bool:
 	if not table is Dictionary or table.size() != keys.size(): return false

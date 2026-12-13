@@ -124,6 +124,14 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
  "poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
  "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
 
+// WP-4.E: skill@1 optional "element" (default "neutral") and optional "components":
+//   [{"type":"slash","element":"fire","ratio":0.6},{"type":"pierce","element":"wind","ratio":0.4}] (ratios sum to 1,
+//   types from docs/03). Without components a hit is one component: the weapon's damage_type + the skill's element.
+// combat_rules.json "elements": {"list":[...7],"cycle":["earth","water","fire","wind"],"mutual":[["divine","occult"]],
+//   "advantage":1.25,"reverse":0.8,"same":0.85,"other":1.0,"resist_min":-0.5,"resist_max":0.9}
+//   Per component: amount = raw × ratio × ElementMatrix.factor(element, defender_element) × (1 − clamp(r[type])),
+//   then ADR-003 rounding, then barrier in component order. Neutral attacker or defender = other (1).
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
