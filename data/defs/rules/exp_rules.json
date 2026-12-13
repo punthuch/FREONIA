@@ -1,0 +1,6 @@
+{
+  "schema":"exp_rules@1",
+  "note":"Draft EXP curve (docs/06: EXP curve TBD). exp_to_next(level) = round(base * level ^ exponent).",
+  "character":{"max_level":100,"base":100,"exponent":1.5},
+  "class":{"max_level":50,"base":80,"exponent":1.4}
+}
