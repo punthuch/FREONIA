@@ -1,6 +1,6 @@
 extends RefCounted
 signal changed
-const Rules = preload("res://attributes/attribute_rules.gd")
+const Rules = preload("res://core/attributes/attribute_rules.gd")
 var _level := 1
 var _allocated := {}
 var _training := {}

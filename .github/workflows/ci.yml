@@ -1,0 +1,25 @@
+name: Godot tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot
+        run: |
+          binary="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$binary.zip"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep -F "$binary.zip" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$binary.zip"
+          install -m 755 "$binary" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: godot --headless --path . --import
+      - run: godot --headless --path . --script tests/run_all.gd
+      - run: python3 tools/sim/combat_sim.py
