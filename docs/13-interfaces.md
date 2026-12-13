@@ -105,6 +105,8 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // cancel_into accepts action IDs or families. A null hitbox never attacks.
 // iframe.from and iframe.to are relative to the active phase.
 
+// Resource IDs are hp/mp/sta everywhere (LEAD 2026-12-13); skill@1 cost uses "sta"/"mp", old "stamina"/"mana" are rejected.
+
 // data/defs/combos/muay_monkey_sky.json
 {"schema":"combo@1","id":"muay_monkey_sky","label_key":"COMBO_MONKEY_SKY",
  "sequence":["atk_a","atk_a","atk_d"],"max_gap":0.6,"result_skill":"warrior_monkey_sky"}
@@ -112,7 +114,7 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // data/defs/skills/warrior_crocodile_tail.json  (ตามตัวอย่างใน 03)
 {"schema":"skill@1","id":"warrior_crocodile_tail","label_key":"SKILL_CROCODILE_TAIL","mastery":"muay_thai",
  "kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.8,
- "poise_damage":20,"cost":{"stamina":15,"mana":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
+ "poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},
  "cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}
 
 // data/defs/enemies/soldier_spear.json

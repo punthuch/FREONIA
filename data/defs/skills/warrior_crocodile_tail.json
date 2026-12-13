@@ -1,1 +1,1 @@
-{"schema":"skill@1","id":"warrior_crocodile_tail","multiplier":1.8,"flat":0,"parryable":false,"poise_damage":20}
+{"schema":"skill@1","id":"warrior_crocodile_tail","label_key":"SKILL_CROCODILE_TAIL","mastery":"muay_thai","kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.8,"flat":0,"parryable":false,"poise_damage":20,"cost":{"sta":15,"mp":0},"timing":{"windup":0.3,"active":0.15,"recovery":0.4},"cooldown":4,"requires":{"class_level":5,"mastery":15},"area_radius":2,"knockback":2}

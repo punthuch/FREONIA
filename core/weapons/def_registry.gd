@@ -6,8 +6,11 @@ var _divisor: float
 var skills: Dictionary = {}
 var combos: Dictionary = {}
 var combat_rules: Dictionary = {}
+## Readable reason for the last skill schema rejection (WP-2.6); "" otherwise.
+var load_error: String = ""
 
 func load_defs(root: String = "res://data/defs") -> bool:
+	load_error = ""
 	var directory := root.path_join("weapons")
 	if not DirAccess.dir_exists_absolute(directory): return false
 	var rows: Array = []
@@ -26,6 +29,9 @@ func load_defs(root: String = "res://data/defs") -> bool:
 		for key in ["multiplier", "flat", "poise_damage"]:
 			if not WeaponDef.numeric(skill.get(key)) or skill[key] < 0: return false
 		if floor(skill.poise_damage) != skill.poise_damage: return false
+		if skill.has("kind"):
+			load_error = SkillExecutor.active_error(skill)
+			if not load_error.is_empty(): return false
 		pending[skill.id] = skill
 	if not pending.has_all(["basic", "warrior_crocodile_tail"]): return false
 	for key in ["armor_constant", "assist_multiplier", "poise_break_sec", "poise_reset_sec"]:
@@ -33,6 +39,7 @@ func load_defs(root: String = "res://data/defs") -> bool:
 	if not WeaponDef.numeric(rules.get("crit_base")) or rules.crit_base < 0 or rules.crit_base > 1: return false
 	if not _valid_table(rules.get("quality"), ["miss", "glancing", "normal", "critical", "weak_point", "perfect"]): return false
 	if not _valid_table(rules.get("defense"), ["none", "guard", "shield", "parry_window"]): return false
+	if not MasteryTrack.valid_rules(rules): return false
 	var combo_dir := root.path_join("combos")
 	if not DirAccess.dir_exists_absolute(combo_dir): return false
 	var combo_rows: Array = []
