@@ -1,5 +1,6 @@
 ## Capsule player: WP-2.2 locomotion + WP-2.8 jab via ActionStateMachine (same as dodge).
 ## Hitbox enabled only while ASM phase == active for jab (driven by action_id/phase_tick).
+## WP-2.12: LMB is click_primary (move/target) via ClickToMove; jab stays on atk_a / request_punch.
 extends PlayerController
 
 const ACTION_PATH := "res://data/defs/actions/muay_punch_jab.json"
@@ -12,6 +13,11 @@ var _action_id: StringName = &"muay_punch_jab"
 var _hitbox_size: Vector3 = Vector3(0.8, 1.0, 1.0)
 var _hitbox_offset: Vector3 = Vector3(0.0, 1.0, 0.7)
 var _punching: bool = false
+## When ASM buffers a punch (late recovery), push combo family on the eventual windup.
+var _pending_combo_family: StringName = &""
+## Next hit uses combo result_skill when a combo just finished (LEAD WP-3.8 note; SCENE-only).
+var _pending_resolve_skill: StringName = &""
+var _asm_buffer_ticks: int = 12
 
 
 func _ready() -> void:
@@ -19,18 +25,16 @@ func _ready() -> void:
 	collision_layer = PhysicsLayers.PLAYER_BODY
 	collision_mask = PhysicsLayers.WORLD
 	_load_action_def()
+	_load_buffer_ticks()
 	_apply_hitbox_shape()
 	hitbox.hit_hurtbox.connect(_on_hit_hurtbox)
 	hitbox.set_window_active(false)
 	if combat_actor != null and not combat_actor.action_phase_changed.is_connected(_on_attack_phase_changed):
 		combat_actor.action_phase_changed.connect(_on_attack_phase_changed)
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
-			request_punch()
+	if click_move != null:
+		click_move.setup(self, _action_id)
+		if click_move.has_signal("combo_finished") and not click_move.combo_finished.is_connected(_on_combo_finished):
+			click_move.combo_finished.connect(_on_combo_finished)
 
 
 func _physics_process(delta: float) -> void:
@@ -39,18 +43,26 @@ func _physics_process(delta: float) -> void:
 
 
 ## Public entry for play and headless tests (one press → one ASM jab / one active window).
+## LEAD PR #18: do not guard on phase!=idle — let ASM.start buffer/cancel. Notify combo only after start.
 func request_punch() -> bool:
 	if combat_actor == null and not _bind_combat_actor():
 		return false
 	if get_dodge_phase() != &"idle":
 		return false
-	if get_phase() != &"idle":
-		return false
+	var phase_before: StringName = combat_actor.get_action_phase()
 	var started: bool = combat_actor.start_action(_action_id)
-	if not started:
-		return false
-	_punching = true
-	return true
+	if started:
+		_pending_combo_family = &""
+		_notify_combo_family(&"atk_a")
+		_punching = true
+		return true
+	# ASM buffers only in late recovery (left <= buffer_ticks). Arm pending only then.
+	_pending_combo_family = &""
+	if phase_before == &"recovery":
+		var left: int = combat_actor.get_phase_length_ticks() - combat_actor.get_phase_tick()
+		if left > 0 and left <= _asm_buffer_ticks:
+			_pending_combo_family = &"atk_a"
+	return false
 
 
 func get_phase() -> StringName:
@@ -95,8 +107,21 @@ func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase
 	if action_id == _dodge_id:
 		return
 	if action_id == _action_id:
+		if phase == &"windup" and _pending_combo_family != &"":
+			_notify_combo_family(_pending_combo_family)
+			_pending_combo_family = &""
 		_punching = phase != &"idle"
 		hitbox.set_window_active(phase == &"active")
+
+
+func _notify_combo_family(family: StringName) -> void:
+	if click_move != null:
+		click_move.notify_manual_family(family)
+
+
+func _on_combo_finished(_combo_id: StringName, result_skill: StringName) -> void:
+	if result_skill != &"":
+		_pending_resolve_skill = result_skill
 
 
 func _on_hit_hurtbox(hurtbox: Area3D) -> void:
@@ -104,7 +129,9 @@ func _on_hit_hurtbox(hurtbox: Area3D) -> void:
 	if defender == null:
 		return
 	# Damage only via CombatResolver through CombatActor — never scene-side formulas.
-	combat_actor.resolve_against(defender, _weapon_id)
+	var skill: StringName = _pending_resolve_skill if _pending_resolve_skill != &"" else &"basic"
+	_pending_resolve_skill = &""
+	combat_actor.resolve_against(defender, _weapon_id, skill)
 
 
 func _find_combat_actor(from_node: Node) -> CombatActor:
@@ -140,6 +167,15 @@ func _load_action_def() -> void:
 			_hitbox_size = Vector3(float(size_v[0]), float(size_v[1]), float(size_v[2]))
 		if typeof(off_v) == TYPE_ARRAY and off_v.size() >= 3:
 			_hitbox_offset = Vector3(float(off_v[0]), float(off_v[1]), float(off_v[2]))
+
+
+func _load_buffer_ticks() -> void:
+	var path := "res://data/defs/rules/combat_rules.json"
+	if not FileAccess.file_exists(path):
+		return
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(data) == TYPE_DICTIONARY:
+		_asm_buffer_ticks = int((data as Dictionary).get("buffer_ticks", 12))
 
 
 func _apply_hitbox_shape() -> void:

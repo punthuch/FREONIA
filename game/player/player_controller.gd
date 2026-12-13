@@ -1,7 +1,7 @@
 ## WP-2.2: CharacterBody3D walk / sprint / dodge / facing.
 ## Movement from data/defs/movement/player.json (movement@1).
 ## Dodge through CombatActor → ActionStateMachine (dodge_roll); i-frames via ASM phase_tick.
-## Click-to-move stays WP-2.12; camera follow WP-2.3.
+## WP-2.12: ClickToMove (nav path + auto-attack); WASD/dodge cancel path.
 class_name PlayerController
 extends CharacterBody3D
 
@@ -9,6 +9,7 @@ const MOVE_PATH := "res://data/defs/movement/player.json"
 const DODGE_ACTION_PATH := "res://data/defs/actions/dodge_roll.json"
 const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 const Rounding = preload("res://core/math/rounding.gd")
+const ClickToMoveScript := preload("res://game/player/click_to_move.gd")
 
 signal dodge_started
 signal dodge_finished
@@ -25,6 +26,8 @@ var turn_rate: float = 720.0
 var dodge_distance: float = 4.0
 var aim_ray_length: float = 80.0
 var gravity: float = 20.0
+var click_stop_distance: float = 0.4
+var auto_attack_range: float = 1.6
 
 ## Test seams (null = read Input / camera ray).
 var test_move_vector: Variant = null
@@ -50,6 +53,7 @@ var _dodging: bool = false
 var _combat_actor: CombatActor
 var _hurtbox: Area3D
 var _hurtbox_shape: CollisionShape3D
+var click_move: ClickToMove
 
 
 func _ready() -> void:
@@ -62,6 +66,7 @@ func _ready() -> void:
 	_bind_combat_actor()
 	_recompute_iframe_ticks()
 	_bind_hurtbox()
+	_ensure_click_to_move()
 
 
 func _physics_process(delta: float) -> void:
@@ -160,6 +165,7 @@ func is_hurtbox_monitorable() -> bool:
 func request_dodge(dir: Vector3 = Vector3.ZERO) -> bool:
 	if _combat_actor == null and not _bind_combat_actor():
 		return false
+	cancel_click_path(&"dodge")
 	var horizontal := dir
 	horizontal.y = 0.0
 	if horizontal.length_squared() < 0.0001:
@@ -285,6 +291,12 @@ func _poll_sprint_toggle() -> void:
 func _apply_locomotion(delta: float) -> void:
 	var move2 := get_move_vector()
 	var wish := Vector3(move2.x, 0.0, -move2.y)
+	if wish.length_squared() > 0.0001:
+		# WASD cancels click path immediately (docs/09).
+		cancel_click_path(&"wasd")
+		wish = wish.normalized()
+	elif click_move != null:
+		wish = click_move.get_nav_wish()
 	var target := Vector3.ZERO
 	if wish.length_squared() > 0.0001:
 		wish = wish.normalized()
@@ -301,6 +313,22 @@ func _apply_locomotion(delta: float) -> void:
 	velocity.z = horizontal.z
 
 
+func cancel_click_path(reason: StringName = &"player_command") -> void:
+	if click_move != null:
+		click_move.cancel_path(reason)
+
+
+func _ensure_click_to_move() -> void:
+	click_move = get_node_or_null("ClickToMove") as ClickToMove
+	if click_move == null:
+		click_move = ClickToMoveScript.new() as ClickToMove
+		click_move.name = "ClickToMove"
+		add_child(click_move)
+	click_move.stop_distance = click_stop_distance
+	click_move.auto_attack_range = auto_attack_range
+	click_move.setup(self, &"muay_punch_jab")
+
+
 func _update_facing(delta: float) -> void:
 	var aim: Variant = _resolve_aim_point()
 	var desired: Vector3 = _facing
@@ -315,6 +343,13 @@ func _update_facing(delta: float) -> void:
 		var wish := Vector3(move2.x, 0.0, -move2.y)
 		if wish.length_squared() > 0.0001:
 			desired = wish.normalized()
+		elif click_move != null and click_move.get_nav_wish().length_squared() > 0.0001:
+			desired = click_move.get_nav_wish().normalized()
+		elif click_move != null and click_move.get_attack_target() != null:
+			var to_tgt: Vector3 = click_move.get_attack_target().global_position - global_position
+			to_tgt.y = 0.0
+			if to_tgt.length_squared() > 0.0001:
+				desired = to_tgt.normalized()
 		elif _dodging:
 			desired = _dodge_dir
 	desired.y = 0.0
@@ -397,6 +432,8 @@ func _load_move_rules() -> void:
 	dodge_distance = float(d.get("dodge_distance", dodge_distance))
 	aim_ray_length = float(d.get("aim_ray_length", aim_ray_length))
 	gravity = float(d.get("gravity", gravity))
+	click_stop_distance = float(d.get("click_stop_distance", click_stop_distance))
+	auto_attack_range = float(d.get("auto_attack_range", auto_attack_range))
 
 
 func _load_dodge_action() -> void:

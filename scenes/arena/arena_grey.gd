@@ -2,6 +2,7 @@
 ## WP-2.2: InputRouter dodge → PlayerController.request_dodge.
 ## WP-2.8: jab on ASM, hitbox on active, PoiseTracker via CombatActor, hit-stop visual-only.
 ## WP-2.3: lock_on + stick cam_rotate → IsoTestCamera.
+## WP-2.12: flat navmesh for click-to-move.
 extends Node3D
 
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
@@ -9,6 +10,7 @@ const InputRouterScript := preload("res://game/input/input_router.gd")
 const ActionAnimBridgeScript := preload("res://game/combat_nodes/action_anim_bridge.gd")
 const HitStopControllerScript := preload("res://game/combat_nodes/hit_stop_controller.gd")
 const CombatDebugOverlayScript := preload("res://ui/hud/combat_debug_overlay.gd")
+const ArenaNavBakeScript := preload("res://game/world/arena_nav_bake.gd")
 
 @onready var player: CharacterBody3D = $Player
 @onready var dummy: Node3D = $TrainingDummy
@@ -28,11 +30,25 @@ func _ready() -> void:
 	if not combat_bus.combat_event.is_connected(_on_combat_event):
 		combat_bus.combat_event.connect(_on_combat_event)
 	_ensure_floor_no_fade()
+	_ensure_navigation()
 	_ensure_input_router()
 	_ensure_anim_bridges_and_hit_stop()
 	_ensure_debug_overlay()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
+	call_deferred("_sync_navigation_map")
+
+
+func _ensure_navigation() -> void:
+	ArenaNavBakeScript.ensure_region(self, get_node_or_null("Floor") as Node3D)
+
+
+func _sync_navigation_map() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var world := get_world_3d()
+	if world != null:
+		NavigationServer3D.map_force_update(world.get_navigation_map())
 
 
 func _ensure_floor_no_fade() -> void:
