@@ -52,6 +52,7 @@ var defense_state: StringName    # &"none" | &"guard" | &"shield" | &"parry_wind
 var rng: RandomNumberGenerator   # seed ได้
 var assisted: bool               # true เมื่อคอมโบมาจากโหมดช่วยเล่น (มือถือ) → ตัวคูณ assist ใน data, ไม่ให้ perfect จากจังหวะ
 var defender_in_break: bool = false  # WP-2.7: ผู้ถูกตีอยู่ใน break window → quality ขั้นต่ำ critical (ยกระดับ ไม่คูณซ้อน)
+var attacker_damage_mult: float = 1.0  # contract Q-11 (LEAD 2026-12-14): บัฟฝั่งผู้โจมตี คูณรวมกับตัวคูณอื่นก่อนปัด ADR-003 และก่อน barrier; ต้อง finite และ >= 0 ไม่งั้น resolve() คืน null
 
 # core/contracts/combat_result.gd
 class_name CombatResult extends RefCounted
@@ -180,8 +181,8 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 {"schema":"waikru@1","id":"wai_khru","label_key":"EFFECT_WAI_KHRU","ritual_sec":3,"duration_sec":60,"cooldown_sec":120,"damage_pct":0.05,"poise_bonus":10}
 // core/effects/wai_khru.gd (WaiKhru): start() begins the hold; release() or notify_hit(landed result) during the
 //   ritual cancels it (no buff, no cooldown). After ritual_sec the buff runs duration_sec and cooldown_sec starts.
-//   While active: scale_damage(result) multiplies the attacker's resolved damage by 1 + damage_pct (per component,
-//   rounded away from zero) and PoiseTracker.set_bonus(poise_bonus) raises the pool. Signals: ritual_started,
+//   While active: apply_to(ctx) multiplies CombatContext.attacker_damage_mult by 1 + damage_pct before resolve()
+//   (so the bonus lands before rounding and barrier) and PoiseTracker.set_bonus(poise_bonus) raises the pool. Signals: ritual_started,
 //   ritual_cancelled(reason), buff_started, buff_ended. damage_pct in [0, 1], poise_bonus int >= 0.
 // Scene-side data schemas (LEAD 2026-12-13, documented after merge)
 // data/defs/movement/player.json  (movement@1, WP-2.2/2.12)

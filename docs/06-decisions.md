@@ -47,4 +47,4 @@ Story, world and art direction (deferred). Training caps/reward authorization, r
 
 Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163 per hit against 839 HP versus 152 against 631 HP for balanced. Compare all builds against one fixed HP and armor target before changing the curve.
 
-Q-11 (open, P3, WP-3.10): The wai khru damage bonus is applied after CombatResolver.resolve, so it scales damage left after barrier absorption. CombatContext has no attacker damage multiplier. A later "contract:" PR could add one, so that the bonus applies before barrier and armor. Until then, the post-resolve scaling is the draft behaviour.
+Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.

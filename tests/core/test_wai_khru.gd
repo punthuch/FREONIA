@@ -5,6 +5,7 @@ const STEP := 1.0 / 60.0
 const RULES := {"poise_break_sec": 1.5, "poise_reset_sec": 3.0}
 
 var failures: int = 0
+var defs := DefRegistry.new()
 var seen: Array = []
 
 func check(ok: bool, label: String = "") -> void:
@@ -22,6 +23,12 @@ func landed(damage: int = 0) -> CombatResult:
 	if damage > 0: r.components = [{"element": &"neutral", "amount": damage}]
 	return r
 
+func attack_ctx() -> CombatContext:
+	var ctx := CombatContext.new()
+	ctx.attacker_attrs = {"PWR":10, "SPD":10, "DEX":10, "INS":10}
+	ctx.rng.seed = 7
+	return ctx
+
 func on_started() -> void: seen.append("start")
 func on_cancelled(reason: StringName) -> void: seen.append("cancel:" + reason)
 func on_buff() -> void: seen.append("buff")
@@ -37,6 +44,8 @@ func make(def: Dictionary, poise: PoiseTracker = null) -> WaiKhru:
 	return w
 
 func _initialize() -> void:
+	check(defs.load_defs(), "defs")
+	defs.combat_rules.crit_base = 0.0
 	var def: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/effects/wai_khru.json"))
 	check(WaiKhru.valid_def(def), "data valid")
 	check(def.ritual_sec == 3 and def.duration_sec == 60 and def.cooldown_sec == 120, "draft timings 3/60/120")
@@ -64,12 +73,19 @@ func _initialize() -> void:
 	check(not w.in_ritual() and w.buff_active(), "buff after 3 s")
 	check(poise.maximum == base + 10 and poise.current == base + 10, "+10 poise")
 	check(is_equal_approx(w.damage_multiplier(), 1.05), "x1.05 damage")
-	var r := landed(100)
-	check(w.scale_damage(r) and r.damage == 105 and r.components[0].amount == 105, "100 → 105")
-	var r2 := landed(10)
-	check(w.scale_damage(r2) and r2.damage == 11, "10 → 10.5 rounds away to 11")
-	var miss := CombatResult.new()
-	check(not w.scale_damage(miss) and miss.damage == 0, "miss untouched")
+	var ctx := attack_ctx()
+	var plain := CombatResolver.resolve(ctx, defs)
+	ctx = attack_ctx()
+	check(w.apply_to(ctx) and is_equal_approx(ctx.attacker_damage_mult, 1.05), "context multiplier 1.05")
+	var buffed := CombatResolver.resolve(ctx, defs)
+	check(plain.damage == 20 and buffed.damage == 21, "20 → 21 through the resolver")
+	var shielded := attack_ctx()
+	shielded.defender_barrier = 5
+	check(w.apply_to(shielded) and CombatResolver.resolve(shielded, defs).damage == 16, "bonus before barrier: 21 - 5")
+	var stacked := attack_ctx()
+	stacked.attacker_damage_mult = 2.0
+	check(w.apply_to(stacked) and is_equal_approx(stacked.attacker_damage_mult, 2.1), "multiplies, never overwrites")
+	check(not w.apply_to(null), "null ctx")
 	check(not w.notify_hit(landed()) and w.buff_active(), "hits after the ritual keep the buff")
 	check(not w.start(), "cooldown blocks a new ritual")
 
@@ -78,8 +94,8 @@ func _initialize() -> void:
 	check(w.buff_active(), "still active at 59 s")
 	run(w, 1.0)
 	check(not w.buff_active() and poise.maximum == base and poise.current == base, "ends at 60 s, poise back")
-	var after := landed(100)
-	check(not w.scale_damage(after) and after.damage == 100 and is_equal_approx(w.damage_multiplier(), 1.0), "no bonus after")
+	var after := attack_ctx()
+	check(not w.apply_to(after) and after.attacker_damage_mult == 1.0 and is_equal_approx(w.damage_multiplier(), 1.0), "no bonus after")
 	check(not w.start(), "cooldown still running at 60 s")
 	run(w, 60.0)
 	check(w.cooldown_left() == 0.0 and w.start(), "cooldown over at 120 s")
