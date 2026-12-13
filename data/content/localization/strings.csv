@@ -21,3 +21,10 @@ DLG_WL_SPAR_002B,ขอพักหายใจสักครู่,Let me catc
 DLG_WL_SPAR_003,เมื่อพร้อมก็ก้าวเข้ามาในลาน,Step into the yard when you are ready.
 DLG_WL_DONE_001,เจ้าผ่านบทเรียนพื้นฐานของข้าแล้ว จงฝึกทุกวัน และอย่าทิ้งการ์ด,You have passed my basic lessons. Train every day and never drop your guard.
 DLG_WL_DONE_002,ก่อนออกสู้ทุกครั้ง อย่าลืมไหว้ครู,"And before every fight, remember the wai khru."
+REACTION_FLAME_GALE,เพลิงวายุ,Flame Gale
+REACTION_WHIRLPOOL,วังวนวารี,Whirlpool
+REACTION_MUD,ธรณีโคลน,Mudslide
+REACTION_MAGMA,เพลิงปฐพี,Magma
+REACTION_STEAM_VEIL,ม่านไอน้ำ,Steam Veil
+REACTION_SANDSTORM,พายุทราย,Sandstorm
+REACTION_PURIFY,ชำระอาถรรพ์,Purify

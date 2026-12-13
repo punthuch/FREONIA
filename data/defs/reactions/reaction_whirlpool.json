@@ -1,0 +1,1 @@
+{"schema":"reaction@1","id":"reaction_whirlpool","label_key":"REACTION_WHIRLPOOL","elements":["water","wind"],"bonus_pct":0.15,"status":{"id":"slow","sec":3}}

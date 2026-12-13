@@ -50,3 +50,12 @@ Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163
 Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.
 
 Q-12 (open, P4, WP-4.E): docs/03's arrow "earth→water→fire→wind→earth" is implemented as "is strong against the next one": earth beats water, water beats fire, fire beats wind, wind beats earth. Same element (not neutral) gives 0.85. Neutral on either side gives 1. Elements in neither the cycle nor the same mutual pair (e.g. fire against divine) give 1. Owner to confirm the direction; it is data (combat_rules.elements.cycle) and can be reversed without code changes.
+
+Q-13 (open, P4, WP-4.R): Reaction rules as implemented (draft):
+- **Aura:** a target keeps one aura, the last non-neutral element that landed on it, for 6 s. A hit of the same element refreshes it.
+- **Order:** a reaction is an unordered pair, so fire-then-wind = wind-then-fire.
+- **Ownership:** the attacker of the triggering hit owns the reaction. The aura's applier gets nothing.
+- **Cooldown:** 2 s per target. While it runs, a matching hit does not react and its element replaces the aura.
+- **Multi-element hits:** a hit triggers at most one reaction. Its components are applied in order.
+- **Bonus damage:** bonus_pct × the triggering hit's final damage (already mitigated), applied by the scene.
+- **Reaction effects:** their bonus and status numbers are placeholders, because docs/03 names the reactions but not their effects. Owner to confirm or replace.

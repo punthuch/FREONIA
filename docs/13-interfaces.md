@@ -132,6 +132,13 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   Per component: amount = raw × ratio × ElementMatrix.factor(element, defender_element) × (1 − clamp(r[type])),
 //   then ADR-003 rounding, then barrier in component order. Neutral attacker or defender = other (1).
 
+// data/defs/reactions/*.json  (reaction@1, WP-4.R, draft numbers; Thai names from docs/03 in strings.csv)
+{"schema":"reaction@1","id":"reaction_flame_gale","label_key":"REACTION_FLAME_GALE","elements":["fire","wind"],"bonus_pct":0.3,"status":{"id":"burn","sec":4}}
+// optional status {id (docs/03 status id), sec > 0}, optional cleanse [status ids]. One row per unordered pair.
+// data/defs/rules/reaction_rules.json {"schema":"reaction_rules@1","icd_sec":2,"aura_sec":6}
+// ReactionDetector.on_combat_event(event) -> {} or {"id","label_key","target","owner","aura","trigger","bonus_damage","status","cleanse"};
+//   signal reaction_triggered(reaction). tick(delta) at 60 Hz; forget(target) on death.
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],

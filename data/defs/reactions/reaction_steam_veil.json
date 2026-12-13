@@ -1,0 +1,1 @@
+{"schema":"reaction@1","id":"reaction_steam_veil","label_key":"REACTION_STEAM_VEIL","elements":["water","fire"],"bonus_pct":0.2,"status":{"id":"weaken","sec":3}}
