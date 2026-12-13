@@ -68,5 +68,7 @@ Suites: 17, failures: 0
 - [x] Schema rejection cases for loadout@1 and the rank list (test_loadout)
 
 ## Open questions
-- Rank values are the Thai labels, as in the docs/13 example. If ranks should get stable English IDs with Thai labels, that is a data change in progression_rules + loadout files.
 - Which skills may be equipped (active class only? cross-class?) is TBD in docs/06; the caller passes the allowed `known` list.
+
+## Update after LEAD ruling (2026-12-13)
+- Ranks use stable English IDs with Thai labels: rank_novice ศิษย์ใหม่, rank_trainee ผู้ฝึกวิชา, rank_adept ผู้ชำนาญ, rank_expert ผู้เชี่ยวชาญ, rank_teacher ครูวิชา, rank_grandmaster ปรมาจารย์ (progression_rules@1). Loadout unlocks reference the IDs; docs/13 example updated. `Loadout.rank_ids(rules)` validates the list (rank_* ids, label_th required).

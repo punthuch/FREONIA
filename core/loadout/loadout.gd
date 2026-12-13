@@ -12,7 +12,7 @@ var _unlocked := {}         # index -> true
 var _equipped := {}         # index -> StringName skill id
 var _emitter: Object
 
-## row = loadout@1, ranks = progression_rules.ranks (lowest first), emitter needs loadout_slot_unlocked.
+## row = loadout@1, ranks = Loadout.rank_ids(progression_rules) (lowest first), emitter needs loadout_slot_unlocked.
 func configure(row: Dictionary, ranks: Array, emitter: Object) -> bool:
 	if id != &"" or emitter == null or not emitter.has_signal("loadout_slot_unlocked"): return false
 	if not valid_ranks(ranks) or not valid_def(row, ranks): return false
@@ -110,6 +110,16 @@ func load_data(data: Dictionary, known: Array) -> bool:
 
 func _emitter_emit(index: int) -> void:
 	_emitter.emit_signal(&"loadout_slot_unlocked", index)
+
+## Rank ids (lowest first) from progression_rules@1 ({"ranks":[{"id","label_th"}]}); [] if invalid.
+static func rank_ids(rules: Dictionary) -> Array:
+	if rules.get("schema") != "progression_rules@1" or not rules.get("ranks") is Array: return []
+	var ids := []
+	for rank in rules.ranks:
+		if not rank is Dictionary or not rank.get("id") is String or not rank.id.begins_with("rank_"): return []
+		if not rank.get("label_th") is String or rank.label_th.is_empty(): return []
+		ids.append(rank.id)
+	return ids if valid_ranks(ids) else []
 
 static func valid_ranks(ranks: Array) -> bool:
 	if ranks.is_empty(): return false

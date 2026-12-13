@@ -22,9 +22,16 @@ func make() -> Loadout:
 func _initialize() -> void:
 	row = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/loadout/warrior_loadout.json"))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/progression_rules.json"))
-	ranks = rules.ranks
+	ranks = Loadout.rank_ids(rules)
 	events.loadout_slot_unlocked.connect(func(i: int) -> void: emitted.append(i))
-	check(ranks.size() == 6 and ranks[0] == "ศิษย์ใหม่" and ranks[5] == "ปรมาจารย์", "rank order from data")
+	check(ranks == ["rank_novice", "rank_trainee", "rank_adept", "rank_expert", "rank_teacher", "rank_grandmaster"], "rank ids from data")
+	check(rules.ranks[1].label_th == "ผู้ฝึกวิชา", "Thai label kept")
+	var broken := rules.duplicate(true)
+	broken.ranks[0].id = "ศิษย์ใหม่"
+	check(Loadout.rank_ids(broken).is_empty(), "rank ids must be stable English rank_*")
+	broken = rules.duplicate(true)
+	broken.ranks[0].erase("label_th")
+	check(Loadout.rank_ids(broken).is_empty() and Loadout.rank_ids({}).is_empty(), "label required")
 
 	var l := make()
 	check(l.slot_indices() == [1, 2, 3, 4], "4 slots")
@@ -33,15 +40,15 @@ func _initialize() -> void:
 	check(not l.configure(row, ranks, events), "configure once")
 
 	# Rank unlocks: at or above the slot's rank.
-	check(l.refresh("ศิษย์ใหม่", []).is_empty() and emitted.is_empty(), "novice unlocks nothing")
-	check(l.refresh("ไม่มียศนี้", []).is_empty(), "unknown rank unlocks nothing")
-	check(l.refresh("ผู้ฝึกวิชา", []) == [2] and emitted == [2], "rank 2 unlocks slot 2")
-	check(l.refresh("ผู้ฝึกวิชา", []).is_empty() and emitted == [2], "no re-emit")
+	check(l.refresh("rank_novice", []).is_empty() and emitted.is_empty(), "novice unlocks nothing")
+	check(l.refresh("rank_unknown", []).is_empty(), "unknown rank unlocks nothing")
+	check(l.refresh("rank_trainee", []) == [2] and emitted == [2], "rank 2 unlocks slot 2")
+	check(l.refresh("rank_trainee", []).is_empty() and emitted == [2], "no re-emit")
 	# Trial unlocks slot 3; higher rank unlocks slot 4; one call can open several, ascending.
-	var both := l.refresh("ปรมาจารย์", ["trial_other", "trial_parry_3"])
+	var both := l.refresh("rank_grandmaster", ["trial_other", "trial_parry_3"])
 	check(both == [3, 4] and emitted == [2, 3, 4], "trial + top rank")
 	# Unlocks are permanent even if rank info goes back.
-	l.refresh("ศิษย์ใหม่", [])
+	l.refresh("rank_novice", [])
 	check(l.is_unlocked(2) and l.is_unlocked(3) and l.is_unlocked(4), "permanent")
 
 	# Equip rules.
@@ -81,7 +88,7 @@ func _initialize() -> void:
 		["slots", [{"index":1, "unlock":"default"}, {"index":1, "unlock_trial":"t"}]],
 		["slots", [{"index":0, "unlock":"default"}]], ["slots", [{"index":1.5, "unlock":"default"}]],
 		["slots", [{"index":1, "unlock":"default", "unlock_trial":"t"}]], ["slots", [{"index":1}]],
-		["slots", [{"index":1, "unlock":"later"}]], ["slots", [{"index":1, "unlock":"default"}, {"index":2, "unlock_rank":"ไม่มี"}]],
+		["slots", [{"index":1, "unlock":"later"}]], ["slots", [{"index":1, "unlock":"default"}, {"index":2, "unlock_rank":"rank_missing"}]],
 		["slots", [{"index":1, "unlock_trial":"t"}]], ["slots", [{"index":1, "unlock":"default"}, {"index":2, "unlock_trial":""}]]]
 	for item in cases:
 		var r := row.duplicate(true)
@@ -89,7 +96,7 @@ func _initialize() -> void:
 		check(not Loadout.valid_def(r, ranks), "reject def %s" % [item])
 	check(not Loadout.valid_ranks([]) and not Loadout.valid_ranks(["a", "a"]) and not Loadout.valid_ranks(["", "b"]), "bad ranks")
 	check(not Loadout.new().configure(row, ranks, null) and not Loadout.new().configure(row, ranks, RefCounted.new()), "bad emitter")
-	check(Loadout.new().refresh("ปรมาจารย์", []).is_empty(), "unconfigured refresh")
+	check(Loadout.new().refresh("rank_grandmaster", []).is_empty(), "unconfigured refresh")
 
 	events.free()
 	print("Loadout failures: ", failures)
