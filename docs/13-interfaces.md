@@ -96,9 +96,12 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 `DefRegistry.attack(id, effective, mastery)` คืนค่าทศนิยมโดยไม่ปัดเศษ หรือคืน `null` เมื่อข้อมูลไม่ถูกต้อง ความชำนาญต้องเป็น int ตั้งแต่ 0 ถึง 100 ต้องระบุศักยภาพครบทุกตัวที่ใช้คำนวณ
 ```json
 // data/defs/actions/muay_punch_jab.json
-{"schema":"action@1","id":"muay_punch_jab","family":"atk_a","weapon":"muay",
- "windup":0.10,"active":0.08,"recovery":0.22,"cancel_from":0.12,
- "stamina":4,"poise_damage":5,"hitbox":{"shape":"box","size":[0.8,1,1.0],"offset":[0,1,0.7]}}
+{"schema":"action@2","id":"muay_punch_jab","family":"atk_a","weapon":"muay",
+ "windup":0.10,"active":0.08,"recovery":0.22,
+ "cancel_into":["atk_a","atk_b","atk_c","atk_d"],"tags":["attack"],
+ "cost":{"sta":4},"poise_damage":5,"hitbox":{"shape":"box","size":[0.8,1,1.0],"offset":[0,1,0.7]}}
+// cancel_into accepts action IDs or families. A null hitbox never attacks.
+// iframe.from and iframe.to are relative to the active phase.
 
 // data/defs/combos/muay_monkey_sky.json
 {"schema":"combo@1","id":"muay_monkey_sky","label_key":"COMBO_MONKEY_SKY",
