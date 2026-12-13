@@ -121,11 +121,11 @@ func _check_arena_camera_apis() -> void:
 	for _p in 45:
 		await process_frame
 	var yaw_stick := float(cam.get("yaw_degrees"))
-	if yaw_stick >= yaw_before_stick - 5.0:
-		# stick x>0 subtracts yaw (same as RMB drag right)
-		pass
 	if absf(yaw_stick - yaw_before_stick) < 5.0:
 		_fail("stick cam rotate did not change yaw (%.1f → %.1f)" % [yaw_before_stick, yaw_stick])
+
+	# LEAD: Input.action_press must drive yaw/zoom (no physical-key bypass).
+	await _check_action_press_yaw_zoom(cam)
 
 	# Lock-on framing: focus should move toward midpoint.
 	cam.call("set_yaw_degrees", north)
@@ -258,6 +258,47 @@ func _check_occlusion_fade() -> void:
 
 	world.queue_free()
 	await process_frame
+
+
+func _check_action_press_yaw_zoom(cam: Camera3D) -> void:
+	# Re-enable input path; drive via InputMap actions only.
+	cam.set("test_disable_input", false)
+	cam.set("test_yaw_override", null)
+	_ensure_cam_actions()
+	cam.call("set_yaw_degrees", 45.0)
+	cam.call("set_zoom_index", 1)
+	for _i in 20:
+		await process_frame
+	var yaw_before := float(cam.get("yaw_degrees"))
+	Input.action_press(&"cam_rotate_right")
+	for _j in 40:
+		await process_frame
+	Input.action_release(&"cam_rotate_right")
+	for _k in 20:
+		await process_frame
+	var yaw_after := float(cam.get("yaw_degrees"))
+	if yaw_after <= yaw_before + 5.0:
+		_fail("Input.action_press cam_rotate_right did not increase yaw (%.1f → %.1f)" % [yaw_before, yaw_after])
+
+	var zoom_before := int(cam.call("get_zoom_index"))
+	Input.action_press(&"cam_zoom_out")
+	await process_frame
+	Input.action_release(&"cam_zoom_out")
+	for _m in 30:
+		await process_frame
+	var zoom_after := int(cam.call("get_zoom_index"))
+	if zoom_after != zoom_before + 1:
+		_fail("Input.action_press cam_zoom_out did not zoom out (%d → %d)" % [zoom_before, zoom_after])
+	cam.set("test_disable_input", true)
+
+
+func _ensure_cam_actions() -> void:
+	var catalog := preload("res://game/input/action_catalog.gd")
+	catalog.ensure_project_actions()
+	# Drop legacy IDs if present so LEAD split is authoritative.
+	for legacy in [&"cam_rotate", &"cam_zoom"]:
+		if InputMap.has_action(legacy):
+			InputMap.erase_action(legacy)
 
 
 func _fail(msg: String) -> void:

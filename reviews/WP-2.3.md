@@ -16,11 +16,15 @@ RO-style isometric camera (docs/09, 15): pitch 50° (40–60), FOV ~30°, follow
 ```
 godot --headless --path . --script tests/run_all.gd
 ```
-Exact trailing result (Godot 4.7.2 stable):
+Exact trailing result (Godot 4.7.2 stable) after LEAD REQUEST CHANGES:
 ```
 Suites: 25, failures: 0
 ```
-(WP-2.3 suite alone: `WP-2.3 iso camera tests passed`)
+
+## LEAD REQUEST CHANGES (PR #17)
+- Split InputMap: `cam_rotate_left/right`, `cam_rotate_drag`, `cam_zoom_in/out`; no `is_physical_key_pressed`.
+- D-pad ↓: tap = zoom-out, hold = reset north (Home remains `cam_reset_north`).
+- Tests: `Input.action_press` drives yaw/zoom; WP-2.1 catalog updated.
 ## Acceptance
 - [x] Follow lerp (not snap)
 - [x] Free yaw + reset north
@@ -28,6 +32,7 @@ Suites: 25, failures: 0
 - [x] Lock-on shows player+target (midpoint focus)
 - [x] Occlusion fade on WORLD occluders
 - [x] No combat auto-rotate
+- [x] InputMap-only camera controls (LEAD)
 - [x] No core/ edits
 ## Contract changes
 none (new data schema `camera_iso@1` under SCENE-owned camera path; LEAD may note in docs/13 if desired)

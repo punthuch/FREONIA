@@ -40,8 +40,12 @@ var _fade_lerp: float = 10.0
 var _desired_yaw: float = 45.0
 var _desired_distance: float = 14.0
 var _focus: Vector3 = Vector3.ZERO
-var _rmb_dragging: bool = false
 var _faded: Dictionary = {} # MeshInstance3D -> { mat: Material, base_alpha: float, current: float, target: float }
+## D-pad ↓ is on cam_zoom_out: tap = zoom out, hold >= threshold = reset north (LEAD PR #17).
+const RESET_HOLD_SEC := 0.35
+var _zoom_out_hold_sec: float = 0.0
+var _zoom_out_hold_reset_done: bool = false
+var _zoom_out_holding: bool = false
 
 
 func _ready() -> void:
@@ -55,21 +59,8 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if test_disable_input:
 		return
-	if event is InputEventMouseButton:
-		var mb := event as InputEventMouseButton
-		if mb.button_index == MOUSE_BUTTON_RIGHT:
-			_rmb_dragging = mb.pressed
-			get_viewport().set_input_as_handled()
-			return
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_UP:
-			cycle_zoom(-1)
-			get_viewport().set_input_as_handled()
-			return
-		if mb.pressed and mb.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-			cycle_zoom(1)
-			get_viewport().set_input_as_handled()
-			return
-	if event is InputEventMouseMotion and _rmb_dragging:
+	# RMB drag: action cam_rotate_drag held; mouse motion relative is raw while held.
+	if event is InputEventMouseMotion and InputMap.has_action(&"cam_rotate_drag") and Input.is_action_pressed(&"cam_rotate_drag"):
 		var motion := event as InputEventMouseMotion
 		add_yaw_degrees(-motion.relative.x * _mouse_yaw_sens)
 		get_viewport().set_input_as_handled()
@@ -262,18 +253,41 @@ func _poll_rotate_input(delta: float) -> void:
 		apply_cam_rotate_vector(test_cam_rotate_vector as Vector2, delta)
 	if test_disable_input:
 		return
-	# Z / C key rotate (both mapped to cam_rotate in InputMap).
+	# Keyboard / D-pad rotate via InputMap only (no is_physical_key_pressed).
 	var key_dir := 0.0
-	if Input.is_physical_key_pressed(KEY_Z):
+	if InputMap.has_action(&"cam_rotate_left") and Input.is_action_pressed(&"cam_rotate_left"):
 		key_dir -= 1.0
-	if Input.is_physical_key_pressed(KEY_C):
+	if InputMap.has_action(&"cam_rotate_right") and Input.is_action_pressed(&"cam_rotate_right"):
 		key_dir += 1.0
 	if key_dir != 0.0:
 		add_yaw_degrees(key_dir * _rotate_deg_per_sec * delta)
 	if InputMap.has_action(&"cam_reset_north") and Input.is_action_just_pressed(&"cam_reset_north"):
 		reset_north()
-	# D-pad / joy zoom edges via cam_zoom action strength is ambiguous; wheel handled in _unhandled_input.
-	# Joy zoom: treat action just_pressed with button 11/12 separately if needed — wheel covers PC.
+	_poll_zoom_and_hold_reset(delta)
+
+
+func _poll_zoom_and_hold_reset(delta: float) -> void:
+	# cam_zoom_in: wheel up / D-pad ↑
+	if InputMap.has_action(&"cam_zoom_in") and Input.is_action_just_pressed(&"cam_zoom_in"):
+		cycle_zoom(-1)
+	# cam_zoom_out: wheel down / D-pad ↓ — tap zooms out; hold D-pad ↓ resets north.
+	if not InputMap.has_action(&"cam_zoom_out"):
+		return
+	if Input.is_action_just_pressed(&"cam_zoom_out"):
+		_zoom_out_holding = true
+		_zoom_out_hold_sec = 0.0
+		_zoom_out_hold_reset_done = false
+	if _zoom_out_holding and Input.is_action_pressed(&"cam_zoom_out"):
+		_zoom_out_hold_sec += delta
+		if _zoom_out_hold_sec >= RESET_HOLD_SEC and not _zoom_out_hold_reset_done:
+			reset_north()
+			_zoom_out_hold_reset_done = true
+	if _zoom_out_holding and Input.is_action_just_released(&"cam_zoom_out"):
+		if not _zoom_out_hold_reset_done:
+			cycle_zoom(1)
+		_zoom_out_holding = false
+		_zoom_out_hold_sec = 0.0
+		_zoom_out_hold_reset_done = false
 
 
 func _find_lock_candidate() -> Node3D:
