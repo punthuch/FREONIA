@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "bow",
+  "name_th": "ธนู",
+  "name_en": "Bow",
+  "weapon_power": 10,
+  "weights": {
+    "FOC": 0.4,
+    "DEX": 0.3,
+    "INS": 0.2,
+    "PWR": 0.1
+  },
+  "damage_type": "pierce"
+}

@@ -79,6 +79,18 @@ func load_data(d: Dictionary) -> bool   # อะตอมมิก: ผิดส
 Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/combat_actor.gd` (Node) ที่ถือ `CharacterAttributes`, `ActionStateMachine`, resources แล้วส่ง `CombatContext` ไป resolver เมื่อ hitbox ชน hurtbox
 
 ## Data schemas (JSON, ทุกไฟล์มี `"schema": "<name>@<ver>"`)
+
+### WP-1.2
+
+`data/defs/weapons/*.json` ใช้รหัสและน้ำหนักตาม docs/03 โดยผลรวมต้องอยู่ในช่วง 0.999–1.001 ห้ามน้ำหนักติดลบ รหัสซ้ำ หรือใช้รหัสศักยภาพนอก docs/02
+
+```json
+{"schema":"weapon@1","id":"muay","name_th":"มวยไทย","name_en":"Muay","weapon_power":10,"weights":{"PWR":0.5,"SPD":0.2,"DEX":0.2,"INS":0.1},"damage_type":"impact"}
+```
+
+`data/defs/rules/combat_rules.json` ใช้ `{"schema":"rules@1","mastery_divisor":200}` ตัวหารต้องเป็นจำนวนบวก ค่าพลังและตัวหารเป็นค่าร่าง
+
+`DefRegistry.attack(id, effective, mastery)` คืนค่าทศนิยมโดยไม่ปัดเศษ หรือคืน `null` เมื่อข้อมูลไม่ถูกต้อง ความชำนาญต้องเป็น int ตั้งแต่ 0 ถึง 100 ต้องระบุศักยภาพครบทุกตัวที่ใช้คำนวณ
 ```json
 // data/defs/actions/muay_punch_jab.json
 {"schema":"action@1","id":"muay_punch_jab","family":"atk_a","weapon":"muay",

@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "sword_dual",
+  "name_th": "ดาบคู่",
+  "name_en": "Dual sword",
+  "weapon_power": 10,
+  "weights": {
+    "DEX": 0.35,
+    "SPD": 0.3,
+    "PWR": 0.25,
+    "INS": 0.1
+  },
+  "damage_type": "slash"
+}

@@ -1,0 +1,14 @@
+{
+  "schema": "weapon@1",
+  "id": "cannon",
+  "name_th": "ปืนใหญ่",
+  "name_en": "Cannon",
+  "weapon_power": 10,
+  "weights": {
+    "KNO": 0.4,
+    "FOC": 0.3,
+    "DEX": 0.2,
+    "PWR": 0.1
+  },
+  "damage_type": "blast"
+}
