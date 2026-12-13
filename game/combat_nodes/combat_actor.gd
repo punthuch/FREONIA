@@ -14,18 +14,21 @@ const ACTIONS_DIR := "res://data/defs/actions"
 const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 
 @export var actor_id: StringName = &"actor"
+## 0 → seed from hash(actor_id) once in ensure_action_systems (WP-2.8 determinism).
+@export var rng_seed: int = 0
 
 var attributes: RefCounted
 var resources: RefCounted
 var action_machine: RefCounted
 var poise: RefCounted
+var rng: RandomNumberGenerator
 var _defs: DefRegistry
 var _systems_ready: bool = false
 var _rules: Dictionary = {}
 var _current_action_id: StringName = &""
-var _resolve_count: int = 0
 var _action_hz: float = 60.0
 var _hit_stop_sec: float = 0.06
+var _physics_tick: int = 0
 
 signal combat_resolved(event: CombatEvent)
 ## Relayed from ActionStateMachine via CombatBus (same signature).
@@ -89,6 +92,12 @@ func ensure_action_systems() -> bool:
 		poise.broken.connect(_on_poise_broken)
 	if not bus.action_phase_changed.is_connected(_on_bus_action_phase_changed):
 		bus.action_phase_changed.connect(_on_bus_action_phase_changed)
+	rng = RandomNumberGenerator.new()
+	var seed_value: int = rng_seed
+	if seed_value == 0:
+		seed_value = int(hash(actor_id))
+	rng.seed = seed_value
+	_physics_tick = 0
 	_systems_ready = true
 	return true
 
@@ -102,6 +111,7 @@ func start_action(action_id: StringName) -> bool:
 func tick_actions(delta: float) -> void:
 	if not _systems_ready:
 		return
+	_physics_tick += 1
 	# STA regen + ASM share the same physics step (WP-2.2 follow-up / WP-2.8).
 	if resources != null:
 		resources.tick(delta)
@@ -109,6 +119,10 @@ func tick_actions(delta: float) -> void:
 		action_machine.tick(delta)
 	if poise != null:
 		poise.tick(delta)
+
+
+func get_physics_tick() -> int:
+	return _physics_tick
 
 
 func get_action_phase() -> StringName:
@@ -184,8 +198,12 @@ func snapshot_attrs() -> Dictionary:
 
 ## Builds CombatContext and calls CombatResolver (WP-1.5b). Sets defender_in_break from PoiseTracker.
 func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> CombatResult:
-	if defender != null:
-		defender.ensure_action_systems()
+	if defender == null:
+		push_error("CombatActor.resolve_against: defender is null")
+		return null
+	if not ensure_action_systems():
+		return null
+	defender.ensure_action_systems()
 	var ctx := CombatContext.new()
 	ctx.attacker_id = actor_id
 	ctx.defender_id = defender.actor_id
@@ -196,10 +214,7 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 	ctx.skill_id = &"basic"
 	ctx.quality_hint = &"normal"
 	ctx.defense_state = &"none"
-	ctx.rng = RandomNumberGenerator.new()
-	_resolve_count += 1
-	# Keep seed=1 for the common case so existing scene tests stay stable; break floor still applies.
-	ctx.rng.seed = 1
+	ctx.rng = rng
 	ctx.assisted = false
 	ctx.defender_in_break = defender.is_in_break()
 
@@ -212,7 +227,8 @@ func resolve_against(defender: CombatActor, weapon_id: StringName = &"muay") -> 
 		defender.poise.apply(result)
 
 	var event := CombatEvent.new()
-	event.tick = Time.get_ticks_msec()
+	# Physics tick, not wall clock (WP-2.8 determinism).
+	event.tick = Engine.get_physics_frames()
 	event.context = ctx
 	event.result = result
 

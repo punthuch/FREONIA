@@ -48,6 +48,9 @@ func _ensure_anim_bridges_and_hit_stop() -> void:
 		hit_stop = HitStopControllerScript.new() as HitStopController
 		hit_stop.name = "HitStop"
 		add_child(hit_stop)
+	if player != null:
+		# Path is resolved from HitStop node (sibling under ArenaGrey).
+		hit_stop.set("duration_source_path", NodePath("../Player/CombatActor"))
 	for host in [player, dummy]:
 		if host == null:
 			continue

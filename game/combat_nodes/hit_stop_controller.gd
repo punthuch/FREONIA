@@ -3,19 +3,18 @@
 class_name HitStopController
 extends Node
 
-const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
-
 signal hit_stop_started(duration: float)
 signal hit_stop_finished
 
 @export var default_duration: float = 0.06
+@export var duration_source_path: NodePath
 
 var _left: float = 0.0
 var _bridges: Array[ActionAnimBridge] = []
 
 
 func _ready() -> void:
-	_load_default_duration()
+	_sync_duration_from_actor()
 	var bus := get_node_or_null("/root/CombatBus")
 	if bus != null and bus.has_signal("combat_event") and not bus.combat_event.is_connected(_on_combat_event):
 		bus.combat_event.connect(_on_combat_event)
@@ -40,6 +39,7 @@ func get_default_duration() -> float:
 
 ## Manual trigger (tests). Visual pause only.
 func trigger(duration: float = -1.0) -> void:
+	_sync_duration_from_actor()
 	var sec := default_duration if duration < 0.0 else duration
 	if sec <= 0.0:
 		return
@@ -69,12 +69,18 @@ func _set_paused(paused: bool) -> void:
 			bridge.set_visual_paused(paused)
 
 
-func _load_default_duration() -> void:
-	if not FileAccess.file_exists(COMBAT_RULES_PATH):
+## Prefer CombatActor.get_hit_stop_sec() (same source as rules) over a second JSON read.
+func _sync_duration_from_actor() -> void:
+	var actor: CombatActor = null
+	if duration_source_path != NodePath(""):
+		actor = get_node_or_null(duration_source_path) as CombatActor
+	if actor == null:
+		var parent := get_parent()
+		if parent != null:
+			actor = parent.get_node_or_null("Player/CombatActor") as CombatActor
+	if actor == null:
 		return
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(COMBAT_RULES_PATH))
-	if typeof(data) != TYPE_DICTIONARY:
-		return
-	var sec: Variant = data.get("hit_stop_sec", default_duration)
-	if typeof(sec) == TYPE_FLOAT or typeof(sec) == TYPE_INT:
-		default_duration = float(sec)
+	actor.ensure_action_systems()
+	var sec := actor.get_hit_stop_sec()
+	if sec > 0.0:
+		default_duration = sec

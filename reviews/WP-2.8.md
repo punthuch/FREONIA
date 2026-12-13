@@ -2,40 +2,59 @@
 
 - Agent: CURSOR (SCENE)
 - Branch: `cursor/WP-2.8-anim-hitbox`
-- Depends on: WP-2.2, WP-2.4, WP-2.7, contract PR #10 (`phase_tick` / `phase_length_ticks` / `action_id`)
+- Depends on: WP-2.2, WP-2.4, WP-2.7, contract PR #10
 - Contract changes authored here: none (accepted `core/` from main via merge)
 
-## LEAD comment response (PR #9)
+## LEAD notes addressed
 
-1. **Merged `main` into this branch** (no rebase / no force-push). Conflict: `data/defs/rules/combat_rules.json` — kept main’s mastery keys + WP-2.8 `hit_stop_sec: 0.06`. Accepted all incoming `core/` from main (including ASM contract).
-2. **Hitbox / i-frames / debug overlay** driven from `CombatActor.action_machine.phase_tick()` / `phase_length_ticks()` / `action_id()` (via CombatActor helpers). Removed scene physics-tick counters and the hard-coded `60.0` literal in `PlayerController` (`action_hz` from `combat_rules` / CombatActor only).
-3. **WP-2.2 follow-ups:** `resources.tick(delta)` in `CombatActor.tick_actions`; jab on ASM (`muay_punch_jab`).
-4. Re-ran `tests/run_all.gd` (see below); this file updated; LEAD pinged in Claude FREONIA.
+### Note 1 (merge + phase_tick)
+1. Merged `main` (no rebase/force-push). `combat_rules.json`: mastery_* + `hit_stop_sec: 0.06`.
+2. Iframes / hitbox / overlay from ASM `phase_tick` / `phase_length_ticks` / `action_id`; no hard-coded `60.0`.
+3. STA `resources.tick` + jab on ASM.
 
-## What changed (scene)
-
-- Jab on ASM; hitbox only while `action_id()==jab` and `phase()==active`
-- Capsule `ActionAnimBridge` → AnimationTree placeholder
-- `PoiseTracker` on CombatActor → `defender_in_break` + `CombatBus.poise_broken`
-- `hit_stop_sec` 0.06 visual-only; debug overlay shows `tick/length` + poise
-- Headless `tests/scenes/test_wp28_anim_hitbox.gd`
-
-## Acceptance (Claude Msg 145 + LEAD note)
-
-- [x] Merge main (PR #10) without rebase/force-push
-- [x] phase_tick / phase_length_ticks / action_id drive iframes, hitbox, overlay
-- [x] No hard-coded `60.0` in PlayerController
-- [x] STA `resources.tick` + jab on ASM
-- [x] No damage calc in scene; no Cursor-authored `core/` edits
+### Note 2 (determinism + poise_broken assert) — this push
+2. Determinism in `CombatActor`:
+   - One `RandomNumberGenerator` per actor in `ensure_action_systems()`; `@export var rng_seed` (0 → `hash(actor_id)`).
+   - `ctx.rng` is that shared rng (never `seed = 1` per hit).
+   - `event.tick = Engine.get_physics_frames()`; removed `_resolve_count`.
+   - Headless: same seed → same quality sequence (20 hits); tick delta == physics frames apart.
+3. `test_wp28`: fail if `CombatBus.poise_broken` lacks `&"training_dummy"` after drain.
+- Nit: `HitStopController` takes duration from `CombatActor.get_hit_stop_sec()`.
+- Nit: `resolve_against` null-checks defender on first line; dead `pass` branch removed earlier.
 
 ## Tests run
 
 ```
 godot --headless --path . --script tests/run_all.gd
+Placeholder asset checks, failures: 0
+Action failures: 0
+Attribute cases: 13, failures: 0
+Auto-attack failures: 0
+Combo failures: 0
+Damage failures: 0
+Defense failures: 0
+Enemy AI failures: 0
+Poise failures: 0
+Quality failures: 0
+Resource failures: 0
+Scaling failures: 0
+Skill failures: 0
+WP-2.1 input scene tests passed
+WP-2.2 measured physics FPS (arena, 120 frames avg): 359.62
+WP-2.2 player controller tests passed
+WP-2.8 anim/hitbox/poise/hit-stop tests passed
+Mirror cases: 15, max delta: 0, failures: 0
 Suites: 21, failures: 0
 ```
 
+## Acceptance
+
+- [x] Merge main (PR #10) without rebase/force-push
+- [x] phase_tick APIs drive iframes/hitbox/overlay
+- [x] Per-actor rng + physics `event.tick`
+- [x] poise_broken assert; STA tick; jab on ASM
+- [x] No damage calc in scene; no Cursor-authored `core/` edits
+
 ## Out of scope
 
-- WP-2.3 / 2.12 / 2.9 scene nodes / 2.10 HUD
-- Real animation assets beyond placeholder (WP-A.1 assets may already be on main)
+- WP-2.3+ (await coordinator after merge)

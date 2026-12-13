@@ -40,6 +40,7 @@ func _async_main() -> void:
 	await _check_no_multi_hit(player, bus)
 	await _check_break_then_critical(player, dummy)
 	await _check_hit_stop_does_not_skew_fsm(player, arena)
+	await _check_determinism(arena)
 
 	if not _failed:
 		print("WP-2.8 anim/hitbox/poise/hit-stop tests passed")
@@ -154,9 +155,9 @@ func _check_break_then_critical(player: CharacterBody3D, dummy: Node3D) -> void:
 	if not defender.is_in_break():
 		_fail("defender not in break after poise drain")
 		return
-	if _poise_broken.is_empty():
-		# Relay may be async via signal; CombatActor should have emitted.
-		pass
+	if not _poise_broken.has(&"training_dummy"):
+		_fail("CombatBus.poise_broken did not fire with training_dummy after drain")
+		return
 
 	_events.clear()
 	if not bool(player.call("request_punch")):
@@ -231,6 +232,99 @@ func _measure_punch_frames(player: CharacterBody3D) -> int:
 		elif started:
 			break
 	return frames
+
+
+func _check_determinism(arena: Node3D) -> void:
+	# Same rng_seed → same quality sequence; event.tick advances with physics frames.
+	var a := CombatActor.new() as CombatActor
+	var b := CombatActor.new() as CombatActor
+	var c := CombatActor.new() as CombatActor
+	var dummy_a := CombatActor.new() as CombatActor
+	var dummy_b := CombatActor.new() as CombatActor
+	var dummy_c := CombatActor.new() as CombatActor
+	a.name = "DetA"
+	b.name = "DetB"
+	c.name = "DetC"
+	dummy_a.name = "DetDummyA"
+	dummy_b.name = "DetDummyB"
+	dummy_c.name = "DetDummyC"
+	arena.add_child(a)
+	arena.add_child(b)
+	arena.add_child(c)
+	arena.add_child(dummy_a)
+	arena.add_child(dummy_b)
+	arena.add_child(dummy_c)
+	await process_frame
+	a.actor_id = &"det_a"
+	b.actor_id = &"det_b"
+	c.actor_id = &"det_c"
+	dummy_a.actor_id = &"det_da"
+	dummy_b.actor_id = &"det_db"
+	dummy_c.actor_id = &"det_dc"
+	a.rng_seed = 42
+	b.rng_seed = 42
+	c.rng_seed = 99
+	if not a.ensure_action_systems() or not b.ensure_action_systems() or not c.ensure_action_systems():
+		_fail("determinism attackers failed ensure_action_systems")
+		return
+	if not dummy_a.ensure_action_systems() or not dummy_b.ensure_action_systems() or not dummy_c.ensure_action_systems():
+		_fail("determinism defenders failed ensure_action_systems")
+		return
+
+	var seq_a: Array[StringName] = []
+	var seq_b: Array[StringName] = []
+	var seq_c: Array[StringName] = []
+	for _i in 20:
+		for _f in 2:
+			a.tick_actions(STEP)
+			b.tick_actions(STEP)
+			c.tick_actions(STEP)
+			await physics_frame
+		var ra := a.resolve_against(dummy_a)
+		var rb := b.resolve_against(dummy_b)
+		var rc := c.resolve_against(dummy_c)
+		if ra == null or rb == null or rc == null:
+			_fail("determinism resolve returned null")
+			return
+		seq_a.append(ra.quality)
+		seq_b.append(rb.quality)
+		seq_c.append(rc.quality)
+
+	if seq_a != seq_b:
+		_fail("same rng_seed should yield identical quality sequence")
+	# Different seed may differ; soft check that we at least ran 20.
+	if seq_c.size() != 20:
+		_fail("expected 20 qualities for seed 99")
+
+	# event.tick of two hits N physics frames apart differs by N.
+	var d1 := CombatActor.new() as CombatActor
+	var d2 := CombatActor.new() as CombatActor
+	arena.add_child(d1)
+	arena.add_child(d2)
+	await process_frame
+	d1.actor_id = &"tick_a"
+	d2.actor_id = &"tick_d"
+	d1.rng_seed = 7
+	d1.ensure_action_systems()
+	d2.ensure_action_systems()
+	var bus: Node = root.get_node("CombatBus")
+	var ticks: Array[int] = []
+	var on_ev := func(e: CombatEvent) -> void:
+		if e != null and e.context != null and e.context.attacker_id == &"tick_a":
+			ticks.append(e.tick)
+	bus.combat_event.connect(on_ev)
+	d1.resolve_against(d2)
+	var frames_apart := 5
+	for _i in frames_apart:
+		await physics_frame
+	d1.resolve_against(d2)
+	bus.combat_event.disconnect(on_ev)
+	if ticks.size() < 2:
+		_fail("expected two stamped combat events for tick check")
+		return
+	var delta_ticks: int = ticks[1] - ticks[0]
+	if delta_ticks != frames_apart:
+		_fail("event.tick delta %d != physics frames apart %d" % [delta_ticks, frames_apart])
 
 
 func _fail(message: String) -> void:
