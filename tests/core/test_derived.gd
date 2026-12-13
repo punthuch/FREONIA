@@ -1,6 +1,6 @@
 extends SceneTree
-const A = preload("res://attributes/character_attributes.gd")
-const D = preload("res://attributes/derived_stats.gd")
+const A = preload("res://core/attributes/character_attributes.gd")
+const D = preload("res://core/attributes/derived_stats.gd")
 func _initialize() -> void:
 	var d := D.calculate(A.new().snapshot())
 	var expected := {"max_hp": 190, "max_mp": 110, "max_stamina": 80, "armor": 5, "arcane_resistance": 30, "accuracy_rating": 30, "poise": 50}

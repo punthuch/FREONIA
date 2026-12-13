@@ -1,7 +1,7 @@
 extends Control
-const Attributes = preload("res://attributes/character_attributes.gd")
-const Rules = preload("res://attributes/attribute_rules.gd")
-const Derived = preload("res://attributes/derived_stats.gd")
+const Attributes = preload("res://core/attributes/character_attributes.gd")
+const Rules = preload("res://core/attributes/attribute_rules.gd")
+const Derived = preload("res://core/attributes/derived_stats.gd")
 var model = Attributes.new()
 var info: Label
 var rows := {}
