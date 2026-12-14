@@ -10,7 +10,7 @@
   "punch_arm": 80,
   "punch_reach": 18,
   "hit_lean": 10,
-  "dodge_hop": 20,
+  "dodge_hop": 20, "dodge_lean": 26, "dodge_crouch": 24, "dodge_bend": 40,
   "idle_period": 2.0,
   "idle_breath": 2,
   "cape_sway": 3,
