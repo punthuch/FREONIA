@@ -39,6 +39,8 @@ var _weapon: StringName = &""
 var _dye := {}                  # slot -> {channel: Color}
 var _sprites := {}              # view -> {"<slot>:<bone>": Sprite2D}
 var _tex_cache := {}
+var _atlas := {}
+var _sheets := {}
 var _time := 0.0
 
 
@@ -47,6 +49,8 @@ func _ready() -> void:
 	_flip.name = "Flip"
 	add_child(_flip)
 	_layers = _load_layers()
+	var layout: Variant = _json(art_root + "/atlas/layout.json")
+	_atlas = layout if layout is Dictionary else {}
 	var a: Variant = _json(ANIMS_PATH)
 	_anims = a if a is Dictionary else {}
 	for v in VIEWS:
@@ -117,11 +121,69 @@ func _build_view(v: StringName) -> void:
 	_refresh_view(v)
 
 
+# Read the authored cell once. Both feet share the same trimmed texture.
+func _atlas_piece(v: StringName, slot: StringName, look: StringName, bone: String) -> Dictionary:
+	var name := bone.trim_suffix("_l").trim_suffix("_r")
+	var extra: Dictionary = _atlas.get("parts", {}).get(name, {})
+	if look == &"warrior_100" and extra.get("slot") == slot:
+		var r: Array = extra.rect
+		var size: Array = extra.size
+		var offset: Array = extra.offset
+		var key := "part:" + name
+		if not _tex_cache.has(key):
+			var part := _part(art_root + "/atlas/parts.png", Rect2i(r[0], r[1], r[2], r[3]))
+			if not part.tex:
+				return {}
+			var img: Image = part.tex.get_image()
+			img.resize(size[0], size[1], Image.INTERPOLATE_LANCZOS)
+			_tex_cache[key] = {"tex": ImageTexture.create_from_image(img), "offset": Vector2(offset[0], offset[1])}
+		return _tex_cache[key]
+	if not _atlas.has(slot) or not _atlas[slot].rows.has(look):
+		return {}
+	if not ((slot == &"feet" and bone in ["foot_l", "foot_r"]) or (slot == &"top" and bone == "chest")):
+		return {}
+	var spec: Dictionary = _atlas[slot]
+	var col := VIEWS.find(v)
+	var row := int(spec.rows[look])
+	var path := "%s/atlas/%s.png" % [art_root, slot]
+	var key := "%s:%s:%d" % [path, v, row]
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var sheet: Image = _sheets.get(path)
+	if sheet == null:
+		if not FileAccess.file_exists(path) and not ResourceLoader.exists(path):
+			return {}
+		var texture := load(path) as Texture2D if ResourceLoader.exists(path) else null
+		sheet = texture.get_image() if texture else Image.load_from_file(path)
+		if not sheet:
+			return {}
+		if sheet.is_compressed():
+			sheet.decompress()
+		_sheets[path] = sheet
+	var rect: Array = spec.rects[row * VIEWS.size() + col]
+	var img := sheet.get_region(Rect2i(rect[0], rect[1], rect[2], rect[3]))
+	var size := Vector2i(spec.size[col][0], spec.size[col][1])
+	img.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+	var entry := {"tex": ImageTexture.create_from_image(img), "offset": Vector2(-size.x * float(spec.anchor[col]), float(spec.sole) - size.y)}
+	_tex_cache[key] = entry
+	return entry
+
+
+
+func look_is_single_cape() -> bool:
+	return _atlas.has("parts") and piece(&"cape") == &"warrior_100"
+
+
 func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -> void:
 	var key := "%s:%s" % [slot, bone]
 	var rig: Dictionary = _rigs[v]
 	var spr: Sprite2D = _sprites[v].get(key)
-	var part := _part(base_path + ".png")
+	var part := _atlas_piece(v, slot, piece(slot), bone)
+	var from_sheet := not part.is_empty()
+	if slot == &"cape" and look_is_single_cape() and bone != "cape_root":
+		part = {"tex": null}
+	elif not from_sheet:
+		part = _part(base_path + ".png")
 	var tex: Texture2D = part.get("tex")
 	if tex == null:
 		if spr != null:
@@ -140,7 +202,7 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 			spr.z_index = int(z_list["body:hand_l"])
 			below_hand = true
 		else:
-			spr.z_index = int(z_list.get(key, 0))
+			spr.z_index = int(z_list.get("body:" + bone if slot == &"feet" or bone.begins_with("forearm") else key, 0))
 		var mat := ShaderMaterial.new()
 		mat.shader = DYE_SHADER
 		spr.material = mat
@@ -153,14 +215,32 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 		_sprites[v][key] = spr
 	spr.texture = tex
 	# Trimmed part: its top-left on the canvas, relative to the bone's joint.
-	spr.offset = Vector2(part.rect.position) - rig.joints[bone]
+	spr.offset = part.offset if from_sheet else Vector2(part.rect.position) - rig.joints[bone]
 	spr.visible = true
-	var mask: Texture2D = _part(base_path + "_mask.png", part.rect).get("tex")
+	if slot == &"top" and bone.begins_with("upper_arm"):
+		spr.flip_h = from_sheet and rig.joints[bone].x > rig.joints.chest.x
+	var mask: Texture2D = null if from_sheet else _part(base_path + "_mask.png", part.rect).get("tex")
 	var m := spr.material as ShaderMaterial
 	m.set_shader_parameter("has_mask", mask != null)
 	m.set_shader_parameter("mask_tex", mask)
 	_apply_dye(slot, spr)
-	if slot == &"cape" and rig.cape_dx != null:
+	if slot == &"cape" and bone == "cape_root":
+		var cloth := spr.get_node_or_null("Silk")
+		if cloth:
+			cloth.visible = from_sheet
+		spr.self_modulate.a = 0.0 if from_sheet else 1.0
+	if slot == &"cape" and from_sheet:
+		spr.region_enabled = false
+		spr.transform = Transform2D.IDENTITY
+		(m as ShaderMaterial).set_shader_parameter("panel_edge", Vector3.ZERO)
+		if v in [&"s", &"n"]:
+			spr.offset.x = -spr.texture.get_width() * float(_atlas.cloth.anchor)
+		if not spr.has_node("Silk"):
+			var silk := preload("res://game/visual/paperdoll/cape_cloth.gd").new()
+			silk.name = "Silk"
+			spr.add_child(silk)
+			silk.bind(spr, _atlas.cloth)
+	elif slot == &"cape" and rig.cape_dx != null:
 		_align_panel(float(rig.cape_dx), bone, spr, rig.joints, rig.trim)
 
 
@@ -205,13 +285,28 @@ func _refresh_view(v: StringName) -> void:
 	if not _rigs.has(v):
 		return
 	var bones: Dictionary = _rigs[v].bones
-	for slot in PIECE_SLOTS:
+	for slot in piece_slots():
 		var look: StringName = _pieces.get(slot, &"")
 		for bone in bones:
 			if look == &"":
 				_sprite(v, slot, bone, "")
 			else:
 				_sprite(v, slot, bone, "%s/pieces/%s/%s/%s/%s" % [art_root, look, slot, v, bone])
+	var rig: Dictionary = _rigs[v]
+	for arm: String in ["forearm_r", "forearm_l"]:
+		var guard := sprite(v, &"top", arm)
+		var hand := arm.replace("forearm", "hand")
+		if guard and rig.joints.has(hand):
+			var delta: Vector2 = rig.joints[hand] - rig.joints[arm]
+			guard.rotation = Vector2.DOWN.angle_to(delta)
+			guard.scale.y = delta.length() / (guard.texture.get_height() + guard.offset.y)
+		var wrap: Sprite2D = _sprites[v].get("body:" + arm)
+		if wrap:
+			wrap.visible = guard == null
+	for foot in ["foot_l", "foot_r"]:
+		var base: Sprite2D = _sprites[v].get("body:" + foot)
+		if base:
+			base.visible = sprite(v, &"feet", foot) == null
 	_refresh_weapon(v)
 
 
@@ -294,7 +389,10 @@ static func _json(path: String) -> Variant:
 
 ## Piece slots this renderer draws.
 func piece_slots() -> Array[StringName]:
-	return PIECE_SLOTS.duplicate()
+	var slots := PIECE_SLOTS.duplicate()
+	if _atlas.has("feet"):
+		slots.append(&"feet")
+	return slots
 
 
 ## Look ids that have at least one piece folder.
@@ -407,6 +505,10 @@ func _process(delta: float) -> void:
 		(b as Bone2D).transform = (b as Bone2D).rest
 	_advance_stride(delta)
 	_pose(bones)
+	if look_is_single_cape():
+		var panel := sprite(view, &"cape", "cape_root")
+		if panel and panel.has_node("Silk"):
+			panel.get_node("Silk").advance(delta, speed, view not in [&"s", &"n"])
 	for suffix in ["_l", "_r"]:
 		_fit_link("thigh" + suffix, bones.get("shin" + suffix))
 		_fit_link("shin" + suffix, bones.get("foot" + suffix))
@@ -611,6 +713,8 @@ func _pose(bones: Dictionary) -> void:
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
 	# The three overlapping panels share one canvas. Rotate around the collar
 	# so their common borders stay registered throughout the stride.
+	if look_is_single_cape():
+		return
 	var breeze := sin(_time * 3.0) * _p("cape_sway", 3.0)
 	var trail := clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
 	_rot(bones, "cape_root", breeze + (trail if side else 0.0))

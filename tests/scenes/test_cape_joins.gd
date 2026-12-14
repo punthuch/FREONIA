@@ -18,6 +18,14 @@ func _run() -> void:
 				doll.clip = action
 				doll.speed = {&"idle": 0.0, &"walk": 4.0, &"run": 6.5}[action]
 				doll._process(0.17)
+				if doll.look_is_single_cape():
+					var root_layer := doll.sprite(doll.view, &"cape", "cape_root")
+					var silk := root_layer.get_node("Silk") as Polygon2D
+					if not silk.visible or silk.polygon[0] != Vector2.ZERO or silk.polygon[-1].is_equal_approx(silk.uv[-1]):
+						failures += 1
+					if doll.sprite(doll.view, &"cape", "cape_1") or doll.sprite(doll.view, &"cape", "cape_2"):
+						failures += 1
+					continue
 				var previous: Sprite2D = null
 				for bone in ["cape_root", "cape_1", "cape_2"]:
 					var panel := doll.sprite(doll.view, &"cape", bone)
@@ -35,4 +43,4 @@ func _run() -> void:
 					previous = panel
 	doll.free()
 	print("Cape joins: ", count, ", failures: ", failures)
-	quit(int(failures > 0 or count != 480))
+	quit(int(failures > 0 or count != 432))

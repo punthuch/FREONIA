@@ -72,7 +72,12 @@ func _run() -> void:
 		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_100", "mixed drawn pieces")
 		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(&"bottom") == &"warrior_10", "independent sword")
 		for view in model.doll.views():
-			for pair in [["top","chest"],["bottom","hips"],["cape","cape_2"],["weapon","hand_r"]]:
+			var doll: PaperDoll2D = model.doll
+			var hand := doll.weapon_hand(view, doll.view == view and doll.mirrored)
+			var cape := doll.sprite(view, &"cape", "cape_root")
+			var silk := cape.get_node_or_null("Silk") as Polygon2D if cape else null
+			_check(silk != null and silk.visible and silk.texture != null and silk.polygon.size() > 3, "continuous cape " + str(view))
+			for pair in [["top","chest"],["bottom","hips"],["feet","foot_r"],["cape","cape_root"],["weapon",hand]]:
 				var layer: Sprite2D = model.doll.sprite(view, pair[0], pair[1])
 				_check(layer != null and layer.visible and layer.texture != null, "visible " + str(pair) + str(view))
 		_check(fake.set_dye(&"top", &"primary", Color.CYAN), "dye illustrated outfit")
