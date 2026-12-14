@@ -18,6 +18,8 @@ var _actor: Node
 var _action_clip := false
 var _hit_until := 0.0
 var _overlay: StandardMaterial3D
+## Admin preview: while on, clips play only through preview_play/preview_step (no automatic clips).
+var preview := false
 
 func _ready() -> void:
 	if model_scene == null:
@@ -71,7 +73,7 @@ func current_clip() -> StringName:
 	return _player.current_animation if _player != null else &""
 
 func _process(_delta: float) -> void:
-	if _player == null or _body == null or _action_clip:
+	if preview or _player == null or _body == null or _action_clip:
 		return
 	if Time.get_ticks_msec() / 1000.0 < _hit_until:
 		return
@@ -85,7 +87,7 @@ func _process(_delta: float) -> void:
 		_play("idle")
 
 func _on_phase(_actor_id: StringName, action_id: StringName, phase: StringName) -> void:
-	if _player == null:
+	if _player == null or preview:
 		return
 	var dodge := String(action_id).begins_with("dodge")
 	match phase:
@@ -138,6 +140,58 @@ func _on_combat_event(event: Object) -> void:
 		return
 	_play("hit")
 	_hit_until = Time.get_ticks_msec() / 1000.0 + _player.get_animation("hit").length
+
+# --- Admin preview -----------------------------------------------------------------------------------
+
+func clip_names() -> PackedStringArray:
+	return _player.get_animation_list() if _player != null else PackedStringArray()
+
+
+## Plays one clip at a speed (0 = frozen), optionally looping, ignoring movement and combat phases.
+func preview_play(clip: String, speed: float = 1.0, loop: bool = false) -> bool:
+	if _player == null or not _player.has_animation(clip):
+		return false
+	preview = true
+	var anim := _player.get_animation(clip)
+	if not anim.has_meta("base_loop"):
+		anim.set_meta("base_loop", anim.loop_mode)
+	anim.loop_mode = Animation.LOOP_LINEAR if loop else anim.get_meta("base_loop")
+	_player.play(clip)
+	_player.seek(0.0, true)
+	_player.speed_scale = speed
+	return true
+
+
+## Freezes the preview clip and moves it by `frames` (1/60 s each, negative goes back).
+func preview_step(frames: int) -> float:
+	if _player == null or _player.current_animation == &"":
+		return 0.0
+	preview = true
+	_player.speed_scale = 0.0
+	var length := _player.current_animation_length
+	var t := clampf(_player.current_animation_position + frames / 60.0, 0.0, length)
+	_player.seek(t, true)
+	return t
+
+
+func preview_speed(speed: float) -> void:
+	if _player != null:
+		_player.speed_scale = speed
+
+
+## Back to automatic clips (movement and combat phases).
+func end_preview() -> void:
+	if _player == null:
+		preview = false
+		return
+	for clip in _player.get_animation_list():
+		var anim := _player.get_animation(clip)
+		if anim.has_meta("base_loop"):
+			anim.loop_mode = anim.get_meta("base_loop")
+	preview = false
+	_action_clip = false
+	_player.speed_scale = 1.0
+	_play("idle")
 
 ## Telegraph flash for enemies: tints every mesh of the model.
 func set_highlight(on: bool) -> void:

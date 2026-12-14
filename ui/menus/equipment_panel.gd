@@ -61,7 +61,7 @@ func _ready() -> void:
 	set_bonus_label.name = "SetBonus"
 	gear.add_child(set_bonus_label)
 	_grid = GridContainer.new()
-	_grid.columns = 4
+	_grid.columns = 2
 	gear.add_child(_grid)
 	var looks := _tab("UI_EQUIP_TAB_LOOKS")
 	var ch_row := HBoxContainer.new()
@@ -93,7 +93,7 @@ func _ready() -> void:
 func _tab(title_key: String) -> VBoxContainer:
 	var scroll := ScrollContainer.new()
 	scroll.name = title_key
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	tabs.add_child(scroll)
 	tabs.set_tab_title(tabs.get_tab_count() - 1, tr(title_key))
 	var box := VBoxContainer.new()
@@ -106,6 +106,10 @@ func _option(node_name: String) -> OptionButton:
 	var o := OptionButton.new()
 	o.name = node_name
 	o.focus_mode = Control.FOCUS_NONE
+	# Keep the panel narrow: long item names are clipped (the open list shows them whole).
+	o.fit_to_longest_item = false
+	o.clip_text = true
+	o.custom_minimum_size = Vector2(150, 0)
 	return o
 
 

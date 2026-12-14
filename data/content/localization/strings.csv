@@ -414,3 +414,69 @@ UI_APPEAR_TATTOO_BACK,ลายแผ่นหลัง,Back
 UI_APPEAR_SAK_YANT_CHEST,ยันต์อก,Chest yant
 UI_APPEAR_SAK_YANT_BACK,ยันต์หลัง,Back yant
 UI_APPEAR_SAK_YANT_ARMS,ยันต์แขน,Arm yant
+ADMIN_TITLE,ห้องทดสอบแอดมิน,Admin test room
+ADMIN_HINT,F1 ซ่อนแผง · F2/I ตู้เสื้อผ้า · คลิกพื้นเพื่อเดิน,F1 panel · F2/I wardrobe · click the ground to walk
+ADMIN_TAB_COMBAT,ต่อสู้,Combat
+ADMIN_TAB_ANIM,ท่าทาง,Animation
+ADMIN_TAB_CHEATS,โกง/มุมมอง,Cheats
+ADMIN_TAB_FX,เอฟเฟกต์,Effects
+ADMIN_ATTACKS,ท่าโจมตี,Attacks
+ADMIN_ATK_A,หมัดตรง,Jab
+ADMIN_ATK_B,ถีบ,Teep
+ADMIN_ATK_C,ศอก,Elbow
+ADMIN_ATK_D,เข่า,Knee
+ADMIN_COMBOS,คอมโบ,Combos
+ADMIN_MOVES,การเคลื่อนไหว,Moves
+ADMIN_DODGE,หลบ,Dodge
+ADMIN_GUARD,ตั้งการ์ดค้าง,Hold guard
+ADMIN_SPAWN_SOLDIER,เรียกทหารหอก,Spawn spear soldier
+ADMIN_REVIVE,ฟื้นทุกตัว,Revive all
+ADMIN_WARDROBE,ตู้เสื้อผ้า,Wardrobe
+ADMIN_DONE,สำเร็จ,Done
+ADMIN_BUSY,ยังทำไม่ได้ตอนนี้,Not possible right now
+ADMIN_COMBO_RUNNING,กำลังเล่นคอมโบ…,Playing combo…
+ADMIN_CLIP,ท่า,Clip
+ADMIN_CLIP_IDLE,ยืน,Idle
+ADMIN_CLIP_WALK,เดิน,Walk
+ADMIN_CLIP_RUN,วิ่ง,Run
+ADMIN_CLIP_WINDUP,ง้าง,Wind-up
+ADMIN_CLIP_ACTIVE,ปล่อยหมัด,Strike
+ADMIN_CLIP_RECOVERY,คืนท่า,Recovery
+ADMIN_CLIP_DODGE,หลบ,Dodge
+ADMIN_CLIP_HIT,โดนตี,Hit
+ADMIN_DIRECTION,ทิศ (เทียบกล้อง),Direction (to camera)
+ADMIN_DIR_N,หันหลัง,Back
+ADMIN_DIR_NW,หลังซ้าย,Back-left
+ADMIN_DIR_W,ซ้าย,Left
+ADMIN_DIR_SW,หน้าซ้าย,Front-left
+ADMIN_DIR_S,หันหน้า,Front
+ADMIN_DIR_SE,หน้าขวา,Front-right
+ADMIN_DIR_E,ขวา,Right
+ADMIN_DIR_NE,หลังขวา,Back-right
+ADMIN_DIR_FREE,ปล่อยทิศอิสระ,Free direction
+ADMIN_SPEED,ความเร็วท่า,Clip speed
+ADMIN_STEP_BACK,◀ เฟรม,◀ Frame
+ADMIN_STEP_FWD,เฟรม ▶,Frame ▶
+ADMIN_LOOP,วนซ้ำ,Loop
+ADMIN_AUTO,กลับอัตโนมัติ,Back to auto
+ADMIN_GOD,อมตะ (HP เต็มตลอด),God mode (full HP)
+ADMIN_STA,พลังกายไม่จำกัด,Endless stamina
+ADMIN_MP,มานาไม่จำกัด,Endless mana
+ADMIN_HITBOXES,แสดงกล่องโจมตี/รับดาเมจ,Show hitboxes
+ADMIN_DEBUG,แสดงข้อมูลต่อสู้,Combat debug text
+ADMIN_AUTO_FX,เอฟเฟกต์อัตโนมัติเมื่อโดน,Effects on hit
+ADMIN_TIME,ความเร็วเกม,Game speed
+ADMIN_FX_HIT,ประกายโดน,Hit spark
+ADMIN_FX_CRIT,คริติคอล,Critical
+ADMIN_FX_PARRY,ปัดป้อง,Parry
+ADMIN_FX_SHAKE,จอสั่น,Screen shake
+ADMIN_FX_HITSTOP,หยุดจังหวะ,Hit-stop
+ADMIN_ELEMENTS,ธาตุ,Elements
+ADMIN_EL_FIRE,ไฟ,Fire
+ADMIN_EL_WATER,น้ำ,Water
+ADMIN_EL_EARTH,ดิน,Earth
+ADMIN_EL_WIND,ลม,Wind
+ADMIN_EL_DIVINE,ศักดิ์สิทธิ์,Divine
+ADMIN_EL_OCCULT,ไสย,Occult
+ADMIN_REACTIONS,ปฏิกิริยาธาตุ,Reactions
+ADMIN_STATUSES,สถานะ,Statuses
