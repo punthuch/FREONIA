@@ -55,6 +55,7 @@ func _ready() -> void:
 	_ensure_class_resource()
 	_ensure_skill_tree_panel()
 	_ensure_equipment()
+	_ensure_paper_dolls()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -162,17 +163,50 @@ func _ensure_skill_tree_panel() -> void:
 
 
 ## WP-A.2b: player inventory linked to the warrior's look, and the I picker (outfit + weapon).
-## WP-A.2s: the player is drawn as a 2D paper doll when its art exists (the 3D stand-in otherwise).
-const PAPERDOLL_ART := "res://assets/paperdoll/warrior"
-const PAPERDOLL_WEAPONS := "res://assets/paperdoll/weapons"
+## WP-A.2s/A.2g: every actor is drawn as a 2D paper doll when its art folder (paperdoll_characters.json)
+## has a rig; otherwise it keeps its 3D stand-in.
+const PAPERDOLL_CHARACTERS := "res://data/defs/visual/paperdoll_characters.json"
+
+
+## The paper-doll art folder for an actor id ("" when none is listed). soldier_spear_2 -> soldier_spear.
+static func paper_doll_art(actor_id: StringName) -> String:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(PAPERDOLL_CHARACTERS)) if FileAccess.file_exists(PAPERDOLL_CHARACTERS) else null
+	if not table is Dictionary or not table.get("actors") is Dictionary:
+		return ""
+	var id := String(actor_id)
+	if not table.actors.has(id):
+		var cut := id.rfind("_")
+		if cut > 0 and id.substr(cut + 1).is_valid_int():
+			id = id.substr(0, cut)
+	return String(table.actors.get(id, ""))
+
+
+static func paper_doll_weapons() -> String:
+	var table: Variant = JSON.parse_string(FileAccess.get_file_as_string(PAPERDOLL_CHARACTERS)) if FileAccess.file_exists(PAPERDOLL_CHARACTERS) else null
+	return String(table.get("weapons_root", "res://assets/paperdoll/weapons")) if table is Dictionary else "res://assets/paperdoll/weapons"
+
+
+## Draws one actor (a CharacterBody3D with CombatActor and MeshInstance3D/Visual) as its paper doll.
+## True when its art exists and the doll is in place.
+func apply_paper_doll(actor_node: Node) -> bool:
+	var ca := actor_node.get_node_or_null("CombatActor") if actor_node != null else null
+	var visual := actor_node.get_node_or_null("MeshInstance3D/Visual") if actor_node != null else null
+	if ca == null or visual == null or not visual.has_method("use_paper_doll"):
+		return false
+	var art := paper_doll_art(StringName(ca.get("actor_id")))
+	return art != "" and visual.call("use_paper_doll", art, paper_doll_weapons())
+
+
+func _ensure_paper_dolls() -> void:
+	for n in get_children():
+		if n != player and n is CharacterBody3D:
+			apply_paper_doll(n)
 
 
 func _ensure_equipment() -> void:
 	if player == null or player.get_node_or_null("PlayerEquipment") != null:
 		return
-	var visual := player.get_node_or_null("MeshInstance3D/Visual")
-	if visual != null and visual.has_method("use_paper_doll"):
-		visual.call("use_paper_doll", PAPERDOLL_ART, PAPERDOLL_WEAPONS)
+	apply_paper_doll(player)
 	var eq: PlayerEquipment = PlayerEquipmentScript.new()
 	eq.name = "PlayerEquipment"
 	player.add_child(eq)

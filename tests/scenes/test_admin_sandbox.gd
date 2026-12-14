@@ -92,6 +92,20 @@ func _run() -> void:
 	await _frames(60)
 	_check(sb.fx.fired.any(func(f: Array) -> bool: return f[0] in [&"hit", &"parry"]), "auto effect on a real hit")
 
+	# Defeat plays the held fall clip; revive gives the clip back.
+	sb.god_mode = false
+	a.resources.take_damage(100000)
+	await _frames(3)
+	var anim := sb.visual().model.get_node("AnimationPlayer") as AnimationPlayer
+	_check(a.resources.dead and sb.visual().fallen and anim.current_animation == &"fall", "defeat plays fall")
+	sb.revive_all()
+	await _frames(3)
+	_check(not sb.visual().fallen and anim.current_animation != &"fall", "revive stands back up (dead %s fallen %s clip %s action %s)" % [a.resources.dead, sb.visual().fallen, anim.current_animation, sb.visual()._action_clip])
+	sb.visual().talk(true)
+	await _frames(3)
+	_check(anim.current_animation == &"talk", "talk clip")
+	sb.visual().talk(false)
+
 	var spawned := sb.spawn_soldier()
 	_check(spawned != null and sb.actor(spawned).actor_id == &"soldier_spear_1", "spawned soldier")
 	sb.queue_free()

@@ -9,7 +9,7 @@ extends Node3D
 const ARENA := preload("res://scenes/arena/arena_grey.tscn")
 const PanelScript := preload("res://ui/admin/admin_panel.gd")
 const FAMILIES: Array[StringName] = [&"atk_a", &"atk_b", &"atk_c", &"atk_d"]
-const CLIPS: Array[StringName] = [&"idle", &"walk", &"run", &"windup", &"active", &"recovery", &"dodge", &"hit"]
+const CLIPS: Array[StringName] = [&"idle", &"walk", &"run", &"windup", &"active", &"recovery", &"dodge", &"hit", &"talk", &"fall"]
 
 var arena: Node3D
 var player: CharacterBody3D
@@ -154,6 +154,8 @@ func spawn_soldier() -> Node3D:
 	var ca := copy.get_node_or_null("CombatActor")
 	if ca != null:
 		ca.set("actor_id", StringName("soldier_spear_%d" % _spawned))
+	if arena.has_method("apply_paper_doll"):
+		arena.call("apply_paper_doll", copy)
 	copy.global_position = player.global_position + Vector3(2.5 * cos(_spawned), 0, 2.5 * sin(_spawned))
 	return copy
 

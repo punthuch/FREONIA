@@ -41,6 +41,8 @@ func _ready() -> void:
 		var bus: Node = _actor.find_combat_bus()
 		if bus != null and bus.has_signal("combat_event"):
 			bus.combat_event.connect(_on_combat_event)
+		if bus != null and bus.has_signal("actor_died"):
+			bus.actor_died.connect(_on_actor_died)
 	_play("idle")
 
 ## WP-A.2s: swaps the shown model for the 2D paper doll (PaperDollModel) drawn from art_root.
@@ -72,8 +74,31 @@ func has_animations() -> bool:
 func current_clip() -> StringName:
 	return _player.current_animation if _player != null else &""
 
+## WP-A.4: plays "fall" (held) when this actor dies, and "talk" while talking. Revive or talk(false)
+## gives the clip back to movement.
+var fallen := false
+var talking := false
+
+func _on_actor_died(actor_id: StringName) -> void:
+	if _actor == null or actor_id != _actor.get("actor_id") or _player == null or not _player.has_animation("fall"):
+		return
+	fallen = true
+	_action_clip = false
+	_player.speed_scale = 1.0
+	_player.play("fall")
+
+func talk(on: bool) -> void:
+	talking = on and _player != null and _player.has_animation("talk")
+	if talking:
+		_player.speed_scale = 1.0
+		_player.play("talk")
+
 func _process(_delta: float) -> void:
-	if preview or _player == null or _body == null or _action_clip:
+	if fallen and _actor != null and _actor.get("resources") != null and not _actor.resources.dead:
+		fallen = false
+		_hit_until = 0.0
+		_play("idle")
+	if preview or fallen or talking or _player == null or _body == null or _action_clip:
 		return
 	if Time.get_ticks_msec() / 1000.0 < _hit_until:
 		return

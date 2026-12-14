@@ -45,6 +45,20 @@ static func write(root: String, weapons_root: String) -> void:
 			left.fill_rect(Rect2i(294, 220, 8, 90), Color(0.8, 0.8, 0.85))
 			_save_png("%s/sword_single/%s.png" % [weapons_root, mirror_name], left)
 
+## WP-A.2g: a second character drawn only from the front (s), feet at (256, 460), its own layers.json and
+## anims.json, and one piece slot (sash) in look dummy_red.
+static func write_simple(root: String) -> void:
+	var bones := {}
+	for b in ["hips", "torso", "chest", "neck", "head"]:
+		bones[b] = {"parent": BONES[b][0], "pos": [BONES[b][1], BONES[b][2]]}
+	_save_json("%s/rig/s.json" % root, {"schema": "paperdoll_rig@1", "view": "s", "root": {"pos": [256, 460]}, "bones": bones})
+	for b in bones:
+		_rect("%s/body/s/%s.png" % [root, b], b, Color(0.6, 0.45, 0.3), 0)
+	_rect("%s/pieces/dummy_red/sash/s/torso.png" % root, "torso", Color(0.8, 0.1, 0.1), 2)
+	_save_json("%s/layers.json" % root, {"schema": "paperdoll_layers@1", "views": {"s": ["sash:torso", "body:hips", "body:torso", "body:chest", "body:neck", "body:head"]}})
+	_save_json("%s/anims.json" % root, {"schema": "paperdoll_anim@1", "defaults": {"idle_breath": 7}, "clips": {"walk": {"arm_swing": 3}}})
+
+
 static func _rect(path: String, bone: String, colour: Color, grow: int) -> void:
 	var row: Array = BONES[bone]
 	var img := Image.create(512, 512, false, Image.FORMAT_RGBA8)

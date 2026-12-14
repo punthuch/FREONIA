@@ -5,6 +5,8 @@ extends SceneTree
 const Fixture = preload("res://tests/scenes/fixtures/paperdoll_fixture.gd")
 const ROOT := "user://wpa2s_art/warrior"
 const WEAPONS := "user://wpa2s_art/weapons"
+const ROOT_SIMPLE := "user://wpa2s_art/dummy"
+const Arena := preload("res://scenes/arena/arena_grey.gd")
 
 var failures := 0
 
@@ -237,5 +239,31 @@ func _run() -> void:
 
 	model.queue_free()
 	await process_frame
+
+	# WP-A.2g: any character by folder. Fewer views, its own feet, layers, anims and piece slots.
+	Fixture.write_simple(ROOT_SIMPLE)
+	var m2 := PaperDollModel.new()
+	m2.art_root = ROOT_SIMPLE
+	m2.weapons_root = WEAPONS
+	root.add_child(m2)
+	await process_frame
+	var d2 := m2.doll
+	_check(d2.views() == [&"s"] and d2.drawn_view(&"e") == &"s" and d2.drawn_view(&"n") == &"s", "one drawn view stands in for all")
+	m2.camera_yaw_override = 0.0
+	m2.rotation_degrees.y = 90
+	await process_frame
+	_check(d2.view == &"s" and d2.get_node("Flip/View_s").visible, "turning keeps the only view")
+	_check(d2.feet() == Vector2(256, 460) and is_equal_approx(m2.sprite.position.y, (460.0 - 256.0) / 256.0), "feet from the rig root")
+	_check(Array(d2.piece_slots()) == [&"sash"] and Array(m2.get_node("EquipmentVisuals").list_slots()) == [&"sash"], "piece slots found in the folders")
+	_check(m2.get_node("EquipmentVisuals").set_piece(&"sash", &"dummy_red") and d2.sprite(&"s", &"sash", "torso") != null, "own slot drawn")
+	var sash := d2.sprite(&"s", &"sash", "torso")
+	var head2 := d2.sprite(&"s", &"body", "head")
+	_check(sash != null and head2 != null and sash.z_index == -6 and head2.z_index == -1, "own layers.json")
+	d2.clip = &"walk"
+	_check(is_equal_approx(d2._p("idle_breath", 0.0), 7.0) and is_equal_approx(d2._p("arm_swing", 0.0), 3.0) and is_equal_approx(d2._p("cadence", 0.0), 1.1), "own anims.json over the shared one")
+	d2.clip = &"idle"
+	m2.queue_free()
+	await process_frame
+	_check(Arena.paper_doll_art(&"player") == "res://assets/paperdoll/warrior" and Arena.paper_doll_art(&"soldier_spear_3") == "res://assets/paperdoll/soldier_spear" and Arena.paper_doll_art(&"nobody") == "", "art folder per actor id")
 	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)
 	quit(1 if failures else 0)

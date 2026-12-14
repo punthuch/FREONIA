@@ -40,6 +40,8 @@ var _dye := {}                  # slot -> {channel: Color}
 var _sprites := {}              # view -> {"<slot>:<bone>": Sprite2D}
 var _tex_cache := {}
 var _time := 0.0
+var _slots: Array[StringName] = []
+var _feet := Vector2.INF
 
 
 func _ready() -> void:
@@ -47,8 +49,8 @@ func _ready() -> void:
 	_flip.name = "Flip"
 	add_child(_flip)
 	_layers = _load_layers()
-	var a: Variant = _json(ANIMS_PATH)
-	_anims = a if a is Dictionary else {}
+	_anims = _load_anims()
+	_slots = _find_slots()
 	for v in VIEWS:
 		_build_view(v)
 	set_view(&"s", false)
@@ -174,7 +176,7 @@ func _refresh_view(v: StringName) -> void:
 	if not _rigs.has(v):
 		return
 	var bones: Dictionary = _rigs[v].bones
-	for slot in PIECE_SLOTS:
+	for slot in _slots:
 		var look: StringName = _pieces.get(slot, &"")
 		for bone in bones:
 			if look == &"":
@@ -241,9 +243,15 @@ func loaded_texture_bytes() -> int:
 	return total
 
 
+# --- Any character (WP-A.2g) ----------------------------------------------------------------------
+# A character is a folder: rig/<view>.json, body/, optional pieces/ and optional layers.json and
+# anims.json next to them. The warrior uses the shared data/defs/visual files; other characters
+# (enemies, NPCs, other classes) bring their own, so new art drops in without code changes.
+
 func _load_layers() -> Dictionary:
 	var out := {}
-	var data: Variant = _json(LAYERS_PATH)
+	var own := art_root.path_join("layers.json")
+	var data: Variant = _json(own if FileAccess.file_exists(own) else LAYERS_PATH)
 	if not data is Dictionary or not data.get("views") is Dictionary:
 		return out
 	for v in data.views:
@@ -255,6 +263,69 @@ func _load_layers() -> Dictionary:
 	return out
 
 
+## Shared anim data with the character's own anims.json laid over it (defaults and per-clip values).
+func _load_anims() -> Dictionary:
+	var base: Variant = _json(ANIMS_PATH)
+	var out: Dictionary = base.duplicate(true) if base is Dictionary else {}
+	var own: Variant = _json(art_root.path_join("anims.json"))
+	if own is Dictionary:
+		var defaults: Dictionary = out.get("defaults", {})
+		defaults.merge(own.get("defaults", {}), true)
+		out["defaults"] = defaults
+		var clips: Dictionary = out.get("clips", {})
+		for c in own.get("clips", {}):
+			var row: Dictionary = clips.get(c, {})
+			row.merge(own.clips[c], true)
+			clips[c] = row
+		out["clips"] = clips
+	return out
+
+
+## Piece slots found in pieces/<look>/<slot>/: top, bottom, cape first, then any others by name.
+func _find_slots() -> Array[StringName]:
+	var found := {}
+	var dir := art_root.path_join("pieces")
+	if DirAccess.dir_exists_absolute(dir):
+		for look in DirAccess.get_directories_at(dir):
+			for slot in DirAccess.get_directories_at(dir.path_join(look)):
+				found[StringName(slot)] = true
+	var out: Array[StringName] = []
+	for slot in PIECE_SLOTS:
+		if found.has(slot):
+			out.append(slot)
+			found.erase(slot)
+	var rest: Array = found.keys()
+	rest.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a).naturalnocasecmp_to(String(b)) < 0)
+	for slot in rest:
+		out.append(slot)
+	return out
+
+
+## Canvas position of the feet (the rig's root), the same in every view; (256, 480) when not given.
+func feet() -> Vector2:
+	if _feet != Vector2.INF:
+		return _feet
+	_feet = Vector2(256, 480)
+	var rig: Variant = _json("%s/rig/%s.json" % [art_root, _rigs.keys()[0] if not _rigs.is_empty() else "s"])
+	if rig is Dictionary and rig.get("root") is Dictionary and rig.root.get("pos") is Array:
+		_feet = Vector2(rig.root.pos[0], rig.root.pos[1])
+	return _feet
+
+
+## The drawn view to show for a wanted one: itself, else the nearest drawn view around n-ne-e-se-s
+## (a character may be drawn in fewer than 5 views, e.g. a dummy only in s).
+func drawn_view(v: StringName) -> StringName:
+	if _rigs.has(v) or _rigs.is_empty():
+		return v
+	const ORDER: Array[StringName] = [&"n", &"ne", &"e", &"se", &"s"]
+	var at := ORDER.find(v)
+	for d in range(1, ORDER.size()):
+		for i in [at + d, at - d]:
+			if i >= 0 and i < ORDER.size() and _rigs.has(ORDER[i]):
+				return ORDER[i]
+	return _rigs.keys()[0]
+
+
 static func _json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
 
@@ -263,7 +334,7 @@ static func _json(path: String) -> Variant:
 
 ## Piece slots this renderer draws.
 func piece_slots() -> Array[StringName]:
-	return PIECE_SLOTS.duplicate()
+	return _slots.duplicate()
 
 
 ## Look ids that have at least one piece folder.
@@ -327,6 +398,7 @@ func sprite(v: StringName, slot: StringName, bone: String) -> Sprite2D:
 
 ## Shows one drawn view, mirrored or not.
 func set_view(v: StringName, mirror: bool) -> void:
+	v = drawn_view(v)
 	if not _rigs.has(v):
 		return
 	var changed := v != view or mirror != mirrored
@@ -547,6 +619,76 @@ func _gait(bones: Dictionary) -> void:
 	_rot(bones, "upper_arm_r", -arm * (0.25 + 0.75 * side))
 
 
+## Talk (WP-A.4, NPCs and dialogue): small nods and one open-hand gesture, looping.
+func _talk(bones: Dictionary, side: bool) -> void:
+	var t := pose * TAU
+	_rot(bones, "head", _p("talk_nod", 4.0) * sin(t * 2.0))
+	var g := _p("talk_gesture", 30.0) * (0.5 + 0.5 * sin(t))
+	var fwd := -1.0 if side else 0.5
+	_rot(bones, "upper_arm_r", fwd * g)
+	_rot(bones, "forearm_r", fwd * g * 1.3)
+	var b := sin(_time * TAU / _p("idle_period", 2.0))
+	_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
+
+
+## Fall (WP-A.4, defeat): the body topples like a plank about the feet with the knees giving way, and
+## slides so it lies centred on the canvas. Side views fall backwards; front and back views fall to the
+## side. fall_angle and fall_knees in degrees, fall_rest in pixels. Holds the last frame.
+func _fall(bones: Dictionary, side: bool) -> void:
+	var k := ease(clampf(pose, 0.0, 1.0), 2.4)
+	var hips: Bone2D = bones.get("hips")
+	if hips == null:
+		return
+	var rig: Dictionary = _rigs[view]
+	var dir := -1.0 if side else 1.0     # -1: head goes to screen-left (backwards in a side view)
+	var pivot := Vector2(rig.joints.get("foot_l", Vector2(256, 480)).x, feet().y)
+	var a := deg_to_rad(dir * _p("fall_angle", 80.0) * k)
+	var hip_at: Vector2 = rig.joints["hips"]
+	# Slide so the lying body ends centred on the canvas (feet to head midpoint at x = 256).
+	var full := deg_to_rad(dir * _p("fall_angle", 80.0))
+	var head_at: Vector2 = rig.joints.get("head", hip_at + Vector2(0, -150))
+	var mid := pivot + (head_at - pivot).rotated(full) * 0.5
+	# ...and rests on the ground line: the plank's middle sits fall_rest px above the feet line.
+	var slide := Vector2(CANVAS / 2.0 - mid.x, pivot.y - _p("fall_rest", 90.0) - mid.y) * k
+	hips.position = pivot + (hip_at - pivot).rotated(a) + slide - (hip_at - hips.rest.origin)
+	hips.rotation += a
+	var knees := _p("fall_knees", 25.0) * k
+	_rot(bones, "thigh_l", -knees)
+	_rot(bones, "shin_l", knees * 1.5)
+	_rot(bones, "upper_arm_l", -dir * 60.0 * k)
+	_rot(bones, "upper_arm_r", -dir * 40.0 * k)
+	_keep_on_canvas(hips, 8.0)
+
+
+## Moves the whole body (via the hips) so every drawn part stays inside the canvas with `margin` px.
+func _keep_on_canvas(hips: Bone2D, margin: float) -> void:
+	var skel: Node2D = _rigs[view].root.get_node("Skeleton")
+	var lo := Vector2.INF
+	var hi := -Vector2.INF
+	for spr in _sprites[view].values():
+		var s2 := spr as Sprite2D
+		if s2 == null or not s2.visible or s2.texture == null:
+			continue
+		var to_skel := skel.get_global_transform().affine_inverse() * s2.get_global_transform()
+		var size := s2.texture.get_size()
+		for c in [Vector2.ZERO, Vector2(size.x, 0), Vector2(0, size.y), size]:
+			var q: Vector2 = to_skel * (s2.offset + c)
+			lo = lo.min(q)
+			hi = hi.max(q)
+	if lo == Vector2.INF:
+		return
+	var shift := Vector2.ZERO
+	if hi.x - lo.x > CANVAS - 2.0 * margin:
+		shift.x = CANVAS / 2.0 - (lo.x + hi.x) / 2.0
+	elif lo.x < margin:
+		shift.x = margin - lo.x
+	elif hi.x > CANVAS - margin:
+		shift.x = CANVAS - margin - hi.x
+	if hi.y > CANVAS - margin:
+		shift.y = CANVAS - margin - hi.y
+	hips.position += shift
+
+
 func _pose(bones: Dictionary) -> void:
 	var side := view != &"s" and view != &"n"
 	match clip:
@@ -559,6 +701,10 @@ func _pose(bones: Dictionary) -> void:
 			_rot(bones, "head", -_p("hit_lean", 10.0) * 0.5 * sin(pose * PI))
 		&"dodge":
 			_dodge(bones, side)
+		&"talk":
+			_talk(bones, side)
+		&"fall":
+			_fall(bones, side)
 		_:
 			var b := sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))

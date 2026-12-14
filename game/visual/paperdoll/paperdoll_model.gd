@@ -9,7 +9,8 @@ class_name PaperDollModel
 extends Node3D
 
 const CLIPS := {"idle": [2.0, true], "walk": [0.8, true], "run": [0.5, true], "windup": [0.3, false],
-	"active": [0.3, false], "recovery": [0.3, false], "dodge": [0.5, false], "hit": [0.35, false]}
+	"active": [0.3, false], "recovery": [0.3, false], "dodge": [0.5, false], "hit": [0.35, false],
+	"talk": [1.2, true], "fall": [0.8, false]}
 
 @export var art_root := "res://assets/paperdoll/warrior"
 @export var weapons_root := "res://assets/paperdoll/weapons"
@@ -80,6 +81,9 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	sprite.texture = viewport.get_texture()
+	# Each character's rig says where its feet are on the 512 canvas (WP-A.2g).
+	var feet := doll.feet()
+	sprite.position = Vector3((PaperDoll2D.CANVAS / 2.0 - feet.x) / 256.0, (feet.y - PaperDoll2D.CANVAS / 2.0) / 256.0, 0)
 	var n: Node = get_parent()
 	while n != null and not n is CharacterBody3D:
 		n = n.get_parent()
@@ -99,6 +103,7 @@ func _process(_delta: float) -> void:
 		return
 	sector = PaperDoll2D.sector_for(yaw_of(global_basis) - cam_yaw, sector)
 	var pick := PaperDoll2D.view_of_sector(sector)
+	pick = [doll.drawn_view(pick[0]), pick[1]]
 	if pick[0] != doll.view or pick[1] != doll.mirrored:
 		doll.set_view(pick[0], pick[1])
 	if _body != null:
