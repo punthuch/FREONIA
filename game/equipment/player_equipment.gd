@@ -1,16 +1,21 @@
-## WP-A.2b: the player's Inventory in the arena, linked to the warrior's look (paper doll).
-## Gear pieces (owner slot list 2026-12-14: two head, two face, neck, top, arms, bottom, cape, belt, feet,
-## shins, knees, two accessories, yant) and the weapon are item@1 rows: equipping goes
-## through core Inventory (stats as "equip:<slot>" modifiers, armor), then the model's EquipmentVisuals shows
-## it: gear → set_piece(slot, item.look), hands → set_weapon(item id). Hair and effect are looks only.
+## WP-A.2b/A.2c: the player's Inventory and Wardrobe in the arena, linked to the warrior's look.
+## Gear pieces (23 slots, docs/wp/WP-A.2c-wardrobe.md), the main weapon and the off-hand are item@1 rows:
+## equipping goes through core Inventory (stats as "equip:<slot>" modifiers, armor, set bonus), then the
+## model's EquipmentVisuals shows it: gear → set_piece(slot, look), where look = the Wardrobe's fashion look
+## or the item's look, &"" when hidden; hands → set_weapon(id); offhand → set_offhand(id); then dye
+## (set_dye) and appearance (set_appearance) when the model supports them. Hair and effect are looks only.
 ## Playtest: the bag starts with one of every equipment item, wearing the warrior_10 set and hand wraps.
 class_name PlayerEquipment
 extends Node
 
 const ITEMS_DIR := "res://data/defs/items"
 const RULES_PATH := "res://data/defs/rules/inventory_rules.json"
-const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"face_1", &"face_2", &"neck", &"top", &"arms", &"bottom",
-	&"cape", &"belt", &"feet", &"shins", &"knees", &"acc_1", &"acc_2", &"yant"]
+const WARDROBE_RULES := "res://data/defs/rules/wardrobe_rules.json"
+const SET_BONUS_RULES := "res://data/defs/rules/set_bonus_rules.json"
+## Every gear piece slot of core Inventory (WP-A.2c: 23), i.e. all but the main and off hand.
+const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"mongkhon", &"face_1", &"face_2", &"neck", &"back", &"cape",
+	&"top", &"arms", &"prajiad", &"gloves", &"wrist", &"bottom", &"belt", &"shins", &"knees", &"ankle", &"feet",
+	&"acc_1", &"acc_2", &"yant", &"amulet"]
 ## Old (WP-A.2b v1) slot -> new slot, for saves and for v1 models (reverse lookup in visual_slot).
 const MIGRATED_SLOTS := {&"head": &"head_1", &"legs": &"shins"}
 const LEGACY_VISUAL_SLOTS := {&"head_1": &"head", &"shins": &"legs"}
@@ -22,6 +27,8 @@ const DEFAULT_WEAPON := &"hand_wraps_basic"
 signal equipment_changed(slot: StringName, value: StringName)
 
 var inventory: Inventory
+## WP-A.2c: fashion, hide, dye, appearance and saved outfits (looks only; stats stay with the real gear).
+var wardrobe: Wardrobe
 var rows := {}            # item id -> item@1 row
 var _order: Array[StringName] = []
 var _sets: Array[StringName] = []      # look ids in tier order, e.g. warrior_10 … warrior_100
@@ -55,7 +62,13 @@ func _ready() -> void:
 		if row.has("look") and not _sets.has(StringName(row.look)):
 			_sets.append(StringName(row.look))
 	_sets.sort_custom(func(a: StringName, b: StringName) -> bool: return _tier(a) < _tier(b))
+	if not inventory.setup_set_bonus(JSON.parse_string(FileAccess.get_file_as_string(SET_BONUS_RULES))):
+		push_error("PlayerEquipment: set bonus rules invalid")
+	wardrobe = Wardrobe.new()
+	if not wardrobe.setup(JSON.parse_string(FileAccess.get_file_as_string(WARDROBE_RULES)), _sets):
+		push_error("PlayerEquipment: wardrobe rules invalid")
 	inventory.changed.connect(_apply_visuals)
+	wardrobe.changed.connect(func(_k: StringName, _key: StringName) -> void: _apply_visuals())
 	_wear_defaults.call_deferred()
 
 
@@ -142,7 +155,7 @@ func set_cosmetic(slot: StringName, look: StringName) -> bool:
 	if not COSMETIC_SLOTS.has(slot) or (look != &"" and not _sets.has(look)):
 		return false
 	cosmetics[slot] = look
-	_show(slot, look)
+	_apply_visuals()
 	return true
 
 
@@ -157,29 +170,83 @@ func visuals() -> Node:
 
 
 func _apply_visuals() -> void:
+	if inventory == null:
+		return
 	for slot in GEAR_SLOTS:
 		var id := inventory.equipped(String(slot))
-		_show(slot, StringName(rows[id].get("look", "")) if id != &"" else &"", id)
-	var weapon := inventory.equipped("hands")
-	_show(&"hands", weapon)
+		var gear_look := StringName(rows[id].get("look", "")) if id != &"" else &""
+		_show(slot, _shown_look(slot, gear_look), id)
+	for slot in COSMETIC_SLOTS:
+		_show(slot, _shown_look(slot, cosmetics[slot]), cosmetics[slot])
+	_show(&"hands", inventory.equipped("hands"))
+	_show(&"offhand", inventory.equipped("offhand"))
+	_push_dye_and_appearance()
 
 
-## Tells EquipmentVisuals about one slot when it changed. signal_value defaults to value.
+func _shown_look(slot: StringName, gear_look: StringName) -> StringName:
+	if wardrobe == null or not wardrobe.slots.has(slot):
+		return gear_look
+	return wardrobe.shown_look(slot, gear_look)
+
+
+## Tells EquipmentVisuals about one slot when what it shows changed. signal_value (default: value) is what
+## equipment_changed reports: the item id for gear, the look for hair and effect.
 func _show(slot: StringName, value: StringName, signal_value: Variant = null) -> void:
 	var report: StringName = value if signal_value == null else signal_value
-	if _shown.get(slot) == report:
+	var key := [value, report]
+	if _shown.get(slot) == key:
 		return
-	_shown[slot] = report
+	_shown[slot] = key
 	var ev := visuals()
 	if ev != null:
 		if slot == &"hands":
 			if value != &"":
 				ev.call("set_weapon", value)
+		elif slot == &"offhand":
+			if ev.has_method("set_offhand"):
+				ev.call("set_offhand", value)
 		elif ev.has_method("set_piece"):
 			var target := visual_slot(slot)
 			if target != &"":
 				ev.call("set_piece", target, value)
 	equipment_changed.emit(slot, report)
+
+
+## Dye colours and appearance ids, sent only when they changed and only if the model supports them.
+func _push_dye_and_appearance() -> void:
+	var ev := visuals()
+	if wardrobe == null or ev == null:
+		return
+	if ev.has_method("set_dye"):
+		for slot in wardrobe.slots:
+			var target := visual_slot(slot)
+			if target == &"":
+				continue
+			for ch in wardrobe.channels:
+				var c := wardrobe.dye_color(slot, ch)
+				var k := "dye:%s:%s" % [slot, ch]
+				if _shown.get(k, Color(0, 0, 0, 0)) != c:
+					_shown[k] = c
+					ev.call("set_dye", target, ch, c)
+	if ev.has_method("set_appearance"):
+		for key in wardrobe.options:
+			var id := wardrobe.appearance(key)
+			if _shown.get("app:" + String(key)) != id:
+				_shown["app:" + String(key)] = id
+				ev.call("set_appearance", key, id)
+
+
+# --- WP-A.2c wardrobe (looks only) ---------------------------------------------------------------
+
+## Saves the current gear and look as outfit `index` (0..4).
+func save_outfit(index: int, outfit_name: String) -> bool:
+	return wardrobe != null and wardrobe.save_outfit(index, outfit_name, inventory.save_data().equipped)
+
+
+## Wears outfit `index` at once: gear through the Inventory, then the look.
+func apply_outfit(index: int) -> bool:
+	var attrs := _attributes()
+	return wardrobe != null and attrs != null and wardrobe.apply_outfit(index, inventory, attrs)
 
 
 ## WP-A.2c migration: the slot the model shows a game slot in. Models that only know the WP-A.2b v1 slots

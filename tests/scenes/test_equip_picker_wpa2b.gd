@@ -87,6 +87,31 @@ func _run() -> void:
 	_check(eq.equipped(&"top") == &"warrior_100_top" and eq.equipped(&"cape") == &"warrior_100_cape", "set 100 worn")
 	_check(eq.equipped(&"hands") == &"sword_single", "set keeps weapon")
 
+	# WP-A.2c tabs: gear for the new slots, off-hand, set bonus, looks, appearance, outfits.
+	_check(panel.tabs.get_tab_count() == 4, "four tabs")
+	_check(panel.pickers.has(&"mongkhon") and panel.pickers.has(&"amulet") and panel.pickers.has(&"offhand"), "new slot rows")
+	_check(eq.inventory.set_bonus().threshold == 6 and panel.set_bonus_label.text.find(str(eq.inventory.set_bonus().pieces)) >= 0, "set bonus shown for the full tier-100 set")
+	_check(panel.choose(&"offhand", &"shield_round") and eq.equipped(&"offhand") == &"shield_round", "off-hand shield")
+	_check(panel.choose(&"hands", &"ngao") and eq.equipped(&"offhand") == &"", "two-handed ngao drops the shield")
+	_check(not panel.choose(&"offhand", &"khen") and eq.equipped(&"offhand") == &"", "no off-hand with the ngao")
+	_check(panel.choose(&"hands", &"sword_single"), "back to the sword")
+	var end_now: int = attrs.effective("END")
+	_check(panel.choose_fashion(&"top", &"warrior_10") and eq.wardrobe.fashion(&"top") == &"warrior_10", "fashion top")
+	_check(attrs.effective("END") == end_now and eq.equipped(&"top") == &"warrior_100_top", "fashion leaves stats and gear")
+	if fake != null:
+		_check(fake.get_piece(&"top") == &"warrior_10", "visuals show the fashion look")
+	_check(panel.set_hidden(&"cape", true) and panel.hide_boxes[&"cape"].button_pressed, "hide cape")
+	if fake != null:
+		_check(fake.get_piece(&"cape") == &"", "hidden cape not shown")
+	panel.set_dye_channel(&"accent")
+	_check(panel.choose_dye(&"top", &"jade") and eq.wardrobe.dye(&"top", &"accent") == &"jade", "dye accent")
+	_check(panel.choose_appearance(&"sak_yant", &"sak_yant_back") and eq.wardrobe.appearance(&"sak_yant") == &"sak_yant_back", "sak yant")
+	_check(panel.save_outfit(0) and panel.outfit_labels[0].text == tr("UI_OUTFIT_NAME") % 1, "save outfit 1")
+	_check(panel.wear_set_index(0) and panel.choose_fashion(&"top", &"") and panel.set_hidden(&"cape", false), "change everything")
+	_check(panel.wear_outfit(0) and eq.equipped(&"top") == &"warrior_100_top" and eq.wardrobe.is_hidden(&"cape"), "wear outfit 1")
+	_check(eq.wardrobe.fashion(&"top") == &"warrior_10" and panel.fashion_pickers[&"top"].selected == 1, "outfit restores looks and the picker")
+	_check(panel.clear_outfit(0) and panel.outfit_labels[0].text == tr("UI_OUTFIT_EMPTY") % 1, "clear outfit")
+
 	# I toggles the panel.
 	var ev := InputEventAction.new()
 	ev.action = &"inventory"

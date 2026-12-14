@@ -354,3 +354,63 @@ UI_SLOT_WRIST,กำไลข้อมือ,Wrist
 UI_SLOT_ANKLE,กำไลข้อเท้า,Ankle
 UI_SLOT_AMULET,ตะกรุด/เครื่องราง,Amulet
 UI_SLOT_OFFHAND,มือรอง,Off-hand
+UI_EQUIP_TAB_GEAR,อุปกรณ์,Gear
+UI_EQUIP_TAB_LOOKS,แฟชั่น,Looks
+UI_EQUIP_TAB_APPEARANCE,รูปลักษณ์,Appearance
+UI_EQUIP_TAB_OUTFITS,ชุดที่บันทึก,Outfits
+UI_EQUIP_FASHION_NONE,ตามชุดที่ใส่,As worn
+UI_EQUIP_HIDE,ซ่อน,Hide
+UI_DYE_CHANNEL,ช่องสี,Colour
+UI_DYE_CHANNEL_PRIMARY,สีหลัก,Primary
+UI_DYE_CHANNEL_SECONDARY,สีรอง,Secondary
+UI_DYE_CHANNEL_ACCENT,สีเน้น,Accent
+UI_DYE_NONE,ไม่ย้อม,No dye
+UI_EQUIP_SET_BONUS,โบนัสชุด: %s %d ชิ้น (%s),"Set bonus: %s, %d pieces (%s)"
+UI_EQUIP_SET_BONUS_NONE,โบนัสชุด: ยังไม่มี,Set bonus: none
+UI_OUTFIT_SAVE,บันทึก,Save
+UI_OUTFIT_WEAR,สวม,Wear
+UI_OUTFIT_CLEAR,ลบ,Clear
+UI_OUTFIT_EMPTY,ชุดที่ %d: ว่าง,Outfit %d: empty
+UI_OUTFIT_NAME,ชุดที่ %d,Outfit %d
+UI_SLOT_HANDS,อาวุธ,Weapon
+UI_DYE_CRIMSON,แดงชาด,Crimson
+UI_DYE_NAVY,กรมท่า,Navy
+UI_DYE_GOLD,ทอง,Gold
+UI_DYE_IVORY,งาช้าง,Ivory
+UI_DYE_UMBER,น้ำตาลเข้ม,Umber
+UI_DYE_JADE,เขียวหยก,Jade
+UI_DYE_INDIGO,คราม,Indigo
+UI_DYE_SAFFRON,แสด,Saffron
+UI_DYE_BLACK,ดำ,Black
+UI_DYE_WHITE,ขาว,White
+UI_DYE_ROSE,ชมพู,Rose
+UI_DYE_SKY,ฟ้า,Sky
+UI_APPEAR_HAIR_STYLE,ทรงผม,Hair style
+UI_APPEAR_HAIR_COLOR,สีผม,Hair colour
+UI_APPEAR_SKIN,สีผิว,Skin
+UI_APPEAR_EYES,สีตา,Eyes
+UI_APPEAR_TATTOO,รอยสัก,Tattoo
+UI_APPEAR_SAK_YANT,สักยันต์,Sak yant
+UI_APPEAR_HAIR_TOPKNOT,จุก,Topknot
+UI_APPEAR_HAIR_SHORT,ผมสั้น,Short
+UI_APPEAR_HAIR_LONG,ผมยาว,Long
+UI_APPEAR_HAIR_SHAVED,โกน,Shaved
+UI_APPEAR_BLACK,ดำ,Black
+UI_APPEAR_UMBER,น้ำตาลเข้ม,Umber
+UI_APPEAR_NAVY,กรมท่า,Navy
+UI_APPEAR_CRIMSON,แดงชาด,Crimson
+UI_APPEAR_IVORY,งาช้าง,Ivory
+UI_APPEAR_GOLD,ทอง,Gold
+UI_APPEAR_JADE,เขียวหยก,Jade
+UI_APPEAR_SKY,ฟ้า,Sky
+UI_APPEAR_SKIN_1,ผิวโทน 1,Skin tone 1
+UI_APPEAR_SKIN_2,ผิวโทน 2,Skin tone 2
+UI_APPEAR_SKIN_3,ผิวโทน 3,Skin tone 3
+UI_APPEAR_SKIN_4,ผิวโทน 4,Skin tone 4
+UI_APPEAR_SKIN_5,ผิวโทน 5,Skin tone 5
+UI_APPEAR_NONE,ไม่มี,None
+UI_APPEAR_TATTOO_ARM_BAND,ลายรอบแขน,Arm band
+UI_APPEAR_TATTOO_BACK,ลายแผ่นหลัง,Back
+UI_APPEAR_SAK_YANT_CHEST,ยันต์อก,Chest yant
+UI_APPEAR_SAK_YANT_BACK,ยันต์หลัง,Back yant
+UI_APPEAR_SAK_YANT_ARMS,ยันต์แขน,Arm yant
