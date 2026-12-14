@@ -504,3 +504,8 @@ FLOW_CREDITS,เครดิต,Credits
 FLOW_CREDITS_BODY,(ร่าง) รายชื่อผู้สร้างจะอยู่ตรงนี้,(Stand-in) The credits go here
 FLOW_DEFEATED,พ่ายแพ้,Defeated
 FLOW_RETRY,ลองอีกครั้ง,Try again
+ENEMY_BOSS_CHAIN_BUFFALO,ควายป่าคลั่งโซ่,Chain-Maddened Wild Buffalo
+BOSS_CHAIN_LEFT_HORN,โซ่เขาซ้าย,Left horn chain
+BOSS_CHAIN_RIGHT_HORN,โซ่เขาขวา,Right horn chain
+BOSS_CHAIN_NECK,โซ่คอ,Neck chain
+BOSS_CHAIN_BUFFALO_FREED,โซ่ขาดแล้ว ควายป่ากลับคืนสู่ทุ่ง,The chains are broken. The buffalo returns to the fields.

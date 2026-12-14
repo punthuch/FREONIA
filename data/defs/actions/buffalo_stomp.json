@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_stomp","family":"atk_b","weapon":"beast_horn",
+ "windup":0.80,"active":0.15,"recovery":0.80,
+ "cancel_into":[],"tags":["attack","area"],
+ "cost":{},"poise_damage":30,"hitbox":{"shape":"box","size":[4.0,1,4.0],"offset":[0,0.5,0.5]}}
