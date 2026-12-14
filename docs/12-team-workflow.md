@@ -2,6 +2,8 @@
 อนุมัติโดยเจ้าของ 2026-12-13: Claude เป็นหัวหน้าทีม (สเปก/รีวิว), Codex ทำระบบตรรกะพร้อมเทสต์, Cursor ทำงานใน Godot editor; repo เดียว แยก branch แยกโฟลเดอร์ ใช้ interface ร่วม
 
 ## บทบาท
+> อัปเดต 2026-12-14 (docs/17 D-7): Cursor หมดโควต้า บทบาท SCENE (และงาน core) ทำโดย **Claude-local** (Claude Remote Control บนเครื่องเจ้าของ), **Codex** ออกแบบภาพใน `assets/` ส่งผ่านเจ้าของ, Claude ใน cloud เป็น LEAD
+
 | Role | ใคร | ทำ | ไม่ทำ |
 |---|---|---|---|
 | OWNER | Phanthuch | ตัดสินใจออกแบบ, อนุมัติ gate, merge, playtest, งานศิลป์ที่ต้องใช้มือ | — |
