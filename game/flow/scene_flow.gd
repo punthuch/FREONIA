@@ -6,12 +6,17 @@
 ## (checkpoint_key() -> String, checkpoint_save() -> Dictionary, checkpoint_load(Dictionary) -> bool).
 ## Entering a step with "checkpoint": true records the carried state; when the player falls, a retry
 ## panel offers Retry (back to the last checkpoint with that state, quick fade) or the menu.
+## C-04: the last checkpoint is also written to a save file (save_now: on checkpoint entry, on level
+## up, on window close), so the title menu can Continue. Values are stored with var_to_str (ints stay
+## ints) and written to a temp file first, then renamed over the old save, so a crash mid-write never
+## leaves a broken save. The player's growth is refreshed into the save on every save_now.
 extends Node
 
 signal step_changed(step_id: StringName)
 signal retry_offered
 
 const FLOW_PATH := "res://data/defs/flow/m1_flow.json"
+const SAVE_SCHEMA := "m1_save@1"
 
 var steps: Array = []          # step rows in order
 var current: StringName = &""
@@ -26,10 +31,14 @@ var retry_panel: Control
 var _fade: ColorRect
 var _layer: CanvasLayer
 var _retry_timer: SceneTreeTimer
+var save_path := "user://m1_save.txt"
+var save_enabled := true
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if DisplayServer.get_name() == "headless":
+		save_path = "user://m1_save_headless.txt"     # test runs never touch the player's save
 	load_flow(FLOW_PATH)
 	_layer = CanvasLayer.new()
 	_layer.name = "FadeLayer"
@@ -122,6 +131,7 @@ func _change(id: StringName, fade: float, restoring: bool) -> bool:
 	if row.get("checkpoint", false) and not restoring:
 		checkpoint_step = id
 		checkpoint_state = carry.duplicate(true)
+		save_now()
 	if row.id == "menu":
 		carry = {}
 		checkpoint_step = &""
@@ -150,6 +160,60 @@ func _apply_carry() -> void:
 		var key := String(n.checkpoint_key())
 		if carry.has(key) and not n.checkpoint_load(carry[key]):
 			push_warning("SceneFlow: %s refused its carried state" % key)
+
+
+## Writes the last checkpoint (with the player's current growth) to the save file. False when
+## there is no checkpoint yet, saving is off, or the write failed (the old save is kept).
+func save_now() -> bool:
+	if not save_enabled or checkpoint_step == &"":
+		return false
+	var state := checkpoint_state.duplicate(true)
+	for n in _providers():
+		if String(n.checkpoint_key()) == "growth":
+			var g: Variant = n.checkpoint_save()
+			if g is Dictionary and not g.is_empty():
+				state["growth"] = g
+				checkpoint_state["growth"] = g.duplicate(true)
+	var text := var_to_str({"schema": SAVE_SCHEMA, "step": String(checkpoint_step), "carry": state})
+	var tmp := save_path + ".tmp"
+	var f := FileAccess.open(tmp, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(text)
+	f.close()
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(save_path)) != OK:
+		return false
+	return true
+
+
+## The saved game ({"step", "carry"}), or {} when there is none or it is unreadable / unknown.
+func read_save() -> Dictionary:
+	if not FileAccess.file_exists(save_path):
+		return {}
+	var v: Variant = str_to_var(FileAccess.get_file_as_string(save_path))
+	if not v is Dictionary or v.get("schema") != SAVE_SCHEMA or not v.get("step") is String \
+			or not v.get("carry") is Dictionary or index_of(StringName(v.step)) < 0:
+		return {}
+	return v
+
+
+func has_save() -> bool:
+	return not read_save().is_empty()
+
+
+## Title menu Continue: back to the saved checkpoint with its state.
+func continue_game() -> bool:
+	var save := read_save()
+	if save.is_empty():
+		return false
+	checkpoint_step = StringName(save.step)
+	checkpoint_state = save.carry
+	return await _change(checkpoint_step, fade_sec, true)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and current != &"" and current != &"menu":
+		save_now()
 
 
 func next() -> bool:

@@ -555,3 +555,24 @@ EXCLAIM_AOWA,เอาวะ!,Here goes!
 EXCLAIM_PANG,ปัง!,Bam!
 EXCLAIM_YAK,ย้าก!,Hyah!
 EXCLAIM_OI,โอ๊ย!,Ouch!
+HUD_LEVEL_UP,เลเวลอัป! Lv %d,Level up! Lv %d
+UI_ATTR_TITLE,ศักยภาพ,Potential
+UI_ATTR_LEVEL,Lv %d   EXP %d / %d,Lv %d   EXP %d / %d
+UI_ATTR_POINTS,แต้มคงเหลือ %d,Points left %d
+UI_ATTR_CONFIRM,ยืนยัน,Confirm
+UI_ATTR_RESET,ล้างแผน,Clear plan
+UI_ATTR_RETRAIN,ฝึกตนใหม่,Retrain
+UI_ATTR_CLOSE,ปิด,Close
+UI_STAT_MP,พลังเวท,MP
+UI_STAT_ARMOR,เกราะ,Armor
+UI_STAT_POISE,ความมั่นคง,Poise
+UI_STAT_ACCURACY,ความแม่นยำ,Accuracy
+ATTR_PWR,พลังร่างกาย,Physical Power
+ATTR_SPD,ความเร็ว,Speed
+ATTR_END,ความอดทน,Endurance
+ATTR_FOC,สมาธิ,Focus
+ATTR_MND,กำลังจิต,Mind Power
+ATTR_KNO,ความรู้,Knowledge
+ATTR_DEX,ความคล่องแคล่ว,Dexterity
+ATTR_INS,ไหวพริบ,Instinct
+FLOW_SAVED,บันทึกแล้ว,Saved

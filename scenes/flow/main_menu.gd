@@ -5,6 +5,7 @@ extends Control
 const SettingsMenuScript := preload("res://ui/settings/settings_menu.gd")
 
 var start: Button
+var continue_btn: Button
 var language: Button
 var settings: Button
 var quit: Button
@@ -30,12 +31,15 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 44)
 	title.add_theme_color_override("font_color", Color(1, 0.85, 0.45))
 	box.add_child(title)
+	continue_btn = _button(box, "Continue", "FLOW_CONTINUE", _on_continue)
 	start = _button(box, "Start", "FLOW_START", _on_start)
 	language = _button(box, "Language", "FLOW_LANGUAGE", _on_language)
 	settings = _button(box, "Settings", "UI_SETTINGS_TITLE", _on_settings)
 	quit = _button(box, "Quit", "FLOW_QUIT", func() -> void: get_tree().quit())
+	var flow := get_node_or_null("/root/SceneFlow")
+	continue_btn.visible = flow != null and flow.has_method("has_save") and flow.has_save()
 	_refresh()
-	start.grab_focus()
+	(continue_btn if continue_btn.visible else start).grab_focus()
 
 
 func _button(box: Container, node_name: String, key: String, on_press: Callable) -> Button:
@@ -48,7 +52,7 @@ func _button(box: Container, node_name: String, key: String, on_press: Callable)
 
 
 func _refresh() -> void:
-	for b in [start, language, settings, quit]:
+	for b in [continue_btn, start, language, settings, quit]:
 		b.text = tr(b.get_meta("key"))
 	language.text = "%s: %s" % [tr("FLOW_LANGUAGE"), tr("UI_LANG_TH") if TranslationServer.get_locale().begins_with("th") else tr("UI_LANG_EN")]
 	var t := find_child("Title", true, false) as Label
@@ -60,6 +64,12 @@ func _on_start() -> void:
 	var flow := get_node_or_null("/root/SceneFlow")
 	if flow != null:
 		flow.next()
+
+
+func _on_continue() -> void:
+	var flow := get_node_or_null("/root/SceneFlow")
+	if flow != null:
+		flow.continue_game()
 
 
 func _on_language() -> void:
