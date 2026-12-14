@@ -1,7 +1,7 @@
 extends SceneTree
 # All dimensions in metres. Each rigid part batches its facets into one surface.
 const IDS = ["warrior","hunter","sorcerer","sage","artisan","soldier_spear","training_dummy","yard"]
-const NAMES = ["Player","Hunter","Sorcerer","Sage","Artisan","SoldierSpear","TrainingDummy","Floor"]
+const NAMES = ["WarriorModel","HunterModel","SorcererModel","SageModel","ArtisanModel","SoldierSpearModel","TrainingDummyModel","YardModel"]
 const COLORS = [
  ["CF352B","762037","FFD16A","FFF1CC","242034"],
  ["14886A","124548","F4BB4F","C5DF78","252338"],
@@ -32,6 +32,7 @@ func part(label:String, pivot:=Vector3.ZERO) -> void:
 
 func finish() -> void:
  var piece:=MeshInstance3D.new()
+ piece.name="Mesh"
  piece.mesh=st.commit()
  joint.add_child(piece)
  piece.owner=root_model

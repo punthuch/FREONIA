@@ -1,0 +1,129 @@
+## WP-A.3: shows a WP-A.2 model for an actor (visual only, no rules).
+## Place as a child of the actor's facing MeshInstance3D (the controllers rotate that node), with
+## position at the actor's feet. Plays the model's AnimationPlayer clips when it has one:
+## idle/walk/run from body speed, windup/active/recovery from the CombatActor's action phases
+## (scaled to the real phase length), dodge for the dodge action, hit when this actor is hit.
+## Enemies call set_highlight() for the telegraph flash.
+class_name ActorVisual
+extends Node3D
+
+@export var model_scene: PackedScene
+@export var walk_speed := 0.3
+@export var run_speed := 5.5
+
+var model: Node3D
+var _player: AnimationPlayer
+var _body: CharacterBody3D
+var _actor: Node
+var _action_clip := false
+var _hit_until := 0.0
+var _overlay: StandardMaterial3D
+
+func _ready() -> void:
+	if model_scene == null:
+		return
+	model = model_scene.instantiate() as Node3D
+	model.name = "Model"
+	add_child(model)
+	_player = model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	var n: Node = get_parent()
+	while n != null and not n is CharacterBody3D:
+		n = n.get_parent()
+	_body = n as CharacterBody3D
+	if _body == null:
+		return
+	_actor = _body.get_node_or_null("CombatActor")
+	if _actor != null and _actor.has_signal("action_phase_changed"):
+		_actor.action_phase_changed.connect(_on_phase)
+	if _actor != null and _actor.has_method("find_combat_bus"):
+		var bus: Node = _actor.find_combat_bus()
+		if bus != null and bus.has_signal("combat_event"):
+			bus.combat_event.connect(_on_combat_event)
+	_play("idle")
+
+func has_animations() -> bool:
+	return _player != null
+
+func current_clip() -> StringName:
+	return _player.current_animation if _player != null else &""
+
+func _process(_delta: float) -> void:
+	if _player == null or _body == null or _action_clip:
+		return
+	if Time.get_ticks_msec() / 1000.0 < _hit_until:
+		return
+	var v := _body.velocity
+	var speed := Vector2(v.x, v.z).length()
+	if speed >= run_speed:
+		_play("run")
+	elif speed >= walk_speed:
+		_play("walk")
+	else:
+		_play("idle")
+
+func _on_phase(_actor_id: StringName, action_id: StringName, phase: StringName) -> void:
+	if _player == null:
+		return
+	var dodge := String(action_id).begins_with("dodge")
+	match phase:
+		&"windup", &"active", &"recovery":
+			_action_clip = true
+			if dodge:
+				if phase == &"windup" or not _player.current_animation == &"dodge":
+					_play("dodge", _action_seconds())
+			else:
+				_play(String(phase), _phase_seconds())
+		_:
+			_action_clip = false
+
+## Seconds of the current phase from the action machine (0 when unknown).
+func _phase_seconds() -> float:
+	if _actor == null or not _actor.has_method("get_phase_length_ticks"):
+		return 0.0
+	var hz: float = _actor.get_action_hz() if _actor.has_method("get_action_hz") else 60.0
+	return float(_actor.get_phase_length_ticks()) / maxf(1.0, hz)
+
+## A dodge plays one clip across the whole action: use the phase in progress times three as an estimate.
+func _action_seconds() -> float:
+	return _phase_seconds() * 3.0
+
+func _play(clip: String, seconds := 0.0) -> void:
+	if _player == null or not _player.has_animation(clip):
+		return
+	var length := _player.get_animation(clip).length
+	var rate := 1.0
+	if seconds > 0.0 and length > 0.0:
+		rate = clampf(length / seconds, 0.25, 4.0)
+	if _player.current_animation == clip and not _action_clip:
+		_player.speed_scale = rate
+		return
+	_player.speed_scale = rate
+	_player.play(clip)
+	if _action_clip:
+		_player.seek(0.0, true)
+
+func _on_combat_event(event: Object) -> void:
+	if _player == null or _actor == null or event == null:
+		return
+	var ctx: Object = event.get("context")
+	var result: Object = event.get("result")
+	if ctx == null or result == null or not result.get("hit"):
+		return
+	if ctx.get("defender_id") != _actor.get("actor_id"):
+		return
+	if _action_clip:
+		return
+	_play("hit")
+	_hit_until = Time.get_ticks_msec() / 1000.0 + _player.get_animation("hit").length
+
+## Telegraph flash for enemies: tints every mesh of the model.
+func set_highlight(on: bool) -> void:
+	if model == null:
+		return
+	if _overlay == null:
+		_overlay = StandardMaterial3D.new()
+		_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_overlay.albedo_color = Color(1.0, 0.8, 0.1, 0.45)
+	for m in model.find_children("*", "MeshInstance3D", true, false):
+		(m as MeshInstance3D).material_overlay = _overlay if on else null

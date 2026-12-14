@@ -913,48 +913,48 @@ _data = {
 &"windup": SubResource("Animation_is76f")
 }
 
-[node name="Player" type="Node3D" unique_id=1567388792]
+[node name="WarriorModel" type="Node3D" unique_id=1567388792]
 
 [node name="Body" type="Node3D" parent="." unique_id=563791599]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 
-[node name="@MeshInstance3D@2" type="MeshInstance3D" parent="Body" unique_id=1438687503]
+[node name="Mesh" type="MeshInstance3D" parent="Body" unique_id=1438687503]
 mesh = SubResource("ArrayMesh_j2pkl")
 
 [node name="LegL" type="Node3D" parent="." unique_id=827674536]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.145, 0.429, 0)
 
-[node name="@MeshInstance3D@3" type="MeshInstance3D" parent="LegL" unique_id=1008553119]
+[node name="Mesh" type="MeshInstance3D" parent="LegL" unique_id=1008553119]
 mesh = SubResource("ArrayMesh_bpolh")
 
 [node name="ArmL" type="Node3D" parent="." unique_id=892130677]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.299, 0.859, 0)
 
-[node name="@MeshInstance3D@4" type="MeshInstance3D" parent="ArmL" unique_id=442243526]
+[node name="Mesh" type="MeshInstance3D" parent="ArmL" unique_id=442243526]
 mesh = SubResource("ArrayMesh_gp2ar")
 
 [node name="ForeL" type="Node3D" parent="." unique_id=1773803889]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.299, 0.601, -0.06)
 
-[node name="@MeshInstance3D@5" type="MeshInstance3D" parent="ForeL" unique_id=1792570342]
+[node name="Mesh" type="MeshInstance3D" parent="ForeL" unique_id=1792570342]
 mesh = SubResource("ArrayMesh_22iww")
 
 [node name="LegR" type="Node3D" parent="." unique_id=600984069]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.145, 0.429, 0)
 
-[node name="@MeshInstance3D@6" type="MeshInstance3D" parent="LegR" unique_id=315503061]
+[node name="Mesh" type="MeshInstance3D" parent="LegR" unique_id=315503061]
 mesh = SubResource("ArrayMesh_y3vbo")
 
 [node name="ArmR" type="Node3D" parent="." unique_id=424583602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.299, 0.859, 0)
 
-[node name="@MeshInstance3D@7" type="MeshInstance3D" parent="ArmR" unique_id=1423091889]
+[node name="Mesh" type="MeshInstance3D" parent="ArmR" unique_id=1423091889]
 mesh = SubResource("ArrayMesh_plf4t")
 
 [node name="ForeR" type="Node3D" parent="." unique_id=894366564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.299, 0.601, -0.06)
 
-[node name="@MeshInstance3D@8" type="MeshInstance3D" parent="ForeR" unique_id=2031362524]
+[node name="Mesh" type="MeshInstance3D" parent="ForeR" unique_id=2031362524]
 mesh = SubResource("ArrayMesh_odssf")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1422415008]

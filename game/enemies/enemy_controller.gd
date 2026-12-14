@@ -283,6 +283,10 @@ func _on_brain_state_changed(state: StringName) -> void:
 func _set_telegraph_visual(on: bool) -> void:
 	if mesh == null:
 		return
+	# WP-A.3: the art model (ActorVisual) under the facing mesh gets the same flash.
+	var visual := mesh.get_node_or_null("Visual")
+	if visual != null and visual.has_method("set_highlight"):
+		visual.set_highlight(on)
 	var mat := mesh.get_active_material(0)
 	if not (mat is StandardMaterial3D):
 		mat = StandardMaterial3D.new()
