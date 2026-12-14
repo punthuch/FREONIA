@@ -1,0 +1,25 @@
+{
+ "schema": "exclaim@1",
+ "note": "C-02 (idea I-3): bold Thai exclamations float on big hits. Chosen with a seeded RNG.",
+ "on_qualities": [
+  "critical",
+  "weak_point",
+  "perfect"
+ ],
+ "on_break": true,
+ "words": [
+  "EXCLAIM_HUEB",
+  "EXCLAIM_AOWA",
+  "EXCLAIM_PANG",
+  "EXCLAIM_YAK"
+ ],
+ "hurt_words": [
+  "EXCLAIM_OI"
+ ],
+ "color": "#ffcf5a",
+ "outline": "#3a1a00",
+ "size": 96,
+ "rise": 1.2,
+ "sec": 0.8,
+ "seed": 1414
+}

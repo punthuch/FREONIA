@@ -544,3 +544,14 @@ SKILL_DART_KNEE,ปักลูกทอย,Dart Knee
 SKILL_SWAP_TEETH,สลับฟันปลา,Sawtooth Swap
 SKILL_BURST_UNBOUND,ทลายพันธนาการ,Unbound Break
 HUD_SPIRIT_READY,จิตนักรบเต็ม! กด T,Fighting Spirit full! Press T
+UI_SETTINGS_REDUCE_FLASH,ลดแสงวาบบนจอ,Reduce screen flashes
+UI_SETTINGS_SLOW_MOTION,ภาพช้าตอนท่าใหญ่,Slow motion on big moves
+UI_SETTINGS_CUT_IN,ฉากตัดท่าไม้ตาย,Burst cut-in scenes
+UI_SETTINGS_VOLUME_MUSIC,เสียงดนตรี,Music volume
+UI_SETTINGS_VOLUME_SFX,เสียงเอฟเฟกต์,Effects volume
+UI_SETTINGS_VOLUME_VOICE,เสียงพากย์,Voice volume
+EXCLAIM_HUEB,ฮึบ!,Hup!
+EXCLAIM_AOWA,เอาวะ!,Here goes!
+EXCLAIM_PANG,ปัง!,Bam!
+EXCLAIM_YAK,ย้าก!,Hyah!
+EXCLAIM_OI,โอ๊ย!,Ouch!

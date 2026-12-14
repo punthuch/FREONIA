@@ -1,0 +1,96 @@
+{
+ "schema": "skill_fx@1",
+ "id": "warrior_burst_unbound",
+ "tier": "ultimate",
+ "note": "Class burst: gold kanok cut-in, name, gong, big shock rings.",
+ "on": {
+  "windup": [
+   {
+    "type": "cut_in",
+    "key": "SKILL_BURST_UNBOUND",
+    "sec": 1.4,
+    "color": "#ffcf5a",
+    "band_color": "#b8862b"
+   },
+   {
+    "type": "sfx",
+    "sound": "gong",
+    "volume_db": 0,
+    "positional": false
+   }
+  ],
+  "active": [
+   {
+    "type": "screen_flash",
+    "color": "#ffcf5a",
+    "alpha": 0.35,
+    "sec": 0.2
+   },
+   {
+    "type": "camera_zoom",
+    "fov_delta": -7,
+    "in_sec": 0.05,
+    "hold_sec": 0.35,
+    "out_sec": 0.4
+   },
+   {
+    "type": "ring",
+    "color": "#ffcf5a",
+    "radius": 4.5,
+    "sec": 0.6
+   },
+   {
+    "type": "ring",
+    "color": "#c8102e",
+    "radius": 3.0,
+    "sec": 0.45
+   },
+   {
+    "type": "trail",
+    "color": "#ffcf5a",
+    "width": 0.5,
+    "radius": 2.2,
+    "arc_deg": 360,
+    "sec": 0.4
+   },
+   {
+    "type": "camera_shake",
+    "strength": 0.2
+   }
+  ],
+  "hit": [
+   {
+    "type": "time_scale",
+    "scale": 0.25,
+    "real_sec": 0.18
+   },
+   {
+    "type": "burst",
+    "color": "#ffcf5a",
+    "count": 40,
+    "speed": [
+     4,
+     9
+    ],
+    "life": 0.6,
+    "size": 0.08
+   },
+   {
+    "type": "burst",
+    "color": "#c8102e",
+    "count": 20,
+    "speed": [
+     2,
+     5
+    ],
+    "life": 0.5,
+    "size": 0.06
+   },
+   {
+    "type": "sfx",
+    "sound": "impact_heavy",
+    "volume_db": 2
+   }
+  ]
+ }
+}
