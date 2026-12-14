@@ -82,8 +82,8 @@ func get_attack_target() -> Node3D:
 
 
 ## Locomotion wish toward click/attack goal (XZ). Empty if idle or in auto-attack range.
-## NavigationAgent3D still receives target_position; waypoints are used only when they
-## align with the goal (avoids open-arena path oscillation before a solid nav bake).
+## LEAD: always follow NavigationAgent3D next_path_position while a path exists — no
+## straight-line fallback (dot>0.25 removed).
 func get_nav_wish() -> Vector3:
 	if not _click_active or _host == null:
 		return Vector3.ZERO
@@ -100,16 +100,26 @@ func get_nav_wish() -> Vector3:
 		stop_at = maxf(0.05, auto_attack_range - 0.15)
 	if goal_dist <= stop_at:
 		return Vector3.ZERO
-	var direct: Vector3 = to_goal.normalized()
 	if _agent != null and not _agent.is_navigation_finished():
-		var next: Vector3 = _agent.get_next_path_position()
-		var to_next: Vector3 = next - _host.global_position
-		to_next.y = 0.0
-		if to_next.length_squared() > 0.0001:
-			var waypoint: Vector3 = to_next.normalized()
-			if waypoint.dot(direct) > 0.25:
-				return waypoint
-	return direct
+		# Follow remaining nav path on XZ. next_path_position often shares XZ with the host
+		# when navmesh Y differs; skip near points and never jump to final (skips detours).
+		var near_next: float = maxf(stop_distance, _agent.path_desired_distance)
+		var path: PackedVector3Array = _agent.get_current_navigation_path()
+		var idx: int = clampi(_agent.get_current_navigation_path_index(), 0, path.size())
+		for i in range(idx, path.size()):
+			var to_pt: Vector3 = _xz_to(path[i])
+			if to_pt.length() > near_next:
+				return to_pt.normalized()
+		var to_final: Vector3 = _xz_to(_agent.get_final_position())
+		if to_final.length() > near_next:
+			return to_final.normalized()
+	return Vector3.ZERO
+
+
+func _xz_to(world_point: Vector3) -> Vector3:
+	var d: Vector3 = world_point - _host.global_position
+	d.y = 0.0
+	return d
 
 
 func set_ground_destination(world_point: Vector3, hold_follow: bool = false) -> void:
@@ -333,26 +343,48 @@ func _ray_ground_point() -> Variant:
 	return null
 
 
+## Test/public seam: ground hit under a screen point (excludes host; no PLAYER_HURTBOX).
+func probe_ground_at_screen(screen: Vector2) -> Variant:
+	var hit: Dictionary = _raycast_at_screen(screen)
+	if hit.is_empty() or not hit.has("position"):
+		return null
+	var collider: Variant = hit.get("collider")
+	if collider is Node and (collider as Node).is_in_group(&"lock_on_target"):
+		return null
+	return hit["position"] as Vector3
+
+
 func _raycast_mouse() -> Dictionary:
+	if _host == null:
+		return {}
+	var viewport := _host.get_viewport()
+	if viewport == null:
+		return {}
+	return _raycast_at_screen(viewport.get_mouse_position())
+
+
+func _raycast_at_screen(screen: Vector2) -> Dictionary:
 	if _host == null:
 		return {}
 	var cam := _resolve_camera()
 	if cam == null:
 		return {}
-	var viewport := _host.get_viewport()
-	if viewport == null:
-		return {}
-	var mouse: Vector2 = viewport.get_mouse_position()
-	var from: Vector3 = cam.project_ray_origin(mouse)
-	var dir: Vector3 = cam.project_ray_normal(mouse)
+	var from: Vector3 = cam.project_ray_origin(screen)
+	var dir: Vector3 = cam.project_ray_normal(screen)
 	var space := _host.get_world_3d().direct_space_state
 	if space == null:
 		return {}
 	var query := PhysicsRayQueryParameters3D.create(from, from + dir * 200.0)
-	# WORLD + hurtboxes (enemy hurtbox layer 64).
-	query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURTBOX | PhysicsLayers.PLAYER_HURTBOX
+	# WORLD + enemy hurtboxes only (LEAD: drop PLAYER_HURTBOX; exclude host RIDs).
+	query.collision_mask = PhysicsLayers.WORLD | PhysicsLayers.ENEMY_HURTBOX
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
+	var exclude: Array[RID] = []
+	exclude.append(_host.get_rid())
+	var host_hurt := _host.get_node_or_null("Hurtbox") as CollisionObject3D
+	if host_hurt != null:
+		exclude.append(host_hurt.get_rid())
+	query.exclude = exclude
 	return space.intersect_ray(query)
 
 
