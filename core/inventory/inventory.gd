@@ -7,7 +7,7 @@ extends RefCounted
 
 const ATTR_IDS := ["PWR", "SPD", "END", "FOC", "MND", "KNO", "DEX", "INS"]
 ## hands = weapon; the rest are warrior gear pieces that mix and match (WP-A.2b, owner paper-doll reference).
-const SLOTS := ["hands", "head", "top", "arms", "belt", "bottom", "legs", "cape"]
+const SLOTS := ["hands", "head_1", "head_2", "face_1", "face_2", "neck", "top", "arms", "bottom", "cape", "belt", "feet", "shins", "knees", "acc_1", "acc_2", "yant"]
 
 signal changed
 

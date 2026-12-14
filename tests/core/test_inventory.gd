@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 76 and capacity == 20, "data: 5 hand items, 70 warrior pieces, 1 potion; capacity 20")
+	check(rows.size() == 166 and capacity == 20, "data: 5 hand items, 160 warrior pieces, 1 potion; capacity 20")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -102,7 +102,7 @@ func _initialize() -> void:
 	var copy3 := bag()
 	check(copy3.load_data(JSON.parse_string(JSON.stringify(saved3)), attrs4) and copy3.equipped("top") == &"warrior_10_top", "gear saves")
 	for lv in range(10, 101, 10):
-		for slot in ["head", "top", "arms", "belt", "bottom", "legs", "cape"]:
+		for slot in ["head_1", "head_2", "face_1", "face_2", "neck", "top", "arms", "bottom", "cape", "belt", "feet", "shins", "knees", "acc_1", "acc_2", "yant"]:
 			var id := "warrior_%d_%s" % [lv, slot]
 			check(rows.any(func(r: Dictionary) -> bool: return r.id == id and r.slot == slot and r.look == "warrior_%d" % lv), "piece " + id)
 

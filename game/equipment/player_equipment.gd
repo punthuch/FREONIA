@@ -1,5 +1,6 @@
 ## WP-A.2b: the player's Inventory in the arena, linked to the warrior's look (paper doll).
-## Gear pieces (head, top, arms, belt, bottom, legs, cape) and the weapon are item@1 rows: equipping goes
+## Gear pieces (owner slot list 2026-12-14: two head, two face, neck, top, arms, bottom, cape, belt, feet,
+## shins, knees, two accessories, yant) and the weapon are item@1 rows: equipping goes
 ## through core Inventory (stats as "equip:<slot>" modifiers, armor), then the model's EquipmentVisuals shows
 ## it: gear → set_piece(slot, item.look), hands → set_weapon(item id). Hair and effect are looks only.
 ## Playtest: the bag starts with one of every equipment item, wearing the warrior_10 set and hand wraps.
@@ -8,7 +9,8 @@ extends Node
 
 const ITEMS_DIR := "res://data/defs/items"
 const RULES_PATH := "res://data/defs/rules/inventory_rules.json"
-const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"arms", &"belt", &"bottom", &"legs", &"cape"]
+const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"face_1", &"face_2", &"neck", &"top", &"arms", &"bottom",
+	&"cape", &"belt", &"feet", &"shins", &"knees", &"acc_1", &"acc_2", &"yant"]
 const COSMETIC_SLOTS: Array[StringName] = [&"hair", &"effect"]
 const DEFAULT_SET := &"warrior_10"
 const DEFAULT_WEAPON := &"hand_wraps_basic"

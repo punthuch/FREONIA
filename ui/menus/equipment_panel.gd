@@ -4,7 +4,8 @@
 class_name EquipmentPanel
 extends PanelContainer
 
-const SLOT_ROWS: Array[StringName] = [&"hair", &"head", &"top", &"arms", &"belt", &"bottom", &"legs", &"cape", &"effect", &"hands"]
+const SLOT_ROWS: Array[StringName] = [&"hair", &"head_1", &"head_2", &"face_1", &"face_2", &"neck", &"top", &"arms",
+	&"bottom", &"cape", &"belt", &"feet", &"shins", &"knees", &"acc_1", &"acc_2", &"yant", &"effect", &"hands"]
 
 var equipment: PlayerEquipment
 var pickers := {}          # slot -> OptionButton
@@ -35,7 +36,7 @@ func _ready() -> void:
 	wear.pressed.connect(func() -> void: wear_set_index(set_picker.selected))
 	set_row.add_child(wear)
 	_grid = GridContainer.new()
-	_grid.columns = 2
+	_grid.columns = 4
 	root.add_child(_grid)
 	var hint := Label.new()
 	hint.text = tr("UI_EQUIP_HINT")

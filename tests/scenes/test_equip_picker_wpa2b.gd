@@ -62,11 +62,11 @@ func _run() -> void:
 	_check(panel.choose(&"cape", &"warrior_90_cape"), "pick cape 90")
 	_check(panel.choose(&"hands", &"sword_single"), "pick sword")
 	_check(eq.equipped(&"top") == &"warrior_50_top" and eq.equipped(&"cape") == &"warrior_90_cape", "mixed tiers worn")
-	_check(eq.equipped(&"legs") == &"warrior_10_legs", "other pieces stay")
+	_check(eq.equipped(&"feet") == &"warrior_10_feet", "other pieces stay")
 	_check(attrs.effective("END") == end_before + 2, "top 50 stats through Inventory")
 	if fake != null:
 		_check(fake.pieces.get(&"top") == &"warrior_50" and fake.pieces.get(&"cape") == &"warrior_90", "visuals per piece")
-		_check(fake.weapon == &"sword_single" and fake.pieces.get(&"legs") == &"warrior_10", "weapon independent of gear")
+		_check(fake.weapon == &"sword_single" and fake.pieces.get(&"feet") == &"warrior_10", "weapon independent of gear")
 	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")
 
 	# None empties a gear slot; cosmetics are looks only.
@@ -75,6 +75,8 @@ func _run() -> void:
 	if fake != null:
 		_check(fake.pieces.get(&"cape") == &"", "visuals cape empty")
 	_check(panel.choose(&"effect", &"warrior_100") and eq.equipped(&"effect") == &"warrior_100", "effect look")
+	_check(panel.choose(&"yant", &"warrior_60_yant") and eq.equipped(&"yant") == &"warrior_60_yant", "yant slot")
+	_check(panel.choose(&"face_2", &"warrior_30_face_2") and eq.equipped(&"face_1") == &"warrior_10_face_1", "two face pieces")
 	_check(not eq.set_cosmetic(&"effect", &"bogus") and not eq.equip(&"bogus"), "unknown ids refused")
 
 	# Whole set keeps the weapon.
