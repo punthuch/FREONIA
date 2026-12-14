@@ -55,6 +55,7 @@ func _ready() -> void:
 	_ensure_quest_director()
 	_ensure_class_resource()
 	_ensure_skill_caster()
+	_ensure_growth()
 	_ensure_skill_tree_panel()
 	_ensure_equipment()
 	_ensure_paper_dolls()
@@ -285,6 +286,24 @@ func _ensure_skill_caster() -> void:
 	var director := get_node_or_null("QuestDirector")
 	if director != null and director.has_signal("trial_passed"):
 		director.connect("trial_passed", caster.on_trial_passed)
+
+
+## C-04: EXP, levels, attribute points and mastery for the player; quest rewards feed it.
+func _ensure_growth() -> void:
+	if player == null or player.get_node_or_null("Growth") != null:
+		return
+	var binder := GrowthBinder.new()
+	binder.name = "Growth"
+	player.add_child(binder)
+	var director := get_node_or_null("QuestDirector")
+	var runner: Variant = director.get("quests") if director != null else null
+	if runner is QuestRunner and not (runner as QuestRunner).completed.is_connected(binder.on_quest_completed):
+		(runner as QuestRunner).completed.connect(binder.on_quest_completed)
+	if get_node_or_null("AttributePanel") == null:
+		var panel := AttributePanel.new()
+		panel.name = "AttributePanel"
+		add_child(panel)
+		panel.bind(binder)
 
 
 func _ensure_quest_director() -> void:

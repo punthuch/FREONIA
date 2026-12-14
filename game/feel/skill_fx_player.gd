@@ -331,6 +331,12 @@ func _particles(at: Vector3, color: Color, count: int, life: float, speed: Array
 	get_tree().create_timer(life + 0.5, false).timeout.connect(p.queue_free)
 
 
+## Public: a gold banner across the top (e.g. level up).
+func banner(text: String, color: Color, sec: float) -> void:
+	_banner(text, color, sec)
+	fired.append([&"name_banner", &"banner"])
+
+
 func _banner(text: String, color: Color, sec: float) -> void:
 	var label := Label.new()
 	label.name = "NameBanner"

@@ -1,0 +1,5 @@
+{"schema":"exp_rewards@1",
+ "note":"C-04 drafts. EXP for defeating (or freeing) an enemy, by enemy def id. The training dummy gives none. weapon_mastery: basic attacks with this weapon train this mastery (skills train their own).",
+ "enemies":{"training_dummy":0,"soldier_spear":40,"wild_cock":25,"field_ghost":35,"boss_chain_buffalo":400},
+ "weapon_mastery":{"muay":"muay_thai"},
+ "masteries":["muay_thai"]}
