@@ -6,6 +6,10 @@
 ## WP-2.9: TrainingDummy + SoldierSpear via EnemyController / EnemyBrain.
 extends Node3D
 
+const QuestDirectorScript := preload("res://game/quest/quest_director.gd")
+const NpcScript := preload("res://game/npc/npc.gd")
+## WP-3.9: where the warrior teacher stands in the arena (corner, clear of the enemies).
+const TEACHER_POSITION := Vector3(-6.0, 1.0, -6.0)
 const CombatHudScript := preload("res://ui/hud/combat_hud.gd")
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 const InputRouterScript := preload("res://game/input/input_router.gd")
@@ -33,11 +37,13 @@ func _ready() -> void:
 	if not combat_bus.combat_event.is_connected(_on_combat_event):
 		combat_bus.combat_event.connect(_on_combat_event)
 	_ensure_floor_no_fade()
+	_ensure_teacher()
 	_ensure_navigation()
 	_ensure_input_router()
 	_ensure_anim_bridges_and_hit_stop()
 	_ensure_debug_overlay()
 	_ensure_hud()
+	_ensure_quest_director()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -104,6 +110,40 @@ func _ensure_debug_overlay() -> void:
 		debug_overlay.set("player_path", NodePath("../Player"))
 		debug_overlay.set("target_path", NodePath("../TrainingDummy"))
 		add_child(debug_overlay)
+
+
+func _ensure_teacher() -> void:
+	if get_node_or_null("TeacherWarrior") != null:
+		return
+	var npc := NpcScript.new() as StaticBody3D
+	npc.name = "TeacherWarrior"
+	npc.set("npc_id", &"npc_teacher_warrior")
+	npc.collision_layer = PhysicsLayers.WORLD
+	npc.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(0.8, 2.0, 0.8)
+	shape.shape = box
+	npc.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var capsule := CapsuleMesh.new()
+	capsule.radius = 0.4
+	capsule.height = 1.9
+	mesh.mesh = capsule
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.2, 0.45, 0.85)
+	mesh.material_override = mat
+	npc.add_child(mesh)
+	add_child(npc)
+	npc.global_position = TEACHER_POSITION
+
+
+func _ensure_quest_director() -> void:
+	if get_node_or_null("QuestDirector") != null:
+		return
+	var director := QuestDirectorScript.new()
+	director.name = "QuestDirector"
+	add_child(director)
 
 
 func _ensure_hud() -> void:
