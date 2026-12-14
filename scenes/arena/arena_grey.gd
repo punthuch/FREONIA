@@ -162,9 +162,17 @@ func _ensure_skill_tree_panel() -> void:
 
 
 ## WP-A.2b: player inventory linked to the warrior's look, and the I picker (outfit + weapon).
+## WP-A.2s: the player is drawn as a 2D paper doll when its art exists (the 3D stand-in otherwise).
+const PAPERDOLL_ART := "res://assets/paperdoll/warrior"
+const PAPERDOLL_WEAPONS := "res://assets/paperdoll/weapons"
+
+
 func _ensure_equipment() -> void:
 	if player == null or player.get_node_or_null("PlayerEquipment") != null:
 		return
+	var visual := player.get_node_or_null("MeshInstance3D/Visual")
+	if visual != null and visual.has_method("use_paper_doll"):
+		visual.call("use_paper_doll", PAPERDOLL_ART, PAPERDOLL_WEAPONS)
 	var eq: PlayerEquipment = PlayerEquipmentScript.new()
 	eq.name = "PlayerEquipment"
 	player.add_child(eq)

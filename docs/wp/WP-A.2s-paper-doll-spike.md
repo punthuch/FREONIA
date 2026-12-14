@@ -68,6 +68,12 @@ Codex supplies the rest pose of each view in `assets/paperdoll/warrior/rig/<view
 
 `pos` is the bone's joint on the canvas, in pixels.
 
+**Agreed with Codex on 2026-12-14:**
+- The rig may list a `root` bone at `[256, 480]`.
+- `hand_r_socket.rot_deg` is 0.
+- The sword is drawn in place in the right hand and follows `hand_r`.
+- Tier `warrior_50` is added. The renderer finds looks from the folders.
+
 ### 3.4 Cloth
 - The cape and loose sash ends are split into pieces on `cape_root`, `cape_1` and `cape_2`.
 - The renderer swings them with a spring that lags the body's motion.
@@ -81,7 +87,7 @@ assets/paperdoll/warrior/
   body/<view>/<bone>_mask.png             optional, see 5
   pieces/<look>/<slot>/<view>/<bone>.png  gear pieces, e.g. pieces/warrior_100/top/se/chest.png (Codex)
   pieces/<look>/<slot>/<view>/<bone>_mask.png
-assets/paperdoll/weapons/<item_id>/<view>.png   weapon drawn in hand_r_socket space, grip at the socket (Codex)
+assets/paperdoll/weapons/<item_id>/<view>.png   weapon drawn in place on the full canvas in the right hand, rest pose (Codex)
 data/defs/visual/paperdoll_layers.json    draw order per view (Claude, Codex adjusts)
 game/visual/paperdoll/                    renderer (Claude)
 ```
@@ -118,7 +124,7 @@ The same rule later covers skin, hair and eye recolours through a body mask.
            "n": ["weapon", "body:upper_arm_r", "...", "cape:cape_root", "cape:cape_1", "cape:cape_2"]}}
 ```
 
-The weapon has its own entry. Mirrored views use the same list, with `_l` and `_r` swapped.
+The weapon's entry is `weapon:hand_r`. Mirrored views use the same list unchanged, because the whole picture is mirrored.
 
 ## 7. Clips
 - The clips are `idle`, `walk` and `punch`, keyed on bone rotations and positions for each view.
@@ -127,9 +133,9 @@ The weapon has its own entry. Mirrored views use the same list, with `_l` and `_
 
 ## 8. Renderer (Claude)
 - **Drawing:** `PaperDoll2D` (Skeleton2D) draws into a transparent SubViewport of 512 × 512.
-- **In the world:** a `Sprite3D` billboard (fixed Y) shows it. It sits on the actor's feet, uses `pixel_size = 1/256`, is unshaded with an alpha scissor, and has a blob shadow decal.
+- **In the world:** a `Sprite3D` shows it. It turns to face the camera around a pivot at the actor's feet, so it stays parallel to the screen and the steep camera doesn't squash it. It uses `pixel_size = 1/256`, is unshaded and uses alpha discard. A blob shadow is to do.
 - **Wardrobe API:** it implements the WP-A.2c API under the name `EquipmentVisuals`: `set_piece`, `set_weapon`, `set_dye`, `list_*` and `visuals_changed`. The game's picker, wardrobe and save work unchanged.
-- **Switch:** `ActorVisual.renderer = "3d" | "paperdoll"`. The arena turns the paper doll on for the player when the spike assets exist.
+- **Switch:** `ActorVisual.use_paper_doll(art_root, weapons_root)`. The arena turns the paper doll on for the player when `res://assets/paperdoll/warrior/rig/s.json` exists.
 
 ## 9. Acceptance
 - **In the arena,** the warrior at tiers 10 and 100:
