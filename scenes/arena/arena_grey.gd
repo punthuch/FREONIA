@@ -234,6 +234,9 @@ func _ensure_equipment() -> void:
 	var eq: PlayerEquipment = PlayerEquipmentScript.new()
 	eq.name = "PlayerEquipment"
 	player.add_child(eq)
+	var rewards := ItemRewardBinder.new()     # C-06: clothes earned in play
+	rewards.name = "ItemRewards"
+	player.add_child(rewards)
 	var layer := get_node_or_null("MenuLayer")
 	if layer == null:
 		return

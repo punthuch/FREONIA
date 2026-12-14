@@ -582,3 +582,8 @@ WAI_KHRU_COOLDOWN,ไหว้ครูได้อีกใน %d วิ,Wai kh
 BUFF_KHWAN,ขวัญ +%d%% (%d วิ),Spirit +%d%% (%ds)
 BUFF_SAMADHI,สมาธิ +%d (%d วิ),Focus +%d poise (%ds)
 EFFECT_WAI_KHRU,ไหว้ครู,Wai khru
+ITEM_MUAY_SHORTS_KHRU,กางเกงมวยครู,Teacher's Muay Shorts
+ITEM_MOR_HOM_SHIRT,เสื้อม่อฮ่อม,Mor Hom Shirt
+ITEM_PHA_KHAO_MA_SHOULDER,ผ้าขาวม้าพาดบ่า,Pha Khao Ma Shoulder Cloth
+ITEM_HAND_WRAPS_KHRU,ผ้าพันมือครู,Teacher's Hand Wraps
+HUD_ITEM_GOT,ได้รับ: %s,Got: %s

@@ -146,6 +146,8 @@ func bind(eq: PlayerEquipment) -> void:
 	_bind_outfits(eq)
 	if not eq.equipment_changed.is_connected(_on_changed):
 		eq.equipment_changed.connect(_on_changed)
+	if eq.has_signal("owned_changed") and not eq.owned_changed.is_connected(_on_owned_changed):
+		eq.owned_changed.connect(_on_owned_changed)
 	if eq.wardrobe != null and not eq.wardrobe.changed.is_connected(_on_wardrobe):
 		eq.wardrobe.changed.connect(_on_wardrobe)
 	_refresh()
@@ -311,6 +313,17 @@ func clear_outfit(index: int) -> bool:
 	var ok := equipment.wardrobe.clear_outfit(index)
 	_refresh()
 	return ok
+
+
+## True when the Gear picker of `slot` offers `item_id` (C-06 tests).
+func offers(slot: StringName, item_id: StringName) -> bool:
+	return _values.has(slot) and (_values[slot] as Array).has(item_id)
+
+
+## C-06: a newly earned item appears in the pickers.
+func _on_owned_changed() -> void:
+	if equipment != null:
+		bind(equipment)
 
 
 func _on_changed(_slot: StringName, _value: StringName) -> void:

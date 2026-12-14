@@ -1,0 +1,10 @@
+{
+ "schema": "item_rewards@1",
+ "note": "C-06 drafts: M1 clothes earned in play. Items listed here are not in the starting bag; each is given once, worn at once, and kept in the save. on: defeat (enemy def id, instance ids match by prefix) or flag (quest flag set true). Looks reuse warrior tiers until the C-03 art pick.",
+ "rewards": [
+  {"on": "flag", "id": "learned_basic_muay", "item": "hand_wraps_khru"},
+  {"on": "defeat", "id": "soldier_spear", "item": "muay_shorts_khru"},
+  {"on": "defeat", "id": "wild_cock", "item": "mor_hom_shirt"},
+  {"on": "flag", "id": "cleared_rice_field", "item": "pha_khao_ma_shoulder"}
+ ]
+}
