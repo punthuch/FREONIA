@@ -55,6 +55,7 @@ func _async_main() -> void:
 		return
 
 	# Floating damage number must show CombatResolver result (not a scene-side formula).
+	# WP-2.10: critical and better add a "!" suffix; the number itself must still match.
 	await process_frame
 	var floater: Node = _find_floating_damage(arena)
 	if floater == null:
@@ -63,7 +64,7 @@ func _async_main() -> void:
 		return
 	var label: Label3D = floater.get_node_or_null("Label3D") as Label3D
 	# Compare to the event result (do not re-resolve: per-actor RNG has already advanced).
-	if label == null or label.text != str(first.result.damage):
+	if label == null or label.text.rstrip("!") != str(first.result.damage):
 		_fail(
 			"damage number '%s' != resolver result %d"
 			% [label.text if label != null else "<missing>", first.result.damage]

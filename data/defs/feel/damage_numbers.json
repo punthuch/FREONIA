@@ -1,0 +1,15 @@
+{
+  "schema":"feel@1",
+  "id":"damage_numbers",
+  "life_sec":0.9,
+  "rise_per_sec":1.6,
+  "quality":{
+    "miss":{"color":"#9aa0a6","size":36,"text_key":"HUD_MISS"},
+    "glancing":{"color":"#c8c8c8","size":38},
+    "normal":{"color":"#ffffff","size":48},
+    "critical":{"color":"#ffb020","size":60,"suffix":"!"},
+    "weak_point":{"color":"#ff6a3d","size":62,"suffix":"!"},
+    "perfect":{"color":"#ffe14d","size":72,"suffix":"!!"}
+  },
+  "parried":{"color":"#7fd7ff","size":44,"text_key":"HUD_PARRIED"}
+}

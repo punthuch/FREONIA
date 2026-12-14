@@ -63,3 +63,12 @@ RES_HUNTER_INSTINCT,สัญชาตญาณพราน,Hunter Instinct
 RES_SORCERER_MYSTIC,พลังมนตรา,Mystic Charge
 RES_SAGE_ESSENCE,พลังปราณ,Life Essence
 RES_ARTISAN_MECHANICAL,พลังกลไก,Mechanical Energy
+HUD_HP,พลังชีวิต,HP
+HUD_STA,พลังกาย,Stamina
+HUD_SLOT_LOCKED,ล็อก,Locked
+HUD_MISS,พลาด,Miss
+HUD_PARRIED,ปัดป้อง,Parried
+COMBO_MONKEY_SKY,วานรเหินฟ้า,Monkey Sky
+COMBO_TIGER_POUNCE,พยัคฆ์ตะครุบ,Tiger Pounce
+COMBO_NAGA_TAIL,หางนาคา,Naga Tail
+COMBO_ELEPHANT_QUAKE,คชสารสะเทือน,Elephant Quake
