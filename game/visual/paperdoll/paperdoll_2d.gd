@@ -459,6 +459,15 @@ func set_view(v: StringName, mirror: bool) -> void:
 	if not _rigs.has(v):
 		return
 	var changed := v != view or mirror != mirrored
+	if v != view and look_is_single_cape():
+		var old := sprite(view, &"cape", "cape_root")
+		var next := sprite(v, &"cape", "cape_root")
+		if old and next and old.has_node("Silk") and next.has_node("Silk"):
+			var source := old.get_node("Silk")
+			var target := next.get_node("Silk")
+			target.clock = source.clock
+			target.angles = source.angles.duplicate()
+			target.rates = source.rates.duplicate()
 	view = v
 	mirrored = mirror
 	if changed:
@@ -528,7 +537,11 @@ func _fit_link(link: String, end: Bone2D) -> void:
 
 
 func _p(key: String, fallback: float) -> float:
-	var c: Dictionary = _anims.get("clips", {}).get(String(clip), {})
+	var clips: Dictionary = _anims.get("clips", {})
+	if _tracking and clip in [&"walk", &"run", &"idle"]:
+		var base := float(_anims.get("defaults", {}).get(key, fallback))
+		return lerpf(float(clips.get("walk", {}).get(key, base)), float(clips.get("run", {}).get(key, base)), _run_mix)
+	var c: Dictionary = clips.get(String(clip), {})
 	return float(c.get(key, _anims.get("defaults", {}).get(key, fallback)))
 
 
@@ -618,23 +631,33 @@ func _plant_feet(bones: Dictionary) -> void:
 # Advance at a bounded cadence in play. A paused AnimationPlayer can still scrub poses.
 var _stride_phase := 0.0
 var _tracking := false
+var _motion := 0.0
+var _run_mix := 0.0
+var _weight := 1.0
 
 
 func _advance_stride(delta: float) -> void:
 	var model := get_node_or_null("../..") as PaperDollModel
-	if model == null or clip not in [&"walk", &"run"]:
+	var moving := clip in [&"walk", &"run"]
+	var player := model.get_node("AnimationPlayer") as AnimationPlayer if model else null
+	var scrub := delta <= 0.0 or (player != null and (not player.is_playing() or player.speed_scale == 0.0))
+	if scrub or (not moving and clip != &"idle") or (moving and speed <= 0.0 and not _tracking and player != null):
 		_tracking = false
+		_motion = 0.0
+		_weight = 1.0
 		_stride_phase = pose
 		return
-	var player := model.get_node("AnimationPlayer") as AnimationPlayer
-	var live := player.is_playing() and speed > 0.0 and player.speed_scale != 0.0
-	if live and _tracking:
-		_stride_phase = fposmod(_stride_phase + delta * _cadence(speed), 1.0)
-	elif live:
+	var live := moving and speed > 0.0
+	var fade := _p("start_time", 0.16) if live else _p("stop_time", 0.20)
+	_motion = move_toward(_motion, 1.0 if live else 0.0, delta / maxf(fade, 0.001))
+	_weight = smoothstep(0.0, 1.0, _motion)
+	if live and not _tracking:
 		_stride_phase = 0.0
-	else:
-		_stride_phase = pose
-	_tracking = live
+		_run_mix = float(clip == &"run")
+	_tracking = live or _motion > 0.0
+	if live:
+		_run_mix = move_toward(_run_mix, float(clip == &"run"), delta / maxf(_p("transition_time", 0.18), 0.001))
+		_stride_phase = fposmod(_stride_phase + delta * _cadence(speed), 1.0)
 
 
 func _cadence(mps: float) -> float:
@@ -655,8 +678,8 @@ func _step_leg(bones: Dictionary, suffix: String, phase: float, forward: Vector2
 	var stride := _p("stride", 132.0)
 	var u := maxf(0.0, (phase - support) / (1.0 - support))
 	# Cubic return matches the ground velocity at toe-off and touchdown.
-	var travel := stride * (support * 0.5 - phase + smoothstep(0.0, 1.0, u))
-	var lift := _p("clearance", 16.0) * pow(sin(PI * u), 2.0)
+	var travel := _weight * stride * (support * 0.5 - phase + smoothstep(0.0, 1.0, u))
+	var lift := _weight * _p("clearance", 16.0) * pow(sin(PI * u), 2.0)
 	var origin := skel.to_local(thigh.global_position)
 	var rest: Vector2 = rig.joints["foot" + suffix]
 	var end := rest + forward * travel - Vector2(0, lift)
@@ -665,33 +688,40 @@ func _step_leg(bones: Dictionary, suffix: String, phase: float, forward: Vector2
 	var b := foot.rest.origin.y
 	var length := maxf(span.length(), 0.001)
 	var along := (a*a - b*b + length*length) / (2.0 * length)
-	var bend := sqrt(maxf(0.0, a*a - along*along))
+	# Smooth the fully extended knee instead of snapping into a straight leg.
+	var bend_sq := a*a - along*along
+	var softness := pow(_p("knee_softness", 5.0), 2.0)
+	var bend := sqrt(maxf(0.0, 0.5 * (bend_sq + sqrt(bend_sq*bend_sq + softness*softness))))
 	var knee := origin.lerp(end, along / length)
 	knee += (forward * span.y - Vector2.DOWN * span.x) * (bend / length)
+	var rest_knee: Vector2 = rig.joints["shin" + suffix]
+	knee = rest_knee.lerp(knee, _weight)
 	var hip: Bone2D = bones.hips
 	thigh.rotation = shin.rest.origin.angle_to(knee - origin) - hip.rotation
 	shin.position = (knee - origin).rotated(-thigh.rotation - hip.rotation)
 	var calf := foot.rest.origin.angle_to(end - knee)
 	shin.rotation = calf - thigh.rotation - hip.rotation
 	foot.position = (end - knee).rotated(-calf)
-	foot.rotation = -calf + deg_to_rad(_p("toe_roll", 14.0) * forward.x * sin(TAU * u))
+	foot.rotation = -calf + deg_to_rad(_weight * _p("toe_roll", 14.0) * forward.x * sin(TAU * u) * sin(PI * u))
 
 
 func _gait(bones: Dictionary) -> void:
-	var cycle := _stride_phase * TAU
+	# Mirroring swaps the anatomical legs, never the clock.
+	var local_phase := fposmod(_stride_phase + (0.5 if mirrored else 0.0), 1.0)
+	var cycle := local_phase * TAU
 	var swing := cos(cycle)
 	var side := 1.0 if view == &"e" else (0.0 if view in [&"s", &"n"] else sqrt(0.5))
 	var depth := 1.0 if view in [&"s", &"se"] else -1.0
 	var forward := Vector2(side, depth * sqrt(1.0 - side*side) * _p("depth", 0.36))
-	var twist := _p("twist", 1.5) * swing
+	var twist := _weight * _p("twist", 1.5) * swing
 	var drop := _p("compression", 9.0) - _p("bob", 6.0) * pow(sin(cycle), 2.0)
-	_move(bones, "hips", Vector2.DOWN * drop)
+	_move(bones, "hips", Vector2.DOWN * drop * _weight)
 	_rot(bones, "hips", twist)
 	_rot(bones, "torso", -2.0 * twist)
 	_rot(bones, "head", twist)
-	_step_leg(bones, "_l", _stride_phase, forward)
-	_step_leg(bones, "_r", fposmod(_stride_phase + 0.5, 1.0), forward)
-	var arm := _p("arm_swing", 18.0) * cos(cycle - 0.15)
+	_step_leg(bones, "_l", local_phase, forward)
+	_step_leg(bones, "_r", fposmod(local_phase + 0.5, 1.0), forward)
+	var arm := _weight * _p("arm_swing", 18.0) * cos(cycle - 0.15)
 	_rot(bones, "upper_arm_l", arm * (0.25 + 0.75 * side))
 	_rot(bones, "upper_arm_r", -arm * (0.25 + 0.75 * side))
 
@@ -709,7 +739,9 @@ func _pose(bones: Dictionary) -> void:
 		&"dodge":
 			_dodge(bones, side)
 		_:
-			var b := sin(_time * TAU / _p("idle_period", 2.0))
+			if _tracking:
+				_gait(bones)
+			var b := (1.0 - _weight if _tracking else 1.0) * sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
 	# The three overlapping panels share one canvas. Rotate around the collar
 	# so their common borders stay registered throughout the stride.

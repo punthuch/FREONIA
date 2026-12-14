@@ -220,7 +220,7 @@ func _run() -> void:
 					var ankle: Bone2D = rig.bones["foot" + suffix]
 					var at := skeleton.to_local(ankle.global_position)
 					var rest: Vector2 = rig.joints["foot" + suffix]
-					var phase := fposmod(doll.pose + (0.5 if suffix == "_r" else 0.0), 1.0)
+					var phase := fposmod(doll.pose + (0.5 if (suffix == "_r") != doll.mirrored else 0.0), 1.0)
 					# The floor projects along the direction of travel in oblique views.
 					var support := doll._p("support", 0.54)
 					var u := clampf((phase - support) / (1.0 - support), 0.0, 1.0)

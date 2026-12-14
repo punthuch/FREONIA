@@ -2,6 +2,7 @@
  "schema": "paperdoll_anim@1",
  "note": "WP-A.2s drafts: procedural pose amplitudes (degrees, pixels, seconds).",
  "defaults": {
+  "start_time": 0.16, "stop_time": 0.20, "transition_time": 0.18, "knee_softness": 5.0,
   "cadence": 1.1, "reference_speed": 4.0, "stride": 132, "support": 0.54, "clearance": 16, "compression": 9, "depth": 0.36, "twist": 1.5, "toe_roll": 14,
   "arm_swing": 18,
   "bob": 6,
