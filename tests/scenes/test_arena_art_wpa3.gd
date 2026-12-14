@@ -23,7 +23,15 @@ func _run() -> void:
 		_check(mi != null and mi.mesh == null, path + ": grey mesh hidden")
 		var model := arena.get_node_or_null(path + "/MeshInstance3D/Visual/Model") as Node3D
 		_check(model != null, path + ": model instanced")
-		if model != null:
+		if model is PaperDollModel:
+			_check(path == "Player" and model.sprite.texture != null and model.doll.views().size() == 5, "warrior billboard and rigs")
+			for view in model.doll.views():
+				var head: Sprite2D = model.doll.sprite(view, &"body", "head")
+				if head:
+					var pos := head.global_position
+					_check(absf(pos.x - 256.0) < 8 and absf(pos.y - 266.0) < 8, "head joint in canvas " + String(view) + str(pos))
+				_check(head != null and head.texture != null and head.texture.get_size() == Vector2(512,512), "head in " + String(view))
+		elif model != null:
 			_check(not model.find_children("*", "MeshInstance3D", true, false).is_empty(), path + ": model has meshes")
 	_check(arena.get_node_or_null("Floor/MeshInstance3D/Visual/Model").name == &"Model", "instance renamed")
 

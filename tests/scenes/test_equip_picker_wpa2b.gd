@@ -67,7 +67,18 @@ func _run() -> void:
 	_check(eq.equipped(&"top") == &"warrior_50_top" and eq.equipped(&"cape") == &"warrior_90_cape", "mixed tiers worn")
 	_check(eq.equipped(&"feet") == &"warrior_10_feet", "other pieces stay")
 	_check(attrs.effective("END") == end_before + 2, "top 50 stats through Inventory")
-	if fake != null:
+	if model is PaperDollModel:
+		_check(panel.choose(&"cape", &"warrior_100_cape"), "choose an illustrated cape")
+		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_100", "mixed drawn pieces")
+		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(&"bottom") == &"warrior_10", "independent sword")
+		for view in model.doll.views():
+			for pair in [["top","chest"],["bottom","hips"],["cape","cape_2"],["weapon","hand_r"]]:
+				var layer: Sprite2D = model.doll.sprite(view, pair[0], pair[1])
+				_check(layer != null and layer.visible and layer.texture != null, "visible " + str(pair) + str(view))
+		_check(fake.set_dye(&"top", &"primary", Color.CYAN), "dye illustrated outfit")
+		var chest: Sprite2D = model.doll.sprite(&"s", &"top", "chest")
+		_check(chest.material.get_shader_parameter("has_mask") and chest.material.get_shader_parameter("primary") == Color.CYAN, "active dye mask")
+	elif fake != null:
 		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_90", "visuals per piece")
 		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(eq.visual_slot(&"shins")) == &"warrior_10", "weapon independent of gear")
 	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")

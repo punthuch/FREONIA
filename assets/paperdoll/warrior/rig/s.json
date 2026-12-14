@@ -1,13 +1,13 @@
 {
   "schema": "paperdoll_rig@1",
+  "root": {
+    "pos": [
+      256,
+      480
+    ]
+  },
   "view": "s",
   "bones": {
-    "root": {
-      "pos": [
-        256,
-        480
-      ]
-    },
     "hips": {
       "parent": "root",
       "pos": [
@@ -82,7 +82,7 @@
       "parent": "forearm_r",
       "pos": [
         191,
-        366
+        370
       ]
     },
     "thigh_r": {
@@ -124,7 +124,7 @@
       "parent": "forearm_l",
       "pos": [
         321,
-        366
+        370
       ]
     },
     "thigh_l": {
@@ -154,7 +154,7 @@
       "bone": "hand_r",
       "pos": [
         191,
-        366
+        370
       ],
       "rot_deg": 0
     },
@@ -162,7 +162,7 @@
       "bone": "hand_l",
       "pos": [
         321,
-        366
+        370
       ],
       "rot_deg": 0
     },
