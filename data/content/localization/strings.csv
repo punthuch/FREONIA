@@ -519,3 +519,16 @@ CUT_INTRO_4,(ร่าง) บทนำ ฉากที่ 4: รอบทพู
 CUT_END_1,(ร่าง) ตอนจบ ฉากที่ 1: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 1: line awaiting owner approval
 CUT_END_2,(ร่าง) ตอนจบ ฉากที่ 2: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 2: line awaiting owner approval
 CUT_SKIP,ข้าม (กดค้าง),Skip (hold)
+GLOSS_MUAY_THAI,ศิลปะการต่อสู้ของไทยที่ใช้หมัด เท้า เข่า และศอก,"Thai martial art using fists, feet, knees and elbows"
+GLOSS_WAI_KHRU,การรำเพื่อแสดงความเคารพครูก่อนขึ้นชก,A dance paying respect to one's teachers before a bout
+GLOSS_PHA_PRAJIAD,ผ้าผูกต้นแขนของนักมวย เชื่อว่าเป็นเครื่องรางคุ้มครอง,"Cloth band tied on a boxer's upper arm, worn as a charm"
+GLOSS_MONGKHON,เครื่องสวมศีรษะของนักมวยที่ครูมอบให้ เป็นสิริมงคล,Sacred headband a teacher places on a boxer for good fortune
+GLOSS_NANG_YAI,การแสดงเงาด้วยแผ่นหนังฉลุขนาดใหญ่ของไทย,Thai shadow play with large carved leather panels
+GLOSS_THUNG,ทุ่งนาที่ข้าวสุกเป็นสีทอง,Rice fields golden with ripe grain
+GLOSS_KAI_CHON,ไก่พันธุ์ที่เลี้ยงไว้ประลองกัน มีเดือยแหลม,"Gamecock bred for fighting, with sharp spurs"
+GLOSS_PHI_HUA_RAI,ผีในความเชื่อพื้นบ้านที่อยู่ตามขอบทุ่งนา,Folk spirit said to dwell at the edges of the rice fields
+GLOSS_KHWAI,ควายเป็นสัตว์คู่ทุ่งนาไทย ใช้ไถนามาแต่โบราณ,"Water buffalo, the long-time partner of Thai rice farming"
+GLOSS_TITLE,สมุดข่อย,Khoi book (glossary)
+GLOSS_NEW,คำใหม่ในสมุดข่อย,New word in the khoi book
+GLOSS_EMPTY,ยังไม่พบคำใหม่,No words found yet
+GLOSS_HINT,กด J เพื่อปิด,Press J to close

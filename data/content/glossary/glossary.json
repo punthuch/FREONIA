@@ -1,0 +1,15 @@
+{
+ "schema": "glossary@1",
+ "note": "WP-V.12 สมุดข่อย (docs/17 §8). Thai words the M1 showcase shows, with RTGS romanization and a one-line meaning key. Meanings are everyday Thai culture, not game lore. seen_in: showcase steps that reveal the word on entry; enemies: actor kinds that reveal it when met. CLOUD owns this list; LOCAL owns the UI.",
+ "entries": [
+  {"id": "muay_thai", "th": "มวยไทย", "rtgs": "muai thai", "meaning_key": "GLOSS_MUAY_THAI", "seen_in": ["camp"]},
+  {"id": "wai_khru", "th": "ไหว้ครู", "rtgs": "wai khru", "meaning_key": "GLOSS_WAI_KHRU", "seen_in": ["camp"]},
+  {"id": "pha_prajiad", "th": "ผ้าประเจียด", "rtgs": "pha prachiat", "meaning_key": "GLOSS_PHA_PRAJIAD", "seen_in": ["camp"]},
+  {"id": "mongkhon", "th": "มงคล", "rtgs": "mongkhon", "meaning_key": "GLOSS_MONGKHON", "seen_in": ["camp"]},
+  {"id": "nang_yai", "th": "หนังใหญ่", "rtgs": "nang yai", "meaning_key": "GLOSS_NANG_YAI", "seen_in": ["intro"]},
+  {"id": "thung", "th": "ทุ่งรวงทอง", "rtgs": "thung ruang thong", "meaning_key": "GLOSS_THUNG", "seen_in": ["field"]},
+  {"id": "kai_chon", "th": "ไก่ชน", "rtgs": "kai chon", "meaning_key": "GLOSS_KAI_CHON", "enemies": ["wild_cock"]},
+  {"id": "phi_hua_rai", "th": "ผีหัวไร่ปลายนา", "rtgs": "phi hua rai plai na", "meaning_key": "GLOSS_PHI_HUA_RAI", "enemies": ["field_ghost"]},
+  {"id": "khwai", "th": "ควาย", "rtgs": "khwai", "meaning_key": "GLOSS_KHWAI", "enemies": ["boss_chain_buffalo"]}
+ ]
+}
