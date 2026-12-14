@@ -5,6 +5,15 @@ func read_png(path:String)->Image:
  if image.load_png_from_buffer(FileAccess.get_file_as_bytes(path))!=OK: return null
  return image
 
+func valid_grip_joint(joint:Variant)->bool:
+ if not joint is Dictionary: return false
+ var pos:Variant=joint.get("pos")
+ if not pos is Array or pos.size()!=2: return false
+ for value:Variant in pos:
+  if not (value is float or value is int): return false
+  if not is_finite(float(value)) or value<0 or value>=512: return false
+ return true
+
 func _initialize()->void:
  # Optional smoke check for a new class: -- hunter bow_short
  var args:=OS.get_cmdline_user_args()
@@ -39,14 +48,15 @@ func _initialize()->void:
    if flip and v in ["s","n"]: continue
    var facing:String={"se":"sw","e":"w","ne":"nw"}[v] if flip else v
    var hand:String="hand_l" if flip else "hand_r"
-   var xy:Variant=rig.bones.get(hand,{}).get("pos")
-   if not (xy is Array and xy.size()==2 and Rect2(0,0,512,512).has_point(Vector2(xy[0],xy[1]))):
+   var joint:Variant=rig.bones.get(hand)
+   if not valid_grip_joint(joint):
     push_error("Invalid joint "+hand+" in "+path)
     errors+=1
     continue
+   var xy:Array=joint.pos
    grips+=1
    var carried:=read_png(root_path+"weapons/"+weapon+"/"+facing+".png")
-   if carried==null or carried.get_size()!=Vector2i(512,512) or carried.get_pixel(xy[0],xy[1]).a<0.5:
+   if carried==null or carried.get_size()!=Vector2i(512,512) or carried.get_pixel(int(xy[0]),int(xy[1])).a<0.5:
     push_error("missing grip "+facing)
     errors+=1
   for file in files:
