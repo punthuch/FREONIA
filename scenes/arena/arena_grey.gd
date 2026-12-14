@@ -10,6 +10,11 @@ const QuestDirectorScript := preload("res://game/quest/quest_director.gd")
 const NpcScript := preload("res://game/npc/npc.gd")
 ## WP-3.9: where the warrior teacher stands in the arena (corner, clear of the enemies).
 const TEACHER_POSITION := Vector3(-6.0, 1.0, -6.0)
+const ClassResourceBinderScript := preload("res://game/combat_nodes/class_resource_binder.gd")
+## WP-4.1 greybox: which class resource the player carries ("" = none, the warrior's own
+## FightingSpirit is not on main yet). F6 cycles through them during a playtest.
+@export var player_class_resource: String = ""
+const CLASS_RESOURCE_CYCLE: Array[String] = ["", "hunter_instinct", "sorcerer_mystic", "sage_essence", "artisan_mechanical"]
 const CombatHudScript := preload("res://ui/hud/combat_hud.gd")
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 const InputRouterScript := preload("res://game/input/input_router.gd")
@@ -44,6 +49,7 @@ func _ready() -> void:
 	_ensure_debug_overlay()
 	_ensure_hud()
 	_ensure_quest_director()
+	_ensure_class_resource()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -136,6 +142,33 @@ func _ensure_teacher() -> void:
 	npc.add_child(mesh)
 	add_child(npc)
 	npc.global_position = TEACHER_POSITION
+
+
+func _ensure_class_resource() -> void:
+	if player == null or player.get_node_or_null("ClassResource") != null:
+		return
+	var binder := ClassResourceBinderScript.new()
+	binder.name = "ClassResource"
+	binder.set("resource_id", player_class_resource)
+	player.add_child(binder)
+
+
+## Debug (greybox playtest): F6 switches the player's class resource so its HUD bar and gains
+## can be tried. Returns the new resource id.
+func cycle_class_resource() -> String:
+	var binder := player.get_node_or_null("ClassResource") if player != null else null
+	if binder == null:
+		return ""
+	var at := CLASS_RESOURCE_CYCLE.find(String(binder.get("resource_id")))
+	var next := CLASS_RESOURCE_CYCLE[(at + 1) % CLASS_RESOURCE_CYCLE.size()]
+	binder.call("bind", next)
+	return next
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F6:
+		cycle_class_resource()
+		get_viewport().set_input_as_handled()
 
 
 func _ensure_quest_director() -> void:

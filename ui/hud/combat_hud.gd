@@ -8,6 +8,7 @@ extends CanvasLayer
 const LOADOUT_PATH := "res://data/defs/loadout/warrior_loadout.json"
 const ACTIONS_DIR := "res://data/defs/actions"
 const COMBOS_DIR := "res://data/defs/combos"
+const CLASS_RES_DIR := "res://data/defs/class_resources"
 const TRAIL_LENGTH := 4
 const TRAIL_FADE_SEC := 1.5
 const COMBO_SHOW_SEC := 1.4
@@ -21,6 +22,8 @@ var _slots := {}           # slot index -> {"panel": PanelContainer, "label": La
 var _unlocked := {}        # slot index -> true
 var _families := {}        # action id -> family
 var _combo_labels := {}    # combo id -> label key
+var _class_res_keys := {}  # class resource res id -> label key (WP-4.1)
+var _column: VBoxContainer
 var _trail: Array[StringName] = []
 var _trail_age: float = 0.0
 var _trail_box: HBoxContainer
@@ -79,9 +82,17 @@ func combo_text() -> String:
 # --- bus handlers ---
 
 func _on_resource_changed(actor: StringName, res: StringName, current: int, maximum: int) -> void:
-	if actor != actor_id or not _bars.has(res):
+	if actor != actor_id:
 		return
+	if not _bars.has(res):
+		if not _class_res_keys.has(res) or maximum <= 0:
+			return
+		# A class resource bar appears the first time its value is published (WP-4.1).
+		var bar_box := _make_bar(res, _class_res_keys[res], Color(0.35, 0.75, 0.95))
+		_column.add_child(bar_box)
+		_column.move_child(bar_box, _column.get_node("Slots").get_index())
 	var row: Dictionary = _bars[res]
+	(row.bar as ProgressBar).get_parent().visible = maximum > 0
 	var bar: ProgressBar = row.bar
 	bar.max_value = maxi(1, maximum)
 	bar.value = current
@@ -128,6 +139,7 @@ func _build() -> void:
 	root.add_theme_constant_override("margin_bottom", 16)
 	add_child(root)
 	var column := VBoxContainer.new()
+	_column = column
 	column.add_theme_constant_override("separation", 6)
 	root.add_child(column)
 
@@ -225,6 +237,9 @@ func _load_static_data() -> void:
 	for row in _read_dir(ACTIONS_DIR):
 		if row.has("id") and row.has("family"):
 			_families[StringName(row.id)] = StringName(row.family)
+	for row in _read_dir(CLASS_RES_DIR):
+		if row.has("res") and row.has("label_key"):
+			_class_res_keys[StringName(row.res)] = String(row.label_key)
 	for row in _read_dir(COMBOS_DIR):
 		if row.has("id") and row.has("label_key"):
 			_combo_labels[StringName(row.id)] = String(row.label_key)
