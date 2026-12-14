@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"fowl_peck","family":"atk_a","weapon":"beast_talon",
+ "windup":0.20,"active":0.10,"recovery":0.30,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":4,"hitbox":{"shape":"box","size":[0.6,0.8,0.9],"offset":[0,0.5,0.6]}}

@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"fowl_spur_leap","family":"atk_b","weapon":"beast_talon",
+ "windup":0.45,"active":0.20,"recovery":0.50,
+ "cancel_into":[],"tags":["attack","leap"],
+ "cost":{},"poise_damage":10,"hitbox":{"shape":"box","size":[0.9,1,1.6],"offset":[0,0.7,1.1]}}

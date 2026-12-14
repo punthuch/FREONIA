@@ -79,3 +79,27 @@ ITEM_HAND_WRAPS_BASIC,ผ้าพันมือ,Hand Wraps
 ITEM_HAND_WRAPS_REINFORCED,ผ้าพันมือเสริมแรง,Reinforced Hand Wraps
 ITEM_POTION_HEAL_SMALL,ยาสมุนไพรขนาดเล็ก,Small Herbal Remedy
 SKILL_CROCODILE_TAIL,จระเข้ฟาดหาง,Crocodile Tail
+ENEMY_CHAINED_JUNGLE_FOWL,ไก่ป่าคลั่งโซ่,Chain-Maddened Jungle Fowl
+ENEMY_FIELD_EDGE_SPIRIT,ผีหัวไร่ปลายนา,Field-Edge Spirit
+GLOSS_MUAY_THAI,ศิลปะการต่อสู้ของไทย ใช้หมัด เท้า เข่า ศอก,"Thailand's martial art of fists, feet, knees and elbows, the ""art of eight limbs""."
+GLOSS_WAI_KHRU,พิธีแสดงความเคารพครูก่อนเรียนหรือก่อนชก นักมวยรำไหว้ครูก่อนขึ้นสู้,A ritual of respect for one's teachers. Fighters perform a slow dance (ram muay) before a bout.
+GLOSS_KHRU,ครู ผู้สอนวิชา ได้รับความเคารพสูงในวัฒนธรรมไทย,Teacher. Teachers are deeply respected in Thai culture.
+GLOSS_MONGKHON,มงคลสวมศีรษะนักมวย เชื่อว่าคุ้มครองและเตือนถึงครูและค่าย,"A sacred headband worn by fighters, blessed by the teacher, a reminder of their gym."
+GLOSS_PRAJIAD,ผ้าผูกต้นแขนของนักมวย เป็นเครื่องรางและความภูมิใจ,Cloth armbands worn by fighters as charms and a mark of pride.
+GLOSS_PHA_KHAO_MA,ผ้าลายตารางอเนกประสงค์ ใช้คาดเอว โพกหัว เช็ดตัว หรือนุ่ง,"A checked all-purpose cloth: a belt, a head wrap, a towel or a sarong."
+GLOSS_CHONG_KRABEN,ผ้านุ่งแบบพันแล้วม้วนลอดหว่างขาเหน็บไว้ด้านหลัง,"A wrapped cloth worn as trousers, rolled between the legs and tucked in at the back."
+GLOSS_PHA_SIN,ผ้านุ่งแบบกระโปรงทรงกระบอก ลวดลายต่างกันไปตามท้องถิ่น,A tube skirt; each region weaves its own patterns.
+GLOSS_RUEAN_THAI,บ้านไม้ใต้ถุนสูง หลังคาจั่วชัน เหมาะกับน้ำหลากและอากาศร้อน,"A wooden house on stilts with a steep roof, built for floods and heat."
+GLOSS_TALAT_NAM,ตลาดบนคลอง พ่อค้าแม่ค้าขายของจากเรือ,A floating market: traders sell from boats on the canals.
+GLOSS_TALAT_NAT,ตลาดที่นัดกันมาขายเป็นวัน ตลาดกลางคืนมีไฟประดับและของกินมากมาย,A pop-up market on set days; night markets glow with lights and street food.
+GLOSS_SALA,อาคารโล่งมีหลังคา ไว้พักและพบปะ มักอยู่ริมทางหรือริมน้ำ,"An open pavilion for rest and meeting, often by a road or the water."
+GLOSS_KHAO_NIAO_MAMUANG,ข้าวเหนียวมูนราดกะทิกับมะม่วงสุก ของหวานยอดนิยม,"Sweet sticky rice with coconut cream and ripe mango, a favourite dessert."
+GLOSS_NANG_YAI,การแสดงเงาด้วยตัวหนังขนาดใหญ่ที่ฉลุลวดลาย เชิดหน้าจอผ้าที่มีไฟส่อง,Shadow theatre with large carved leather figures danced before a lit cloth screen.
+GLOSS_PI_CHAWA,ปี่เสียงแหลม เป็นเสียงนำในวงดนตรีประกอบการชกมวย,A shrill reed pipe that leads the music played during a muay thai bout.
+GLOSS_KLONG_KHAEK,กลองสองหน้าคู่หนึ่ง ตีจังหวะเร่งเร้าในการชกมวย,A pair of two-headed drums that drive the rhythm of a fight.
+GLOSS_CHING,เครื่องตีโลหะคู่เล็ก ให้จังหวะ ฉิ่ง-ฉับ,"A pair of small metal cymbals that keep time: ching, chap."
+GLOSS_KANOK,ลายไทยรูปเปลวไฟ เป็นลายพื้นฐานของศิลปะไทย,"A flame-shaped motif, the root pattern of Thai ornament."
+GLOSS_KWAI_PA,ควายที่อยู่ในป่าและทุ่ง แข็งแรงและดุ,"Wild water buffalo, strong and fierce."
+GLOSS_PHI_HUA_RAI_PLAI_NA,ภูตที่เชื่อว่าสิงอยู่ตามขอบไร่ขอบนา,Spirits believed to dwell at the edges of farms and rice fields.
+GLOSS_BAN_SAM_PHRAENG,หมู่บ้านเริ่มต้นในทุ่งรวงทอง ที่ตั้งตลาดน้ำ ค่ายมวย และศาลาห้าศาสตร์,"The starting village on the Golden Rice Plain, with its floating market, boxing camp and Pavilion of Five Arts."
+GLOSS_SANIM_SO,คราบอาคมพันธนาการที่ลามออกจากผนึกเก่า ทำให้สัตว์และภูตคลั่ง,"Chain rust: residue of binding sorcery leaking from old seals, driving beasts and spirits mad."

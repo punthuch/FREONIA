@@ -1,0 +1,159 @@
+{
+ "schema": "glossary@1",
+ "entries": [
+  {
+   "id": "muay_thai",
+   "thai": "มวยไทย",
+   "rtgs": "muay thai",
+   "category": "martial",
+   "meaning_key": "GLOSS_MUAY_THAI"
+  },
+  {
+   "id": "wai_khru",
+   "thai": "ไหว้ครู",
+   "rtgs": "wai khru",
+   "category": "ritual",
+   "meaning_key": "GLOSS_WAI_KHRU"
+  },
+  {
+   "id": "khru",
+   "thai": "ครู",
+   "rtgs": "khru",
+   "category": "people",
+   "meaning_key": "GLOSS_KHRU"
+  },
+  {
+   "id": "mongkhon",
+   "thai": "มงคล",
+   "rtgs": "mongkhon",
+   "category": "clothing",
+   "meaning_key": "GLOSS_MONGKHON"
+  },
+  {
+   "id": "prajiad",
+   "thai": "ประเจียด",
+   "rtgs": "prajiad",
+   "category": "clothing",
+   "meaning_key": "GLOSS_PRAJIAD"
+  },
+  {
+   "id": "pha_khao_ma",
+   "thai": "ผ้าขาวม้า",
+   "rtgs": "pha khao ma",
+   "category": "clothing",
+   "meaning_key": "GLOSS_PHA_KHAO_MA"
+  },
+  {
+   "id": "chong_kraben",
+   "thai": "โจงกระเบน",
+   "rtgs": "chong kraben",
+   "category": "clothing",
+   "meaning_key": "GLOSS_CHONG_KRABEN"
+  },
+  {
+   "id": "pha_sin",
+   "thai": "ผ้าซิ่น",
+   "rtgs": "pha sin",
+   "category": "clothing",
+   "meaning_key": "GLOSS_PHA_SIN"
+  },
+  {
+   "id": "ruean_thai",
+   "thai": "เรือนไทย",
+   "rtgs": "ruean thai",
+   "category": "place",
+   "meaning_key": "GLOSS_RUEAN_THAI"
+  },
+  {
+   "id": "talat_nam",
+   "thai": "ตลาดน้ำ",
+   "rtgs": "talat nam",
+   "category": "place",
+   "meaning_key": "GLOSS_TALAT_NAM"
+  },
+  {
+   "id": "talat_nat",
+   "thai": "ตลาดนัด",
+   "rtgs": "talat nat",
+   "category": "place",
+   "meaning_key": "GLOSS_TALAT_NAT"
+  },
+  {
+   "id": "sala",
+   "thai": "ศาลา",
+   "rtgs": "sala",
+   "category": "place",
+   "meaning_key": "GLOSS_SALA"
+  },
+  {
+   "id": "khao_niao_mamuang",
+   "thai": "ข้าวเหนียวมะม่วง",
+   "rtgs": "khao niao mamuang",
+   "category": "food",
+   "meaning_key": "GLOSS_KHAO_NIAO_MAMUANG"
+  },
+  {
+   "id": "nang_yai",
+   "thai": "หนังใหญ่",
+   "rtgs": "nang yai",
+   "category": "art",
+   "meaning_key": "GLOSS_NANG_YAI"
+  },
+  {
+   "id": "pi_chawa",
+   "thai": "ปี่ชวา",
+   "rtgs": "pi chawa",
+   "category": "music",
+   "meaning_key": "GLOSS_PI_CHAWA"
+  },
+  {
+   "id": "klong_khaek",
+   "thai": "กลองแขก",
+   "rtgs": "klong khaek",
+   "category": "music",
+   "meaning_key": "GLOSS_KLONG_KHAEK"
+  },
+  {
+   "id": "ching",
+   "thai": "ฉิ่ง",
+   "rtgs": "ching",
+   "category": "music",
+   "meaning_key": "GLOSS_CHING"
+  },
+  {
+   "id": "kanok",
+   "thai": "กนก",
+   "rtgs": "kanok",
+   "category": "art",
+   "meaning_key": "GLOSS_KANOK"
+  },
+  {
+   "id": "kwai_pa",
+   "thai": "ควายป่า",
+   "rtgs": "khwai pa",
+   "category": "creature",
+   "meaning_key": "GLOSS_KWAI_PA"
+  },
+  {
+   "id": "phi_hua_rai_plai_na",
+   "thai": "ผีหัวไร่ปลายนา",
+   "rtgs": "phi hua rai plai na",
+   "category": "creature",
+   "meaning_key": "GLOSS_PHI_HUA_RAI_PLAI_NA"
+  },
+  {
+   "id": "ban_sam_phraeng",
+   "thai": "บ้านสามแพร่ง",
+   "rtgs": "ban sam phraeng",
+   "category": "place",
+   "meaning_key": "GLOSS_BAN_SAM_PHRAENG"
+  },
+  {
+   "id": "sanim_so",
+   "thai": "สนิมโซ่",
+   "rtgs": "sanim so",
+   "category": "lore",
+   "meaning_key": "GLOSS_SANIM_SO"
+  }
+ ]
+}

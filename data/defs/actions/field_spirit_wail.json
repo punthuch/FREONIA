@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"field_spirit_wail","family":"atk_b","weapon":"spirit_touch",
+ "windup":0.90,"active":0.30,"recovery":0.70,
+ "cancel_into":[],"tags":["attack","area"],
+ "cost":{},"poise_damage":18,"hitbox":{"shape":"box","size":[3.5,1.5,3.5],"offset":[0,1,0]}}
