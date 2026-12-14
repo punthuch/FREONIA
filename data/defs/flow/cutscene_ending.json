@@ -1,0 +1,9 @@
+{
+ "schema": "cutscene@1",
+ "id": "cutscene_ending",
+ "note": "WP-V.10 placeholder staging for the ending (docs/17 §9 step 9). Real lines wait for the owner.",
+ "panels": [
+  {"sec": 6, "sub_key": "CUT_END_1", "figures": [{"shape": "buffalo", "at": [640, 440], "scale": 1.3, "sway": 1}, {"shape": "chain_broken", "at": [760, 470], "scale": 1.0, "sway": 0}]},
+  {"sec": 6, "sub_key": "CUT_END_2", "figures": [{"shape": "person", "at": [520, 430], "scale": 1.2, "sway": 2}, {"shape": "buffalo", "at": [820, 450], "scale": 1.0, "sway": 1}]}
+ ]
+}

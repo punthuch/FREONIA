@@ -1,0 +1,11 @@
+{
+ "schema": "cutscene@1",
+ "id": "cutscene_intro",
+ "note": "WP-V.10 placeholder timing and staging for the shadow-puppet intro (docs/17 D-3: 60-90 s, only what docs/07 and 08 already say). The real lines wait for the owner; the subtitle keys hold placeholders until then.",
+ "panels": [
+  {"sec": 6, "sub_key": "CUT_INTRO_1", "figures": [{"shape": "chain", "at": [640, 300], "scale": 1.6, "sway": 4}]},
+  {"sec": 7, "sub_key": "CUT_INTRO_2", "figures": [{"shape": "person", "at": [480, 420], "scale": 1.2, "sway": 3}, {"shape": "chain", "at": [800, 360], "scale": 1.0, "sway": 6}]},
+  {"sec": 7, "sub_key": "CUT_INTRO_3", "figures": [{"shape": "buffalo", "at": [640, 440], "scale": 1.3, "sway": 2}, {"shape": "chain", "at": [700, 330], "scale": 0.8, "sway": 8}]},
+  {"sec": 6, "sub_key": "CUT_INTRO_4", "figures": [{"shape": "person", "at": [640, 420], "scale": 1.5, "sway": 2}]}
+ ]
+}

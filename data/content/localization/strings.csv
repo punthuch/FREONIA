@@ -512,3 +512,10 @@ BOSS_CHAIN_BUFFALO_FREED,โซ่ขาดแล้ว ควายป่าก
 ENEMY_WILD_COCK,ไก่ชนป่า,Wild fighting cock
 ENEMY_FIELD_GHOST,ผีหัวไร่ปลายนา,Field-edge ghost
 FLOW_FIELD_GOAL,ปราบศัตรูในทุ่ง %d/%d,Defeat field foes %d/%d
+CUT_INTRO_1,(ร่าง) บทนำ ฉากที่ 1: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 1: line awaiting owner approval
+CUT_INTRO_2,(ร่าง) บทนำ ฉากที่ 2: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 2: line awaiting owner approval
+CUT_INTRO_3,(ร่าง) บทนำ ฉากที่ 3: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 3: line awaiting owner approval
+CUT_INTRO_4,(ร่าง) บทนำ ฉากที่ 4: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 4: line awaiting owner approval
+CUT_END_1,(ร่าง) ตอนจบ ฉากที่ 1: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 1: line awaiting owner approval
+CUT_END_2,(ร่าง) ตอนจบ ฉากที่ 2: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 2: line awaiting owner approval
+CUT_SKIP,ข้าม (กดค้าง),Skip (hold)

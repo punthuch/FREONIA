@@ -39,9 +39,8 @@ func _run() -> void:
 	# Start walks the stand-ins with Continue.
 	(menu.find_child("Start", true, false) as Button).pressed.emit()
 	await _settle()
-	_check(flow.current == &"intro" and current_scene.scene_file_path == "res://scenes/flow/stand_in.tscn", "start -> intro")
-	_check((current_scene.find_child("Title", true, false) as Label).text == tr("FLOW_INTRO"), "stand-in shows its title")
-	(current_scene.find_child("Continue", true, false) as Button).pressed.emit()
+	_check(flow.current == &"intro" and current_scene.scene_file_path == "res://scenes/flow/shadow_play.tscn", "start -> intro (shadow play)")
+	(current_scene.find_child("Skip", true, false) as Button).pressed.emit()
 	await _settle()
 	_check(flow.current == &"village", "continue -> village")
 	(current_scene.find_child("Continue", true, false) as Button).pressed.emit()

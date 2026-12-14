@@ -6,12 +6,12 @@
  "retry_delay_sec": 1.2,
  "steps": [
   {"id": "menu", "scene": "res://scenes/flow/main_menu.tscn", "title_key": "FLOW_MENU"},
-  {"id": "intro", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_INTRO", "body_key": "FLOW_INTRO_BODY"},
+  {"id": "intro", "scene": "res://scenes/flow/shadow_play.tscn", "title_key": "FLOW_INTRO", "cutscene": "res://data/defs/flow/cutscene_intro.json"},
   {"id": "village", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_VILLAGE", "body_key": "FLOW_VILLAGE_BODY"},
   {"id": "camp", "checkpoint": true, "scene": "res://scenes/arena/arena_grey.tscn", "title_key": "FLOW_CAMP", "exit_flag": "learned_basic_muay"},
   {"id": "field", "checkpoint": true, "scene": "res://scenes/field/rice_field.tscn", "title_key": "FLOW_FIELD", "exit_flag": "cleared_rice_field"},
   {"id": "boss", "checkpoint": true, "scene": "res://scenes/boss/boss_field.tscn", "title_key": "FLOW_BOSS", "exit_flag": "freed_boss_chain_buffalo"},
-  {"id": "ending", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_ENDING", "body_key": "FLOW_ENDING_BODY"},
+  {"id": "ending", "scene": "res://scenes/flow/shadow_play.tscn", "title_key": "FLOW_ENDING", "cutscene": "res://data/defs/flow/cutscene_ending.json"},
   {"id": "credits", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_CREDITS", "body_key": "FLOW_CREDITS_BODY"}
  ]
 }
