@@ -87,3 +87,11 @@ Q-17 (open, P4, WP-4.2): Skill trees for Hunter, Sorcerer, Sage and Artisan are 
 - **Prerequisites:** each node needs the highest earlier node of the same mastery in its branch.
 - **Specialization:** a branch at tier 4 or higher is deep enough for a docs/01 title; which title it grants is not decided.
 - **Left out until Q-15 items 3 to 5 are answered:** secret-art capstones (ศรนาคา, the fire capstone, โอสถคืนชีพ, หุ่นพยนต์พิทักษ์), Thai skill names, hybrid nodes and skill@1 numbers. No T6 nodes exist yet.
+
+Q-18 (open, P4, WP-4.B): Boss rules as implemented (draft), with no boss content yet:
+- **Phases** are HP thresholds that only move forward. A big hit that crosses two thresholds jumps straight to the deeper phase.
+- **Transition:** each phase change holds the boss for transition_sec. It does not attack and is poise immune; the scene plays the change.
+- **Enrage** starts after a timer that counts engaged time only and pauses during transitions. It adds damage and shortens telegraphs.
+- **Leash:** the boss resets to phase 1 with its timers cleared. The scene restores HP.
+- **อสูรเจ้าถิ่น** respawns at a seeded random whole second between min and max after a kill, with a map-wide announcement key. Offline only; the server owns it in P5.
+- **For the owner:** which creature is the first boss, and where (docs/01 lists candidates such as Naga and Garuda, and docs/08 the regions)? Its Thai name, actions and numbers wait for that answer.

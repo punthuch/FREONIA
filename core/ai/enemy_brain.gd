@@ -77,6 +77,18 @@ func update(delta: float, alive: bool, target_alive: bool, distance: float, fsm_
 	_enter_state(&"chase" if _mobile and distance > _reach else &"watch")
 	return _decision(&"")
 
+## WP-4.B: replace the action list and telegraph (seconds), e.g. on a boss phase change.
+## A telegraph already running keeps its chosen action. Returns false and changes nothing if invalid.
+func set_actions(ids: Array, telegraph_sec: float) -> bool:
+	if _hz <= 0 or ids.is_empty() or not is_finite(telegraph_sec) or telegraph_sec < 0: return false
+	var next: Array[StringName] = []
+	for id in ids:
+		if not (id is String or id is StringName) or String(id).is_empty(): return false
+		next.append(StringName(id))
+	_actions = next
+	_telegraph_ticks = maxi(1, roundi(telegraph_sec * _hz))
+	return true
+
 func telegraph_ticks_left() -> int:
 	return _left if state == &"telegraph" else 0
 
