@@ -15,6 +15,10 @@ class FakeVisuals extends Node:
 		calls.append([&"piece", slot, id])
 		pieces[slot] = id
 		return true
+	func get_piece(slot: StringName) -> StringName:
+		return pieces.get(slot, &"")
+	func get_weapon() -> StringName:
+		return weapon
 	func set_weapon(id: StringName) -> bool:
 		calls.append([&"weapon", id])
 		weapon = id
@@ -27,15 +31,14 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var arena := ARENA_SCENE.instantiate() as Node3D
-	# Stand-in visuals on the warrior model before the arena wires equipment.
-	var fake := FakeVisuals.new()
-	fake.name = "EquipmentVisuals"
 	root.add_child(arena)
 	var model := arena.get_node("Player/MeshInstance3D/Visual/Model")
-	if model.get_node_or_null("EquipmentVisuals") == null:
+	# The real EquipmentVisuals (Codex, WP-A.2b) when present, else a stand-in with the same API.
+	var fake: Node = model.get_node_or_null("EquipmentVisuals")
+	if fake == null:
+		fake = FakeVisuals.new()
+		fake.name = "EquipmentVisuals"
 		model.add_child(fake)
-	else:
-		fake = null
 	await process_frame
 	await physics_frame
 
@@ -53,7 +56,7 @@ func _run() -> void:
 	_check(eq.equipped(&"hands") == &"hand_wraps_basic", "default weapon")
 	_check(eq.equipped(&"hair") == &"warrior_10", "default hair look")
 	if fake != null:
-		_check(fake.pieces.get(&"top") == &"warrior_10" and fake.weapon == &"hand_wraps_basic", "visuals got defaults")
+		_check(fake.get_piece(&"top") == &"warrior_10" and fake.get_weapon() == &"hand_wraps_basic", "visuals got defaults")
 	_check(eq.set_ids().size() == 10 and eq.items_for(&"top").size() == 10 and eq.items_for(&"hands").size() == 5, "choices")
 
 	# Mix and match: a tier-50 top with a tier-90 cape and a sword.
@@ -65,15 +68,15 @@ func _run() -> void:
 	_check(eq.equipped(&"legs") == &"warrior_10_legs", "other pieces stay")
 	_check(attrs.effective("END") == end_before + 2, "top 50 stats through Inventory")
 	if fake != null:
-		_check(fake.pieces.get(&"top") == &"warrior_50" and fake.pieces.get(&"cape") == &"warrior_90", "visuals per piece")
-		_check(fake.weapon == &"sword_single" and fake.pieces.get(&"legs") == &"warrior_10", "weapon independent of gear")
+		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_90", "visuals per piece")
+		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(&"legs") == &"warrior_10", "weapon independent of gear")
 	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")
 
 	# None empties a gear slot; cosmetics are looks only.
 	_check(panel.choose(&"cape", &""), "remove cape")
 	_check(eq.equipped(&"cape") == &"", "cape empty")
 	if fake != null:
-		_check(fake.pieces.get(&"cape") == &"", "visuals cape empty")
+		_check(fake.get_piece(&"cape") == &"", "visuals cape empty")
 	_check(panel.choose(&"effect", &"warrior_100") and eq.equipped(&"effect") == &"warrior_100", "effect look")
 	_check(not eq.set_cosmetic(&"effect", &"bogus") and not eq.equip(&"bogus"), "unknown ids refused")
 
