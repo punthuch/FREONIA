@@ -55,10 +55,25 @@ func _physics_process(delta: float) -> void:
 	if _host == null:
 		return
 	_clock += delta
+	if _click_active:
+		_align_path_height()
 	if not test_disable_input:
 		_poll_click_primary()
 	_update_attack_chase()
 	_tick_auto_attack()
+
+
+## The baked navmesh surface sits at a different height than the host's origin, and the agent
+## measures waypoint distance in 3D. Offset the path to the host's height so waypoints count
+## as reached on XZ distance alone (otherwise the host circles a waypoint it can never reach).
+func _align_path_height() -> void:
+	if _agent == null or not _host.is_inside_tree():
+		return
+	var map: RID = _agent.get_navigation_map()
+	if not map.is_valid() or NavigationServer3D.map_get_iteration_id(map) == 0:
+		return
+	var surface: Vector3 = NavigationServer3D.map_get_closest_point(map, _host.global_position)
+	_agent.path_height_offset = surface.y - _host.global_position.y
 
 
 func is_navigating() -> bool:
@@ -82,8 +97,8 @@ func get_attack_target() -> Node3D:
 
 
 ## Locomotion wish toward click/attack goal (XZ). Empty if idle or in auto-attack range.
-## NavigationAgent3D still receives target_position; waypoints are used only when they
-## align with the goal (avoids open-arena path oscillation before a solid nav bake).
+## Follows the NavigationAgent3D path (which routes around `nav_obstacle` bodies). Walks
+## straight at the goal only when no path is available yet (map not synced) or it is finished.
 func get_nav_wish() -> Vector3:
 	if not _click_active or _host == null:
 		return Vector3.ZERO
@@ -101,14 +116,12 @@ func get_nav_wish() -> Vector3:
 	if goal_dist <= stop_at:
 		return Vector3.ZERO
 	var direct: Vector3 = to_goal.normalized()
-	if _agent != null and not _agent.is_navigation_finished():
+	if _agent != null and not _agent.is_navigation_finished() and _agent.get_current_navigation_path().size() > 1:
 		var next: Vector3 = _agent.get_next_path_position()
 		var to_next: Vector3 = next - _host.global_position
 		to_next.y = 0.0
 		if to_next.length_squared() > 0.0001:
-			var waypoint: Vector3 = to_next.normalized()
-			if waypoint.dot(direct) > 0.25:
-				return waypoint
+			return to_next.normalized()
 	return direct
 
 
