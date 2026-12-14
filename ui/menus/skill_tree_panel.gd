@@ -31,7 +31,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if InputMap.has_action(&"skills") and event.is_action_pressed(&"skills"):
+	if InputMap.has_action(&"skills") and event.is_action_pressed(&"skills") and FeatureFlags.enabled(&"skill_tree_preview"):
 		visible = not visible
 		get_viewport().set_input_as_handled()
 

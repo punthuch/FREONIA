@@ -111,6 +111,7 @@ func _on_flag(flag: StringName, value: Variant) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F9 and current != &"":
+	if k != null and k.pressed and not k.echo and k.keycode == KEY_F9 and current != &"" \
+			and FeatureFlags.enabled(&"flow_skip"):
 		get_viewport().set_input_as_handled()
 		next()

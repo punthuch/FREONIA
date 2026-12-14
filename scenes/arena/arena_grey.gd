@@ -121,6 +121,7 @@ func _ensure_debug_overlay() -> void:
 		debug_overlay.name = "CombatDebugOverlay"
 		debug_overlay.set("player_path", NodePath("../Player"))
 		debug_overlay.set("target_path", NodePath("../TrainingDummy"))
+		debug_overlay.set("visible_on_start", FeatureFlags.enabled(&"combat_debug_overlay"))
 		add_child(debug_overlay)
 
 
@@ -242,7 +243,8 @@ func cycle_class_resource() -> String:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F6:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_F6 \
+			and FeatureFlags.enabled(&"class_resource_cycle"):
 		cycle_class_resource()
 		get_viewport().set_input_as_handled()
 

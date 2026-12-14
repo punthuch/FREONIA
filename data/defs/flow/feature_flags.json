@@ -1,0 +1,19 @@
+{
+ "schema": "feature_flags@1",
+ "note": "WP-V.6: systems outside the M1 showcase are switched off here, not deleted (docs/17 §9). Choose a profile at launch with: godot -- --flags=dev",
+ "profile": "m1",
+ "profiles": {
+  "m1": {
+   "skill_tree_preview": false,
+   "class_resource_cycle": false,
+   "combat_debug_overlay": false,
+   "flow_skip": true
+  },
+  "dev": {
+   "skill_tree_preview": true,
+   "class_resource_cycle": true,
+   "combat_debug_overlay": true,
+   "flow_skip": true
+  }
+ }
+}
