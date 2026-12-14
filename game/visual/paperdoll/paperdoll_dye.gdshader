@@ -15,12 +15,13 @@ vec3 tint(vec3 base, vec4 dye, float amount) {
 }
 
 void fragment() {
-	vec4 c = texture(TEXTURE, UV);
+	// COLOR already holds the texture times the modulate; sampling TEXTURE again would darken it.
+	vec4 c = COLOR;
 	if (has_mask) {
 		vec4 m = texture(mask_tex, UV);
 		c.rgb = tint(c.rgb, primary, m.r);
 		c.rgb = tint(c.rgb, secondary, m.g);
 		c.rgb = tint(c.rgb, accent, m.b);
 	}
-	COLOR = c * COLOR;
+	COLOR = c;
 }
