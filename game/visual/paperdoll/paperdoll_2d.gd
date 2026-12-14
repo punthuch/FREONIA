@@ -374,6 +374,7 @@ func _process(delta: float) -> void:
 	var bones: Dictionary = _rigs[view].bones
 	for b in bones.values():
 		(b as Bone2D).transform = (b as Bone2D).rest
+	_advance_stride(delta)
 	_pose(bones)
 
 
@@ -465,28 +466,92 @@ func _plant_feet(bones: Dictionary) -> void:
 		thigh.position.y -= sank
 
 
+# Advance at a bounded cadence in play. A paused AnimationPlayer can still scrub poses.
+var _stride_phase := 0.0
+var _tracking := false
+
+
+func _advance_stride(delta: float) -> void:
+	var model := get_node_or_null("../..") as PaperDollModel
+	if model == null or clip not in [&"walk", &"run"]:
+		_tracking = false
+		_stride_phase = pose
+		return
+	var player := model.get_node("AnimationPlayer") as AnimationPlayer
+	var live := player.is_playing() and speed > 0.0 and player.speed_scale != 0.0
+	if live and _tracking:
+		_stride_phase = fposmod(_stride_phase + delta * _cadence(speed), 1.0)
+	elif live:
+		_stride_phase = 0.0
+	else:
+		_stride_phase = pose
+	_tracking = live
+
+
+func _cadence(mps: float) -> float:
+	return _p("cadence", 1.1) * clampf(mps / _p("reference_speed", 4.0), 0.0, 1.0)
+
+
+# Solve the two links in a vertical plane, then project the knee and ankle into
+# the painted view. Keep the boot level through support, including hip rotation.
+func _step_leg(bones: Dictionary, suffix: String, phase: float, forward: Vector2) -> void:
+	var thigh: Bone2D = bones.get("thigh" + suffix)
+	var shin: Bone2D = bones.get("shin" + suffix)
+	var foot: Bone2D = bones.get("foot" + suffix)
+	if not thigh or not shin or not foot:
+		return
+	var rig: Dictionary = _rigs[view]
+	var skel: Node2D = rig.root.get_node("Skeleton")
+	var support := _p("support", 0.54)
+	var stride := _p("stride", 132.0)
+	var u := maxf(0.0, (phase - support) / (1.0 - support))
+	# Cubic return matches the ground velocity at toe-off and touchdown.
+	var travel := stride * (support * 0.5 - phase + smoothstep(0.0, 1.0, u))
+	var lift := _p("clearance", 16.0) * pow(sin(PI * u), 2.0)
+	var origin := skel.to_local(thigh.global_position)
+	var rest: Vector2 = rig.joints["foot" + suffix]
+	var end := rest + forward * travel - Vector2(0, lift)
+	var span := Vector2(travel, rest.y - origin.y - lift)
+	var a := shin.rest.origin.y
+	var b := foot.rest.origin.y
+	var length := maxf(span.length(), 0.001)
+	var along := (a*a - b*b + length*length) / (2.0 * length)
+	var bend := sqrt(maxf(0.0, a*a - along*along))
+	var knee := origin.lerp(end, along / length)
+	knee += (forward * span.y - Vector2.DOWN * span.x) * (bend / length)
+	var hip: Bone2D = bones.hips
+	thigh.rotation = shin.rest.origin.angle_to(knee - origin) - hip.rotation
+	shin.position = (knee - origin).rotated(-thigh.rotation - hip.rotation)
+	var calf := foot.rest.origin.angle_to(end - knee)
+	shin.rotation = calf - thigh.rotation - hip.rotation
+	foot.position = (end - knee).rotated(-calf)
+	foot.rotation = -calf + deg_to_rad(_p("toe_roll", 14.0) * forward.x * sin(TAU * u))
+
+
+func _gait(bones: Dictionary) -> void:
+	var cycle := _stride_phase * TAU
+	var swing := cos(cycle)
+	var side := 1.0 if view == &"e" else (0.0 if view in [&"s", &"n"] else sqrt(0.5))
+	var depth := 1.0 if view in [&"s", &"se"] else -1.0
+	var forward := Vector2(side, depth * sqrt(1.0 - side*side) * _p("depth", 0.36))
+	var twist := _p("twist", 1.5) * swing
+	var drop := _p("compression", 9.0) - _p("bob", 6.0) * pow(sin(cycle), 2.0)
+	_move(bones, "hips", Vector2.DOWN * drop)
+	_rot(bones, "hips", twist)
+	_rot(bones, "torso", -2.0 * twist)
+	_rot(bones, "head", twist)
+	_step_leg(bones, "_l", _stride_phase, forward)
+	_step_leg(bones, "_r", fposmod(_stride_phase + 0.5, 1.0), forward)
+	var arm := _p("arm_swing", 18.0) * cos(cycle - 0.15)
+	_rot(bones, "upper_arm_l", arm * (0.25 + 0.75 * side))
+	_rot(bones, "upper_arm_r", -arm * (0.25 + 0.75 * side))
+
+
 func _pose(bones: Dictionary) -> void:
 	var side := view != &"s" and view != &"n"
-	var t := pose * TAU
 	match clip:
 		&"walk", &"run":
-			var swing := _p("leg_swing", 24.0)
-			var arm := _p("arm_swing", 18.0)
-			var bob := _p("bob", 6.0)
-			var s := sin(t)
-			_move(bones, "hips", Vector2(0, -absf(s) * bob))
-			if side:
-				_rot(bones, "thigh_l", s * swing)
-				_rot(bones, "thigh_r", -s * swing)
-				_rot(bones, "shin_l", maxf(0.0, -s) * swing)
-				_rot(bones, "shin_r", maxf(0.0, s) * swing)
-				_rot(bones, "upper_arm_l", -s * arm)
-				_rot(bones, "upper_arm_r", s * arm)
-			else:
-				_move(bones, "thigh_l", Vector2(0, -maxf(0.0, s) * bob * 1.5))
-				_move(bones, "thigh_r", Vector2(0, -maxf(0.0, -s) * bob * 1.5))
-				_rot(bones, "upper_arm_l", s * arm * 0.4)
-				_rot(bones, "upper_arm_r", s * arm * 0.4)
+			_gait(bones)
 		&"windup", &"active", &"recovery":
 			_punch(bones, side)
 		&"hit":

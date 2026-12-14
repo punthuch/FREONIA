@@ -192,6 +192,49 @@ func _run() -> void:
 	_check(doll.view == &"s" and hips_s.position.y > hips_s.rest.origin.y + 20.0 and absf(doll.get_node("Flip/View_s/Skeleton").to_local(foot_s.global_position).y - 446.0) < 0.5, "front dodge crouches with feet planted")
 	player.play("idle")
 
+	player.pause()
+	for gait in [&"walk", &"run"]:
+		doll.clip = gait
+		var cap := 1.1 if gait == &"walk" else 1.6
+		var rate := 4.0 if gait == &"walk" else 6.5
+		_check(is_equal_approx(doll._cadence(rate * 2), cap), "cadence cap")
+		_check(is_equal_approx(doll._cadence(rate / 2), cap / 2), "cadence follows speed")
+		for sector in 8:
+			var pick := PaperDoll2D.view_of_sector(sector)
+			doll.set_view(pick[0], pick[1])
+			var rig: Dictionary = doll._rigs[doll.view]
+			var skeleton: Node2D = rig.root.get_node("Skeleton")
+			var contact := 0.0
+			var airborne := false
+			for frame in 100:
+				doll.pose = frame / 100.0
+				doll._process(0.0)
+				var height: float = rig.bones.hips.position.y
+				if frame == 0:
+					contact = height
+				_check(height <= contact + 0.001, "lowest hips at contact")
+				if frame == 25:
+					_check(height < contact - 1.0, "rise on passing")
+				var raised := 0
+				for suffix in ["_l", "_r"]:
+					var ankle: Bone2D = rig.bones["foot" + suffix]
+					var at := skeleton.to_local(ankle.global_position)
+					var rest: Vector2 = rig.joints["foot" + suffix]
+					var phase := fposmod(doll.pose + (0.5 if suffix == "_r" else 0.0), 1.0)
+					# The floor projects along the direction of travel in oblique views.
+					var support := doll._p("support", 0.54)
+					var u := clampf((phase - support) / (1.0 - support), 0.0, 1.0)
+					var offset := doll._p("stride", 132.0) * (support / 2 - phase + u*u*(3 - 2*u))
+					var yaw := sector * PI / 4
+					var ground := rest.y - cos(yaw) * doll._p("depth", 0.36) * offset
+					if at.y < ground - 0.01:
+						raised += 1
+					if phase <= support:
+						_check(absf(at.x - rest.x - absf(sin(yaw)) * offset) < 0.01, "steady support speed")
+						_check(absf(at.y - ground) < 0.01, "stance foot planted")
+				airborne = airborne or raised == 2
+			_check(airborne == (gait == &"run"), "flight only in run")
+
 	model.queue_free()
 	await process_frame
 	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)

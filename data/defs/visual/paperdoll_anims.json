@@ -2,7 +2,7 @@
  "schema": "paperdoll_anim@1",
  "note": "WP-A.2s drafts: procedural pose amplitudes (degrees, pixels, seconds).",
  "defaults": {
-  "leg_swing": 24,
+  "cadence": 1.1, "reference_speed": 4.0, "stride": 132, "support": 0.54, "clearance": 16, "compression": 9, "depth": 0.36, "twist": 1.5, "toe_roll": 14,
   "arm_swing": 18,
   "bob": 6,
   "windup_arm": 45,
@@ -18,9 +18,9 @@
  },
  "clips": {
   "run": {
-   "leg_swing": 36,
+   "cadence": 1.6, "reference_speed": 6.5, "stride": 208, "support": 0.40, "clearance": 32, "compression": 13, "toe_roll": 24,
    "arm_swing": 28,
-   "bob": 10
+   "bob": 17
   }
  }
 }
