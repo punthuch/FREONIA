@@ -1,0 +1,3 @@
+{"schema":"enemy@1","id":"chained_jungle_fowl","label_key":"ENEMY_CHAINED_JUNGLE_FOWL","level":2,
+ "attributes":{"PWR":10,"END":8,"SPD":16},"weapon":"beast_talon","actions":["fowl_peck","fowl_spur_leap"],
+ "ai":{"aggro_range":7,"attack_range":1.6,"telegraph":0.35},"resist":{"impact":-0.1},"drops":"loot_fowl_basic"}
