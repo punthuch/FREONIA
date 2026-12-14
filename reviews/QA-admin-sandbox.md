@@ -83,3 +83,26 @@ Other behaviour seen during the run, which is not a bug in the room:
   - [Lv 50 with jade and crimson dye](qa-admin-sandbox/sheet_t50dye.jpg)
   - [top and bottom hidden](qa-admin-sandbox/sheet_hidden.jpg): the body shows underneath with no gap.
 - Layer order checked on all sheets: hair over headband tails, cape behind the body in front views and over it in back views, sword in front of the hand. Nothing was out of order, missing or detached in any frame shown.
+
+## Re-test after WP-A.2s-r1
+
+- **Tested:** 2026-12-14.
+- **Build:** d99d564, which merges Codex's art (ac227da) with the renderer change (dbee33f).
+
+**Checks:**
+- `check_art.gd`: 1120 layers and 8 grips, 0 failures.
+- `run_all`: 50 suites, 0 failures.
+- QA sweep: 0 issues.
+
+**Notes 2 and 3 are fixed:**
+- **Note 2, the sword changing hands:** mirrored views now use the sw, w and nw sword art on hand_l, drawn just under that hand. The sword stays in the same hand in all 8 directions, and the strike uses that arm.
+- **Note 3, the dodge pose:** the dodge now crouches 24 px, leans 26°, bends the knees 40° and raises the arms, with the feet kept on the ground. The values come from `paperdoll_anims.json`.
+
+**All 10 tiers now have their own art**, plus the hips and torso under the clothes, so hiding the top and bottom leaves no gap.
+
+**Screenshots:**
+- [Sword in 8 directions](qa-admin-sandbox/r1_dirs.jpg), with rows for idle, strike and mid-dodge.
+- [Dodge over time](qa-admin-sandbox/r1_dodge.jpg), with rows for front, side, mirrored side and mirrored front-side.
+- [All 10 tiers, dressed and with top and bottom hidden](qa-admin-sandbox/r1_tiers.jpg).
+
+**Known limitation:** in the back-left direction the sword sits behind the body and is mostly hidden. That is correct for the far hand.
