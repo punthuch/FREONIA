@@ -1,0 +1,178 @@
+{
+  "schema": "paperdoll_rig@1",
+  "view": "se",
+  "bones": {
+    "root": {
+      "pos": [
+        256,
+        480
+      ]
+    },
+    "hips": {
+      "parent": "root",
+      "pos": [
+        256,
+        365
+      ]
+    },
+    "torso": {
+      "parent": "hips",
+      "pos": [
+        256,
+        341
+      ]
+    },
+    "chest": {
+      "parent": "torso",
+      "pos": [
+        256,
+        308
+      ]
+    },
+    "neck": {
+      "parent": "chest",
+      "pos": [
+        256,
+        276
+      ]
+    },
+    "head": {
+      "parent": "neck",
+      "pos": [
+        256,
+        266
+      ]
+    },
+    "cape_root": {
+      "parent": "chest",
+      "pos": [
+        232,
+        286
+      ]
+    },
+    "cape_1": {
+      "parent": "cape_root",
+      "pos": [
+        207,
+        329
+      ]
+    },
+    "cape_2": {
+      "parent": "cape_1",
+      "pos": [
+        182,
+        372
+      ]
+    },
+    "upper_arm_r": {
+      "parent": "chest",
+      "pos": [
+        219,
+        292
+      ]
+    },
+    "forearm_r": {
+      "parent": "upper_arm_r",
+      "pos": [
+        198,
+        327
+      ]
+    },
+    "hand_r": {
+      "parent": "forearm_r",
+      "pos": [
+        215,
+        372
+      ]
+    },
+    "thigh_r": {
+      "parent": "hips",
+      "pos": [
+        239,
+        365
+      ]
+    },
+    "shin_r": {
+      "parent": "thigh_r",
+      "pos": [
+        231,
+        417
+      ]
+    },
+    "foot_r": {
+      "parent": "shin_r",
+      "pos": [
+        231,
+        460
+      ]
+    },
+    "upper_arm_l": {
+      "parent": "chest",
+      "pos": [
+        293,
+        292
+      ]
+    },
+    "forearm_l": {
+      "parent": "upper_arm_l",
+      "pos": [
+        306,
+        327
+      ]
+    },
+    "hand_l": {
+      "parent": "forearm_l",
+      "pos": [
+        323,
+        360
+      ]
+    },
+    "thigh_l": {
+      "parent": "hips",
+      "pos": [
+        273,
+        365
+      ]
+    },
+    "shin_l": {
+      "parent": "thigh_l",
+      "pos": [
+        289,
+        408
+      ]
+    },
+    "foot_l": {
+      "parent": "shin_l",
+      "pos": [
+        289,
+        451
+      ]
+    }
+  },
+  "sockets": {
+    "hand_r_socket": {
+      "bone": "hand_r",
+      "pos": [
+        215,
+        372
+      ],
+      "rot_deg": 0
+    },
+    "hand_l_socket": {
+      "bone": "hand_l",
+      "pos": [
+        323,
+        360
+      ],
+      "rot_deg": 0
+    },
+    "back_socket": {
+      "bone": "chest",
+      "pos": [
+        256,
+        308
+      ],
+      "rot_deg": 0
+    }
+  }
+}
