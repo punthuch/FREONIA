@@ -18,6 +18,7 @@ func _run() -> void:
 func _async_main() -> void:
 	_check_move_data()
 	await _check_ground_click_and_wasd_cancel()
+	await _check_path_around_obstacle()
 	await _check_click_enemy_auto_attack()
 	await _check_punch_combo_buffer_rules()
 	await _check_ro_camera_still_present()
@@ -236,6 +237,61 @@ func _check_ro_camera_still_present() -> void:
 			await process_frame
 		if float(cam.get("yaw_degrees")) <= yaw0 + 5.0:
 			_fail("RO camera yaw rotate broken on WP-2.12 branch")
+	arena.queue_free()
+	await process_frame
+
+
+func _check_path_around_obstacle() -> void:
+	# nav-fix: a pillar between the player and the click point must be walked around, not into.
+	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
+	root.add_child(arena)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
+	for enemy_name in ["TrainingDummy", "SoldierSpear"]:
+		var enemy := arena.get_node_or_null(enemy_name) as Node3D
+		if enemy != null:
+			enemy.set("test_disable_ai", true)
+			enemy.global_position = Vector3(-8.0, 0.9, 8.0 if enemy_name == "TrainingDummy" else -8.0)
+	player.global_position = Vector3(-3.0, 0.9, 0.0)
+	player.velocity = Vector3.ZERO
+
+	var pillar := StaticBody3D.new()
+	pillar.name = "TestPillar"
+	pillar.collision_layer = 1
+	pillar.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(2.0, 2.0, 4.0)
+	shape.shape = box
+	pillar.add_child(shape)
+	arena.add_child(pillar)
+	pillar.global_position = Vector3(0.0, 1.1, 0.0)
+	pillar.add_to_group(&"nav_obstacle")
+	await arena.call("rebake_navigation")
+
+	var click: Node = player.get("click_move")
+	click.set("test_disable_input", true)
+	var dest := Vector3(3.0, player.global_position.y, 0.0)
+	click.call("set_ground_destination", dest, false)
+
+	var max_abs_z := 0.0
+	var arrived := false
+	for _i in 600:
+		await physics_frame
+		max_abs_z = maxf(max_abs_z, absf(player.global_position.z))
+		var flat := player.global_position - dest
+		flat.y = 0.0
+		if flat.length() <= 0.6:
+			arrived = true
+			break
+	if not arrived:
+		_fail("nav: player did not reach the click point behind the pillar (at %s)" % player.global_position)
+	if max_abs_z < 2.0:
+		_fail("nav: player did not route around the pillar (max |z|=%.2f)" % max_abs_z)
+
 	arena.queue_free()
 	await process_frame
 
