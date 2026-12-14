@@ -1,0 +1,8 @@
+{"schema":"skill_set@1","id":"warrior_m1_skills",
+ "note":"C-01 (LEAD 2026-12-14): the M1 warrior's slots and burst. progression stands in for the real class level and mastery until C-04 wires growth. Ranks come from quest flags; trials from the teacher quest.",
+ "loadout":"warrior_loadout",
+ "slots":{"1":"warrior_swap_teeth","2":"warrior_dart_knee","3":"warrior_break_trunk","4":"warrior_crocodile_tail"},
+ "class_resource":"warrior_spirit",
+ "progression":{"class_level":5,"mastery":{"muay_thai":15}},
+ "rank_initial":"rank_novice",
+ "rank_flags":{"learned_basic_muay":"rank_trainee","cleared_rice_field":"rank_adept"}}

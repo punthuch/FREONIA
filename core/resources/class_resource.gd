@@ -2,7 +2,8 @@
 ## One instance per actor. Gains come from combat events, combos and reactions; a resource either
 ## decays after a quiet period or regenerates over time (optionally only while standing still).
 ## Integer amounts, 60 Hz ticks, deterministic. Numbers are drafts in data/defs/class_resources/.
-## The Warrior's จิตนักรบ is FightingSpirit (WP-4.C) and is not handled here.
+## C-01 (LEAD 2026-12-14): the Warrior's จิตนักรบ is warrior_spirit here too (res "spirit"); the WP-4.C
+## FightingSpirit prototype never reached main and is superseded.
 class_name ClassResource
 extends RefCounted
 
@@ -152,6 +153,10 @@ func revive() -> void:
 func set_moving(moving: bool) -> void:
 	if moving and not _moving: _still_ticks = 0
 	_moving = moving
+
+## C-01: sets the value directly (clamped), e.g. carried between scenes. No effect while dead.
+func restore(value: int) -> void:
+	if _ready and not _dead: _change(value)
 
 func spend(amount: Variant) -> bool:
 	if _dead or not _ready or typeof(amount) != TYPE_INT or amount <= 0 or amount > _value: return false

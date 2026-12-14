@@ -1,0 +1,6 @@
+{"schema":"class_resource@1","id":"warrior_spirit","res":"spirit","class_id":"class_warrior","label_key":"RES_WARRIOR_SPIRIT",
+ "note":"C-01 draft (LEAD 2026-12-14, docs/18): จิตนักรบ. Fills from clean hits, perfect parries, finished combos and poise breaks; drains when the fight goes quiet. Full = class burst (T).",
+ "maximum":100,"initial":0,"hz":60,
+ "gain":{"hit":3,"critical":8,"parry":10,"combo":5,"break":6},
+ "decay":{"delay_sec":6,"per_sec":5},
+ "burst":{"skill":"warrior_burst_unbound","cost":100}}

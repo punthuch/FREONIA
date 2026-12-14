@@ -15,6 +15,9 @@ const TEACHERS_DIR := "res://data/defs/teachers"
 @export var player_path: NodePath = NodePath("../Player")
 @export var test_disable_input: bool = false
 
+## C-01: a quest trial was passed (SkillCaster unlocks trial-gated loadout slots).
+signal trial_passed(trial_id: StringName)
+
 var quests: QuestRunner
 var talk: TalkDirector
 var trial: TrialRunner
@@ -100,6 +103,8 @@ func _on_step_changed(quest_id: StringName, step_id: StringName) -> void:
 
 func _on_trial_finished(trial_id: StringName, passed: bool) -> void:
 	quests.notify_trial(trial_id, passed)
+	if passed:
+		trial_passed.emit(trial_id)
 	if not passed:
 		# A failed timed trial restarts so the player can try again.
 		var row: Dictionary = _trial_rows.get(String(trial_id), {})

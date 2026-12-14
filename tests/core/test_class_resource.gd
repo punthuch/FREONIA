@@ -40,7 +40,7 @@ func on_changed(actor: StringName, res: StringName, value: int, cap: int) -> voi
 
 func test_data() -> void:
 	var files := DirAccess.get_files_at(DIR)
-	check(files.size() == 4, "four class resources")
+	check(files.size() == 5, "five class resources (C-01 adds warrior_spirit)")
 	var csv := FileAccess.get_file_as_string("res://data/content/localization/strings.csv")
 	var classes := {}
 	var res_ids := {}
@@ -51,7 +51,7 @@ func test_data() -> void:
 		classes[row.class_id] = true
 		res_ids[row.res] = true
 		check(row.res not in ["hp", "mp", "sta", "fspirit"], "res id not reused " + f)
-	check(classes.size() == 4 and res_ids.size() == 4, "one per class, unique ids")
+	check(classes.size() == 5 and res_ids.size() == 5, "one per class, unique ids")
 	for c in ["class_hunter", "class_sorcerer", "class_sage", "class_artisan"]:
 		check(classes.has(c), "has " + c)
 

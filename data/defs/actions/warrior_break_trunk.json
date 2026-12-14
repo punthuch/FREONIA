@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"warrior_break_trunk","family":"skill","weapon":"muay",
+ "windup":0.4,"active":0.12,"recovery":0.45,
+ "cancel_into":[],"tags":["attack","skill"],
+ "cost":{},"poise_damage":0,
+ "hitbox":{"shape":"box","size":[1.2,1.2,1.6],"offset":[0,1,1.0]}}

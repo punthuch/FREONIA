@@ -23,6 +23,10 @@ const ACTIONS_DIR := "res://data/defs/actions"
 const ATTACK_FAMILIES: Array[StringName] = [&"atk_a", &"atk_b", &"atk_c", &"atk_d"]
 var _attack_by_family := {}   # family -> {"id", "size", "offset"}
 var _family_by_action := {}   # action id -> family
+## C-01: skill and burst actions (family "skill"/"burst") -> {"size", "offset"}. Their hits resolve
+## with the skill of the same id (data/defs/skills), started by SkillCaster.
+const SKILL_FAMILIES: Array[StringName] = [&"skill", &"burst"]
+var _skill_actions := {}
 var _guard_was_held: bool = false
 ## Tests drive guard without Input (null = read the guard action).
 var test_guard_held: Variant = null
@@ -99,12 +103,17 @@ func request_attack(family: StringName) -> bool:
 	return false
 
 
+## C-01: true when action_id is a skill or burst action this player can perform.
+func is_skill_action(action_id: StringName) -> bool:
+	return _skill_actions.has(action_id)
+
+
 func get_phase() -> StringName:
 	if combat_actor == null:
 		return &"idle"
 	var aid: StringName = combat_actor.get_current_action_id()
 	var phase: StringName = combat_actor.get_action_phase()
-	if _punching or _family_by_action.has(aid) or aid == _action_id:
+	if _punching or _family_by_action.has(aid) or aid == _action_id or _skill_actions.has(aid):
 		return phase
 	return &"idle"
 
@@ -129,7 +138,7 @@ func _sync_hitbox_from_asm() -> void:
 		return
 	var aid: StringName = combat_actor.get_current_action_id()
 	var phase: StringName = combat_actor.get_action_phase()
-	var is_attack := aid == _action_id or _family_by_action.has(aid)
+	var is_attack := aid == _action_id or _family_by_action.has(aid) or _skill_actions.has(aid)
 	var want := is_attack and phase == &"active"
 	if hitbox.monitoring != want:
 		hitbox.set_window_active(want)
@@ -141,7 +150,7 @@ func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase
 		return
 	if action_id == _dodge_id:
 		return
-	if action_id == _action_id or _family_by_action.has(action_id):
+	if action_id == _action_id or _family_by_action.has(action_id) or _skill_actions.has(action_id):
 		if phase == &"windup":
 			_apply_attack_hitbox(action_id)
 		if phase == &"idle":
@@ -173,6 +182,11 @@ func _on_hit_hurtbox(hurtbox: Area3D) -> void:
 	if defender == null:
 		return
 	# Damage only via CombatResolver through CombatActor — never scene-side formulas.
+	var current := combat_actor.get_current_action_id()
+	if _skill_actions.has(current):
+		# C-01: a skill or burst hits every target in its window with its own numbers.
+		combat_actor.resolve_against(defender, _weapon_id, current)
+		return
 	var skill: StringName = _pending_resolve_skill if _pending_resolve_skill != &"" else &"basic"
 	_pending_resolve_skill = &""
 	combat_actor.resolve_against(defender, _weapon_id, skill)
@@ -221,6 +235,15 @@ func _load_attack_actions() -> void:
 		if typeof(d) != TYPE_DICTIONARY or d.get("weapon") != String(_weapon_id):
 			continue
 		var family := StringName(str(d.get("family", "")))
+		if SKILL_FAMILIES.has(family):
+			var shit: Dictionary = d.get("hitbox", {})
+			var ssize: Array = shit.get("size", [0.8, 1.0, 1.0])
+			var soff: Array = shit.get("offset", [0.0, 1.0, 0.7])
+			_skill_actions[StringName(str(d.id))] = {
+				"size": Vector3(float(ssize[0]), float(ssize[1]), float(ssize[2])),
+				"offset": Vector3(float(soff[0]), float(soff[1]), float(soff[2])),
+			}
+			continue
 		if not ATTACK_FAMILIES.has(family) or _attack_by_family.has(family) and family != &"atk_a":
 			continue
 		if family == &"atk_a" and StringName(str(d.id)) != _action_id:
@@ -237,10 +260,16 @@ func _load_attack_actions() -> void:
 
 
 func _apply_attack_hitbox(action_id: StringName) -> void:
-	var family: StringName = _family_by_action.get(action_id, &"")
-	if family == &"" or hitbox == null:
+	if hitbox == null:
 		return
-	var row: Dictionary = _attack_by_family[family]
+	var row: Dictionary
+	if _skill_actions.has(action_id):
+		row = _skill_actions[action_id]
+	else:
+		var family: StringName = _family_by_action.get(action_id, &"")
+		if family == &"":
+			return
+		row = _attack_by_family[family]
 	hitbox.position = row.offset
 	var shape_node := hitbox.get_node_or_null("CollisionShape3D") as CollisionShape3D
 	if shape_node != null and (shape_node.shape == null or not (shape_node.shape is BoxShape3D) or (shape_node.shape as BoxShape3D).size != row.size):
