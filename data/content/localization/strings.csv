@@ -532,3 +532,8 @@ GLOSS_TITLE,สมุดข่อย,Khoi book (glossary)
 GLOSS_NEW,คำใหม่ในสมุดข่อย,New word in the khoi book
 GLOSS_EMPTY,ยังไม่พบคำใหม่,No words found yet
 GLOSS_HINT,กด J เพื่อปิด,Press J to close
+JUDGE_TITLE,โหมดกรรมการ (F1),Judge mode (F1)
+JUDGE_JUMP,ไปยังฉาก,Jump to scene
+JUDGE_GOD,ผู้เล่นไม่รับความเสียหาย,Player takes no damage
+JUDGE_KEYS,F9 ข้ามฉาก · J สมุดข่อย · I แต่งกาย · F1 ปิด,F9 skip scene · J glossary · I wardrobe · F1 close
+JUDGE_STATUS,ฉาก: %s · FPS %d · ทุ่ง: %s,Scene: %s · FPS %d · Field: %s

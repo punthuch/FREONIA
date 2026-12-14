@@ -7,13 +7,15 @@
    "skill_tree_preview": false,
    "class_resource_cycle": false,
    "combat_debug_overlay": false,
-   "flow_skip": true
+   "flow_skip": true,
+   "judge_mode": true
   },
   "dev": {
    "skill_tree_preview": true,
    "class_resource_cycle": true,
    "combat_debug_overlay": true,
-   "flow_skip": true
+   "flow_skip": true,
+   "judge_mode": true
   }
  }
 }

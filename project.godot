@@ -22,6 +22,7 @@ Settings="*res://ui/settings/game_settings.gd"
 SceneFlow="*res://game/flow/scene_flow.gd"
 WorldState="*res://game/world/world_state.gd"
 Glossary="*res://game/flow/glossary.gd"
+JudgeMode="*res://game/flow/judge_mode.gd"
 
 [display]
 
