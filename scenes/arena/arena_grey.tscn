@@ -1,5 +1,4 @@
-[gd_scene load_steps=17 format=3 uid="uid://carenagreybox001"]
-
+[gd_scene load_steps=22 format=3 uid="uid://carenagreybox001"]
 
 [ext_resource type="Script" path="res://scenes/arena/arena_grey.gd" id="1_arena"]
 [ext_resource type="Script" path="res://game/player/arena_player.gd" id="3_player"]
@@ -7,6 +6,7 @@
 [ext_resource type="Script" path="res://game/combat_nodes/hitbox_area.gd" id="5_hitbox"]
 [ext_resource type="Script" path="res://game/enemies/training_dummy.gd" id="6_dummy"]
 [ext_resource type="Script" path="res://game/camera/iso_test_camera.gd" id="7_cam"]
+[ext_resource type="Script" path="res://game/enemies/soldier_spear.gd" id="8_soldier"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.45, 0.45, 0.48, 1)
@@ -38,6 +38,10 @@ albedo_color = Color(0.75, 0.35, 0.3, 1)
 radius = 0.4
 height = 1.8
 
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_dummy_body"]
+radius = 0.4
+height = 1.8
+
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_dummy_hurt"]
 radius = 0.45
 height = 1.8
@@ -46,8 +50,25 @@ height = 1.8
 radius = 0.4
 height = 1.8
 
-[node name="ArenaGrey" type="Node3D"]
+[sub_resource type="StandardMaterial3D" id="Mat_soldier"]
+albedo_color = Color(0.35, 0.55, 0.35, 1)
 
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_soldier"]
+radius = 0.38
+height = 1.85
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_soldier_body"]
+radius = 0.38
+height = 1.85
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape_soldier_hurt"]
+radius = 0.42
+height = 1.85
+
+[sub_resource type="BoxShape3D" id="BoxShape_enemy_hitbox"]
+size = Vector3(0.8, 1, 1.2)
+
+[node name="ArenaGrey" type="Node3D"]
 script = ExtResource("1_arena")
 
 [node name="Floor" type="StaticBody3D" parent="."]
@@ -98,14 +119,18 @@ monitorable = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player/Hurtbox"]
 shape = SubResource("CapsuleShape_player_hurt")
 
-[node name="TrainingDummy" type="Node3D" parent="."]
-
+[node name="TrainingDummy" type="CharacterBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 1.1)
+collision_layer = 4
+collision_mask = 1
 script = ExtResource("6_dummy")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TrainingDummy"]
 mesh = SubResource("CapsuleMesh_dummy")
 surface_material_override/0 = SubResource("Mat_dummy")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingDummy"]
+shape = SubResource("CapsuleShape_dummy_body")
 
 [node name="CombatActor" type="Node" parent="TrainingDummy"]
 script = ExtResource("4_actor")
@@ -119,6 +144,56 @@ monitorable = true
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingDummy/Hurtbox"]
 shape = SubResource("CapsuleShape_dummy_hurt")
+
+[node name="Hitbox" type="Area3D" parent="TrainingDummy"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.7)
+collision_layer = 16
+collision_mask = 32
+monitoring = false
+monitorable = false
+script = ExtResource("5_hitbox")
+enemy_strike = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingDummy/Hitbox"]
+shape = SubResource("BoxShape_enemy_hitbox")
+
+[node name="SoldierSpear" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0.9, 2)
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("8_soldier")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="SoldierSpear"]
+mesh = SubResource("CapsuleMesh_soldier")
+surface_material_override/0 = SubResource("Mat_soldier")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SoldierSpear"]
+shape = SubResource("CapsuleShape_soldier_body")
+
+[node name="CombatActor" type="Node" parent="SoldierSpear"]
+script = ExtResource("4_actor")
+actor_id = &"soldier_spear"
+
+[node name="Hurtbox" type="Area3D" parent="SoldierSpear"]
+collision_layer = 64
+collision_mask = 0
+monitoring = false
+monitorable = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SoldierSpear/Hurtbox"]
+shape = SubResource("CapsuleShape_soldier_hurt")
+
+[node name="Hitbox" type="Area3D" parent="SoldierSpear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1.3)
+collision_layer = 16
+collision_mask = 32
+monitoring = false
+monitorable = false
+script = ExtResource("5_hitbox")
+enemy_strike = true
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="SoldierSpear/Hitbox"]
+shape = SubResource("BoxShape_enemy_hitbox")
 
 [node name="IsoTestCamera" type="Camera3D" parent="."]
 script = ExtResource("7_cam")

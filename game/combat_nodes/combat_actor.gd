@@ -101,6 +101,21 @@ func start_action(action_id: StringName) -> bool:
 	return bool(action_machine.start(action_id))
 
 
+## Rebuild ASM/resources/poise after attribute modifiers change (WP-2.9 enemy defs).
+func rebuild_action_systems() -> bool:
+	var bus := find_combat_bus()
+	if bus != null and bus.action_phase_changed.is_connected(_on_bus_action_phase_changed):
+		bus.action_phase_changed.disconnect(_on_bus_action_phase_changed)
+	if poise != null and poise.broken.is_connected(_on_poise_broken):
+		poise.broken.disconnect(_on_poise_broken)
+	action_machine = null
+	resources = null
+	poise = null
+	_systems_ready = false
+	_current_action_id = &""
+	return ensure_action_systems()
+
+
 func tick_actions(delta: float) -> void:
 	if not _systems_ready:
 		return

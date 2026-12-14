@@ -4,6 +4,9 @@ extends Area3D
 
 signal hit_hurtbox(hurtbox: Area3D)
 
+## When true, uses ENEMY_HITBOX → PLAYER_HURTBOX (WP-2.9 enemy strikes).
+@export var enemy_strike: bool = false
+
 var _window_active: bool = false
 var _hits_this_window: Dictionary = {}
 
@@ -11,8 +14,12 @@ var _hits_this_window: Dictionary = {}
 func _ready() -> void:
 	monitoring = false
 	monitorable = false
-	collision_layer = PhysicsLayers.PLAYER_HITBOX
-	collision_mask = PhysicsLayers.ENEMY_HURTBOX
+	if enemy_strike:
+		collision_layer = PhysicsLayers.ENEMY_HITBOX
+		collision_mask = PhysicsLayers.PLAYER_HURTBOX
+	else:
+		collision_layer = PhysicsLayers.PLAYER_HITBOX
+		collision_mask = PhysicsLayers.ENEMY_HURTBOX
 	area_entered.connect(_on_area_entered)
 
 
