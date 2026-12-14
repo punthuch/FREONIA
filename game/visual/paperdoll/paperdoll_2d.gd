@@ -15,6 +15,8 @@ const CANVAS := 512
 const DYE_SHADER := preload("res://game/visual/paperdoll/paperdoll_dye.gdshader")
 const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
 const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
+## C-03: key-pose attacks (anticipation -> strike -> follow) and the speed smear.
+const MOVES_PATH := "res://data/defs/visual/paperdoll_moves.json"
 const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape"]
 ## Weapon art name for a base view seen mirrored (WP-A.2s-r1).
 const MIRROR_NAMES := {&"se": &"sw", &"e": &"w", &"ne": &"nw"}
@@ -28,6 +30,12 @@ var clip: StringName = &"idle"
 var pose: float = 0.0
 var speed: float = 0.0          # horizontal speed in m/s, for cloth sway
 var view: StringName = &"s"
+## C-03: which keyed attack the windup / active / recovery clips show (paperdoll_moves.json). &"" = the
+## generic punch. Set from the action id by ActorVisual.
+var move: StringName = &""
+var _moves := {}
+var _smear: Line2D
+var _smear_points: Array[Vector2] = []
 var mirrored := false
 
 var _rigs := {}                 # view -> {"root": Node2D, "bones": {name: Bone2D}, "rest": {name: Vector2 rot}}
@@ -50,9 +58,11 @@ func _ready() -> void:
 	add_child(_flip)
 	_layers = _load_layers()
 	_anims = _load_anims()
+	_moves = _load_moves()
 	_slots = _find_slots()
 	for v in VIEWS:
 		_build_view(v)
+	_build_smear()
 	set_view(&"s", false)
 
 
@@ -448,6 +458,7 @@ func _process(delta: float) -> void:
 		(b as Bone2D).transform = (b as Bone2D).rest
 	_advance_stride(delta)
 	_pose(bones)
+	_update_smear()
 
 
 func _p(key: String, fallback: float) -> float:
@@ -631,6 +642,116 @@ func _talk(bones: Dictionary, side: bool) -> void:
 	_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
 
 
+# --- C-03 keyed attacks -------------------------------------------------------------------------------
+
+## Action id -> move name from paperdoll_moves.json (&"" when the action has none).
+func move_for_action(action_id: StringName) -> StringName:
+	return StringName(_moves.get("actions", {}).get(String(action_id), ""))
+
+
+func has_move(m: StringName) -> bool:
+	return m != &"" and _moves.get("moves", {}).has(String(m))
+
+
+## The move's pose values at this clip and progress (bone -> degrees, hips_x / hips_y -> pixels).
+func keyed_values(m: StringName, c: StringName, t: float) -> Dictionary:
+	var row: Dictionary = _moves.get("moves", {}).get(String(m), {})
+	var keys: Dictionary = row.get("keys", {})
+	var a: Dictionary = keys.get("anticipation", {})
+	var s: Dictionary = keys.get("strike", {})
+	var f: Dictionary = keys.get("follow", s)
+	t = clampf(t, 0.0, 1.0)
+	match c:
+		&"windup":
+			return _mix({}, a, smoothstep(0.0, 1.0, t))
+		&"active":
+			return _mix(a, s, _ease_out_back(minf(1.0, t * 3.0), float(_moves.get("overshoot", 1.6))))
+		&"recovery":
+			if t < 0.4:
+				return _mix(s, f, t / 0.4)
+			return _mix(f, {}, smoothstep(0.0, 1.0, (t - 0.4) / 0.6))
+	return {}
+
+
+func _keyed(bones: Dictionary, side: bool) -> void:
+	var row: Dictionary = _moves.moves[String(move)]
+	var amp := 1.0 if side else float(row.get("front_amp", 0.6))
+	var v := keyed_values(move, clip, pose)
+	var hips := Vector2(float(v.get("hips_x", 0.0)) * (1.0 if side else 0.2), float(v.get("hips_y", 0.0)))
+	_move(bones, "hips", hips)
+	for key in v:
+		if key == "hips_x" or key == "hips_y":
+			continue
+		var deg := float(v[key]) * amp
+		if not side and (String(key).ends_with("_l")):
+			deg = -deg          # front and back views: limbs open to their own side
+		_rot(bones, key, deg)
+
+
+static func _mix(a: Dictionary, b: Dictionary, k: float) -> Dictionary:
+	var out := {}
+	for key in a:
+		out[key] = lerpf(float(a[key]), float(b.get(key, 0.0)), k)
+	for key in b:
+		if not out.has(key):
+			out[key] = lerpf(0.0, float(b[key]), k)
+	return out
+
+
+static func _ease_out_back(x: float, c: float) -> float:
+	var c3 := c + 1.0
+	return 1.0 + c3 * pow(x - 1.0, 3) + c * pow(x - 1.0, 2)
+
+
+func _build_smear() -> void:
+	_smear = Line2D.new()
+	_smear.name = "Smear"
+	_smear.z_index = 50
+	_smear.joint_mode = Line2D.LINE_JOINT_ROUND
+	_smear.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_smear.end_cap_mode = Line2D.LINE_CAP_ROUND
+	var cfg: Dictionary = _moves.get("smear", {})
+	_smear.width = float(cfg.get("width", 30))
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0))
+	curve.add_point(Vector2(1, 1))
+	_smear.width_curve = curve
+	var g := Gradient.new()
+	var col := Color(String(cfg.get("color", "#fff6dc")))
+	g.set_color(0, Color(col, 0.0))
+	g.set_color(1, Color(col, float(cfg.get("alpha", 0.85))))
+	_smear.gradient = g
+	_flip.add_child(_smear)
+
+
+## Records the limb end while striking; the trail shrinks away in recovery.
+func _update_smear() -> void:
+	if _smear == null:
+		return
+	var row: Dictionary = _moves.get("moves", {}).get(String(move), {})
+	var end := String(row.get("end", ""))
+	var bones: Dictionary = _rigs[view].bones if _rigs.has(view) else {}
+	var striking := (clip == &"active" or (clip == &"windup" and pose > 0.85)) and has_move(move) and bones.has(end)
+	if striking:
+		var b: Bone2D = bones[end]
+		var tip := b.global_position     # the joint: wrist, ankle, knee or elbow
+		_smear_points.append(_flip.to_local(tip))
+		while _smear_points.size() > int(_moves.get("smear", {}).get("length", 9)):
+			_smear_points.pop_front()
+	elif not _smear_points.is_empty():
+		_smear_points.pop_front()
+	_smear.points = PackedVector2Array(_smear_points)
+
+
+func smear_points() -> int:
+	return _smear_points.size()
+
+
+func _load_moves() -> Dictionary:
+	var v: Variant = JSON.parse_string(FileAccess.get_file_as_string(MOVES_PATH)) if FileAccess.file_exists(MOVES_PATH) else null
+	return v if v is Dictionary and v.get("schema") == "paperdoll_moves@1" else {}
+
+
 ## Wai khru (C-05): three beats over the 3 s ritual. 1 พนมมือ: palms meet at the chest. 2 ย่อ: knees
 ## bend, the body bows and the joined hands rise to the brow. 3 รำ: half rise, the arms open in a slow
 ## alternating sweep. wai_arm / wai_fold / wai_bow / wai_sweep in degrees, wai_crouch in pixels.
@@ -732,7 +853,10 @@ func _pose(bones: Dictionary) -> void:
 		&"walk", &"run":
 			_gait(bones)
 		&"windup", &"active", &"recovery":
-			_punch(bones, side)
+			if has_move(move):
+				_keyed(bones, side)
+			else:
+				_punch(bones, side)
 		&"hit":
 			_rot(bones, "torso", -_p("hit_lean", 10.0) * sin(pose * PI))
 			_rot(bones, "head", -_p("hit_lean", 10.0) * 0.5 * sin(pose * PI))
