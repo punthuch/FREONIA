@@ -72,10 +72,10 @@ func get_outfit() -> StringName:
 	return first
 
 
+## Every weapon id is accepted: one without art (hand wraps) or &"" clears the weapon layer, so changing
+## from the sword never leaves it drawn.
 func set_weapon(id: StringName) -> bool:
 	var d := _doll()
-	if id != &"" and not d.weapons().has(id):
-		return false
 	if d.weapon() == id:
 		return true
 	d.set_weapon(id)

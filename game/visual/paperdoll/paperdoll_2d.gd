@@ -238,6 +238,7 @@ func piece(slot: StringName) -> StringName:
 	return _pieces.get(slot, &"")
 
 
+## Any id is accepted: a weapon without art (e.g. hand wraps) or &"" draws no weapon layer.
 func set_weapon(id: StringName) -> void:
 	_weapon = id
 	for v in _rigs:
@@ -281,8 +282,26 @@ func set_view(v: StringName, mirror: bool) -> void:
 ## 8 directions from the facing relative to the camera. rel_deg = facing yaw − camera yaw (Godot yaw,
 ## counter-clockwise seen from above). 0 = facing away (n), 180 = facing the camera (s); +90 faces screen-left.
 static func view_for(rel_deg: float) -> Array:
-	var sector := int(round(wrapf(rel_deg, 0.0, 360.0) / 45.0)) % 8
-	return [[&"n", false], [&"ne", true], [&"e", true], [&"se", true], [&"s", false], [&"se", false], [&"e", false], [&"ne", false]][sector]
+	return view_of_sector(sector_for(rel_deg))
+
+
+const SECTOR_VIEWS := [[&"n", false], [&"ne", true], [&"e", true], [&"se", true], [&"s", false], [&"se", false], [&"e", false], [&"ne", false]]
+## Degrees past a sector edge before the view changes (no flicker when facing sits on an edge).
+const HYSTERESIS_DEG := 8.0
+
+
+static func view_of_sector(sector: int) -> Array:
+	return SECTOR_VIEWS[posmod(sector, 8)]
+
+
+## Sector 0..7 (45° each, 0 = n). With `current` >= 0, keeps it until rel_deg is more than `margin` past its edge.
+static func sector_for(rel_deg: float, current: int = -1, margin: float = HYSTERESIS_DEG) -> int:
+	var a := wrapf(rel_deg, 0.0, 360.0)
+	if current >= 0:
+		var off := absf(wrapf(a - current * 45.0, -180.0, 180.0))
+		if off <= 22.5 + margin:
+			return current
+	return int(round(a / 45.0)) % 8
 
 
 # --- Pose ---------------------------------------------------------------------------------------------
@@ -312,6 +331,31 @@ func _move(bones: Dictionary, bone: String, by: Vector2) -> void:
 		bones[bone].position += by
 
 
+## Right-hand punch. In a side view the character faces screen-right (mirrored views flip the canvas), so a
+## forward swing of the down-hanging arm is a negative rotation. Only bones rotate: the hand stays on the
+## forearm. Front and back views use a smaller swing.
+func _punch(bones: Dictionary, side: bool) -> void:
+	var fwd := -1.0
+	var amp := 1.0 if side else 0.3
+	var back := _p("windup_arm", 45.0) * amp
+	var reach := _p("punch_arm", 80.0) * amp
+	var bend := _p("punch_bend", 60.0) * amp
+	var twist := _p("windup_twist", 6.0) * amp
+	match clip:
+		&"windup":
+			_rot(bones, "upper_arm_r", -fwd * back * pose)
+			_rot(bones, "forearm_r", fwd * bend * pose)
+			_rot(bones, "torso", -fwd * twist * pose)
+		&"active":
+			var k := minf(1.0, pose * 3.0)
+			_rot(bones, "upper_arm_r", lerpf(-fwd * back, fwd * reach, k))
+			_rot(bones, "forearm_r", lerpf(fwd * bend, 0.0, k))
+			_rot(bones, "torso", lerpf(-fwd * twist, fwd * twist, k))
+		&"recovery":
+			_rot(bones, "upper_arm_r", fwd * reach * (1.0 - pose))
+			_rot(bones, "torso", fwd * twist * (1.0 - pose))
+
+
 func _pose(bones: Dictionary) -> void:
 	var side := view != &"s" and view != &"n"
 	var t := pose * TAU
@@ -334,17 +378,8 @@ func _pose(bones: Dictionary) -> void:
 				_move(bones, "thigh_r", Vector2(0, -maxf(0.0, -s) * bob * 1.5))
 				_rot(bones, "upper_arm_l", s * arm * 0.4)
 				_rot(bones, "upper_arm_r", s * arm * 0.4)
-		&"windup":
-			_rot(bones, "upper_arm_r", -_p("windup_arm", 45.0) * pose)
-			_rot(bones, "torso", -_p("windup_twist", 6.0) * pose)
-		&"active":
-			var k := minf(1.0, pose * 3.0)
-			_rot(bones, "upper_arm_r", lerpf(-_p("windup_arm", 45.0), _p("punch_arm", 80.0), k))
-			_rot(bones, "forearm_r", lerpf(-40.0, 0.0, k))
-			_move(bones, "hand_r", Vector2(_p("punch_reach", 18.0) * k, 0) if side else Vector2(0, -_p("punch_reach", 18.0) * k * 0.5))
-			_rot(bones, "torso", _p("windup_twist", 6.0) * k)
-		&"recovery":
-			_rot(bones, "upper_arm_r", _p("punch_arm", 80.0) * (1.0 - pose))
+		&"windup", &"active", &"recovery":
+			_punch(bones, side)
 		&"hit":
 			_rot(bones, "torso", -_p("hit_lean", 10.0) * sin(pose * PI))
 			_rot(bones, "head", -_p("hit_lean", 10.0) * 0.5 * sin(pose * PI))

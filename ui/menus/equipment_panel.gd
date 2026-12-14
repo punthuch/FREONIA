@@ -70,9 +70,8 @@ func bind(eq: PlayerEquipment) -> void:
 				values.append(look)
 				pick.add_item(tr("UI_EQUIP_NONE") if look == &"" else tr("ITEM_SET_" + String(look).to_upper()))
 		else:
-			if slot != &"hands":
-				values.append(&"")
-				pick.add_item(tr("UI_EQUIP_NONE"))
+			values.append(&"")
+			pick.add_item(tr("UI_EQUIP_NONE"))
 			for id in eq.items_for(slot):
 				values.append(id)
 				pick.add_item(tr(eq.label_key(id)))
