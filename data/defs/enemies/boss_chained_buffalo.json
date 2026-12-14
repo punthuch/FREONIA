@@ -1,0 +1,9 @@
+{"schema":"enemy@1","id":"boss_chained_buffalo","label_key":"ENEMY_BOSS_CHAINED_BUFFALO","level":15,
+ "note":"DRAFT first boss (docs/06 Q-18): a wild buffalo of region_rice_plain driven mad by chain rust (docs/08). All numbers are placeholders.",
+ "attributes":{"PWR":30,"END":34},"weapon":"muay","actions":["buffalo_horn_gore","buffalo_charge"],
+ "ai":{"aggro_range":10,"attack_range":3,"telegraph":0.7},"resist":{"impact":0.2},"drops":"loot_boss_chained_buffalo",
+ "boss":{"phases":[{"id":"p1","hp_at_or_below":1.0,"actions":["buffalo_horn_gore","buffalo_charge"],"telegraph":0.7},
+                   {"id":"p2","hp_at_or_below":0.6,"actions":["buffalo_horn_gore","buffalo_charge","buffalo_stomp"],"telegraph":0.6,"damage_pct":0.15},
+                   {"id":"p3","hp_at_or_below":0.3,"actions":["buffalo_charge","buffalo_stomp","buffalo_chain_lash"],"telegraph":0.5,"damage_pct":0.3}],
+         "transition_sec":2,"enrage":{"after_sec":300,"damage_pct":0.5,"telegraph_scale":0.75},
+         "world":{"respawn_min_sec":1800,"respawn_max_sec":2700,"announce_key":"BOSS_CHAINED_BUFFALO_SPAWN"}}}

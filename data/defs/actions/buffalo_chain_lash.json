@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_chain_lash","family":"atk_d","weapon":"muay",
+ "windup":0.60,"active":0.25,"recovery":0.60,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":25,"hitbox":{"shape":"box","size":[5.0,1,2.5],"offset":[0,1,1.5]}}

@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_horn_gore","family":"atk_a","weapon":"muay",
+ "windup":0.50,"active":0.20,"recovery":0.50,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":20,"hitbox":{"shape":"box","size":[1.6,1.2,2.0],"offset":[0,1,1.2]}}

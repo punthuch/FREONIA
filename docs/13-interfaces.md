@@ -168,16 +168,19 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   (back to initial), set_moving(bool), spend(int) -> bool, advance(delta sec) → whole 60 Hz ticks. Reads current,
 //   maximum, res_id, class_id. signal resource_changed(actor_id, res, current, maximum): relay to CombatBus.
 
-// data/defs/skill_trees/tree_<class>.json  (skill_tree@1, WP-4.2; working IDs only until docs/06 Q-15 items 3-5)
+// data/defs/skill_trees/tree_<class>.json  (skill_tree@1, WP-4.2; WP-4.3 adds label_key and secret_art)
 {"schema":"skill_tree@1","id":"tree_hunter","class_id":"class_hunter","spec_tier":4,
  "branches":[{"id":"wilds","masteries":["traps","taming"]}],
- "nodes":[{"id":"hunter_track_mark","branch":"wilds","tier":2,"kind":"active","mastery":"traps",
+ "nodes":[{"id":"hunter_track_mark","label_key":"SKILL_HUNTER_TRACK_MARK","branch":"wilds","tier":2,"kind":"active","mastery":"traps",
    "requires":{"class_level":5,"mastery":10,"nodes":["hunter_snare_trap"]},"note":"dev description"}]}
-// tier 1..6; tier t opens at progression rank index t-1 (rank_novice = T1). kind active|passive|trait_hook.
+// tier 1..6; tier t opens at progression rank index t-1 (rank_novice = T1). kind active|passive|trait_hook|secret_art.
 // mastery must be one of its branch's masteries. requires.nodes: same branch, strictly lower tier. Optional
-// "skill" = a skill@1 id once numbers exist; "label_key" is added only when the owner names the skill.
+// "skill" = a skill@1 id once numbers exist; optional "label_key" (SKILL_*, Thai name in strings.csv; drafts, Q-19).
+// Optional requires.flag (non-empty string): a story/quest flag that must be true. A secret_art node (docs/01) must be
+// tier 6 and must have requires.flag (secret_art_*), set by its teacher quest, so levels alone never unlock it.
 // core/classes/skill_tree.gd SkillTree: tree_error(row, ranks) -> "" | reason; setup(row, ranks) once; check(node,
-//   state) -> ok|unknown_node|rank|class_level|mastery|prerequisite with state {"rank","class_level","masteries":{id:lv}};
+//   state) -> ok|unknown_node|rank|class_level|mastery|flag|prerequisite with state {"rank","class_level","masteries":{id:lv},
+//   "flags":{flag:true}} (flags as in quest rewards; a missing or non-dictionary flags locks flagged nodes);
 //   is_unlocked, unlocked(state) (file order), branch_tier(branch, state), specialization_branches(state) (tier >= spec_tier).
 //   No skill points: like the Warrior's skill@1.requires, a node is available as soon as its requirements are met.
 
@@ -202,6 +205,9 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // core/ai/world_boss_spawner.gd WorldBossSpawner (อสูรเจ้าถิ่น, offline): setup(row, hz, rng, first_spawn_sec = 0),
 //   advance(delta), on_killed() → next spawn at a seeded whole second in [min, max], seconds_left(), alive,
 //   signal spawned(boss_id, announce_key). The P5 server owns this schedule.
+// WP-4.3 draft content: data/defs/enemies/boss_chained_buffalo.json (ควายป่าคลั่งโซ่, region_rice_plain, 3 phases,
+//   world block) with actions buffalo_horn_gore, buffalo_charge, buffalo_stomp, buffalo_chain_lash (action@2).
+//   enemy@1 "note" is a free dev comment and is ignored by code.
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",

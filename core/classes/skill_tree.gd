@@ -3,10 +3,13 @@
 ## (progression_rules ranks: ศิษย์ใหม่ = T1 … ปรมาจารย์ = T6). A node is unlocked when the rank,
 ## class level, its mastery level and all prerequisite nodes are met. There are no skill points
 ## (the shipped Warrior works the same way via skill@1.requires). Read-only and deterministic.
+## WP-4.3: a "secret_art" node (docs/01) sits in tier 6 and also needs requires.flag, a story
+## flag set by its teacher quest, so points or levels alone never unlock it. Any node may carry
+## an optional label_key (localization key for its Thai name).
 class_name SkillTree
 extends RefCounted
 
-const KINDS := ["active", "passive", "trait_hook"]
+const KINDS := ["active", "passive", "trait_hook", "secret_art"]
 const MAX_TIER := 6
 
 var id: StringName = &""
@@ -47,12 +50,17 @@ static func tree_error(row: Variant, ranks: Array) -> String:
 		if not _whole(n.get("tier"), 1, MAX_TIER): return "%s: %s tier must be 1..%d" % [tid, nid, MAX_TIER]
 		if not KINDS.has(n.get("kind")): return "%s: %s kind must be one of %s" % [tid, nid, KINDS]
 		if not masteries_by_branch[n.branch].has(n.get("mastery")): return "%s: %s mastery is not in branch %s" % [tid, nid, n.branch]
+		if n.has("label_key") and (not n.label_key is String or not n.label_key.begins_with("SKILL_")): return "%s: %s label_key must start with SKILL_" % [tid, nid]
 		if n.has("skill") and (not n.skill is String or n.skill.is_empty()): return "%s: %s skill must be a skill@1 id" % [tid, nid]
 		var req: Variant = n.get("requires")
 		if not req is Dictionary: return "%s: %s requires must be an object" % [tid, nid]
 		if not _whole(req.get("class_level"), 0, 1000000) or not _whole(req.get("mastery"), 0, 100):
 			return "%s: %s requires.class_level >= 0 and requires.mastery 0..100 (whole numbers)" % [tid, nid]
 		if not req.get("nodes") is Array: return "%s: %s requires.nodes must be an array" % [tid, nid]
+		if req.has("flag") and (not req.flag is String or req.flag.is_empty()): return "%s: %s requires.flag must be a non-empty string" % [tid, nid]
+		if n.kind == "secret_art":
+			if int(n.tier) != MAX_TIER: return "%s: %s secret_art must be tier %d" % [tid, nid, MAX_TIER]
+			if not req.has("flag"): return "%s: %s secret_art needs requires.flag (teacher quest)" % [tid, nid]
 		seen[nid] = n
 	# Prerequisites: same tree, same branch, strictly lower tier (so no cycles).
 	for n in nodes:
@@ -94,8 +102,8 @@ func branch_ids() -> Array[StringName]:
 	for b in _branches: out.append(b)
 	return out
 
-## state: {"rank": String, "class_level": int, "masteries": {mastery_id: level}}.
-## Returns &"ok" or the first failing reason: unknown_node, rank, class_level, mastery, prerequisite.
+## state: {"rank": String, "class_level": int, "masteries": {mastery_id: level}, "flags": {flag: true}}.
+## Returns &"ok" or the first failing reason: unknown_node, rank, class_level, mastery, flag, prerequisite.
 func check(node_id: StringName, state: Dictionary) -> StringName:
 	if not _nodes.has(node_id): return &"unknown_node"
 	var n: Dictionary = _nodes[node_id]
@@ -105,6 +113,9 @@ func check(node_id: StringName, state: Dictionary) -> StringName:
 	var masteries: Variant = state.get("masteries", {})
 	var mastery := _level(masteries.get(n.mastery) if masteries is Dictionary else 0)
 	if mastery < n.requires.mastery: return &"mastery"
+	if n.requires.has("flag"):
+		var flags: Variant = state.get("flags", {})
+		if not flags is Dictionary or flags.get(n.requires.flag) != true: return &"flag"
 	for p in n.requires.nodes:
 		if check(StringName(p), state) != &"ok": return &"prerequisite"
 	return &"ok"

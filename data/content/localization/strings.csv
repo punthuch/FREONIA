@@ -63,3 +63,73 @@ RES_HUNTER_INSTINCT,สัญชาตญาณพราน,Hunter Instinct
 RES_SORCERER_MYSTIC,พลังมนตรา,Mystic Charge
 RES_SAGE_ESSENCE,พลังปราณ,Life Essence
 RES_ARTISAN_MECHANICAL,พลังกลไก,Mechanical Energy
+SKILL_HUNTER_AIMED_SHOT,ศรเล็งนิ่ง,Steady Aim
+SKILL_HUNTER_TRACKED_WEAK_POINT,อ่านรอยหาจุดตาย,Read the Weak Point
+SKILL_HUNTER_PIERCING_VOLLEY,ศรทะลวงแถว,Piercing Volley
+SKILL_HUNTER_REPOSITION_SHOT,ศรถอยกระโจน,Leaping Shot
+SKILL_HUNTER_HEAVY_SHOT,ปืนไฟนัดหนัก,Heavy Musket Shot
+SKILL_HUNTER_RELOAD_RHYTHM,จังหวะอัดดินปืน,Reload Rhythm
+SKILL_HUNTER_ARMOR_BREAK_SHOT,กระสุนทลายเกราะ,Armor-Breaking Shot
+SKILL_HUNTER_SMOKE_ESCAPE,ควันพรางหนี,Smoke Escape
+SKILL_HUNTER_COMMITTED_FINISHER,นัดปลิดชีพ,Final Shot
+SKILL_HUNTER_SNARE_TRAP,บ่วงพราน,Hunter's Snare
+SKILL_HUNTER_COMPANION_ATTACK,สั่งสหายจู่โจม,Companion: Attack
+SKILL_HUNTER_TRACK_MARK,ตามรอยพราน,Hunter's Mark
+SKILL_HUNTER_VENOM_TRAP,กับดักพิษ,Venom Trap
+SKILL_HUNTER_CAMOUFLAGE,พรางไพร,Forest Camouflage
+SKILL_HUNTER_COMPANION_GUARD,สหายคุ้มภัย,Companion: Guard
+SKILL_HUNTER_COMPANION_SIGNATURE,สหายสำแดงฤทธิ์,Companion's Fury
+SKILL_HUNTER_FIELD_REMEDY,ยาป่าพราน,Field Remedy
+SKILL_HUNTER_TRAIT_HAWK_EYE,เนตรเหยี่ยว,Hawk Eye
+SKILL_HUNTER_TRAIT_BEAST_FRIEND,สหายสรรพสัตว์,Friend of All Beasts
+SKILL_HUNTER_SECRET_NAGA_ARROW,ศรนาคา,Naga Arrow
+SKILL_SORCERER_ELEMENT_BOLT,อาคมธาตุ,Element Bolt
+SKILL_SORCERER_LINGERING_AURA,ธาตุติดตรึง,Lingering Element
+SKILL_SORCERER_ELEMENT_FIELD,ลานธาตุ,Element Field
+SKILL_SORCERER_DETONATE,ปลุกธาตุปะทุ,Detonate
+SKILL_SORCERER_ELEMENT_STORM,พายุธาตุ,Element Storm
+SKILL_SORCERER_GROUND_GLYPH,ยันต์ถ่วงบาท,Binding Glyph
+SKILL_SORCERER_WEAPON_TALISMAN,ยันต์ลงศัสตรา,Weapon Talisman
+SKILL_SORCERER_SEAL_GLYPH,ยันต์ผนึก,Seal Glyph
+SKILL_SORCERER_WARD_TALISMAN,ยันต์กันภัย,Ward Talisman
+SKILL_SORCERER_GLYPH_CIRCLE,วงยันต์คู่,Twin Glyph Circle
+SKILL_SORCERER_MINOR_SPIRIT,เรียกภูตน้อย,Summon Minor Spirit
+SKILL_SORCERER_CURSE,คุณไสย,Curse
+SKILL_SORCERER_OBJECT_POSSESSION,ภูตสิงวัตถุ,Spirit Possession
+SKILL_SORCERER_FEAR,มนตร์สะกดขวัญ,Dread Chant
+SKILL_SORCERER_ANIMATE_PHAYON,ปลุกหุ่นพยนต์,Animate Hun Phayon
+SKILL_SORCERER_TRAIT_SEEKER,ผู้ใฝ่วิชา,Seeker of Knowledge
+SKILL_SORCERER_SECRET_FIRE_INCANTATION,อาคมอัคคี,Fire Incantation
+SKILL_SAGE_HEAL,ปราณเยียวยา,Healing Breath
+SKILL_SAGE_HEAL_OVER_TIME,ปราณหล่อเลี้ยง,Sustaining Breath
+SKILL_SAGE_POTION_BREWING,ปรุงโอสถ,Potion Brewing
+SKILL_SAGE_AREA_HEAL,ปราณเยียวยาหมู่,Group Healing
+SKILL_SAGE_CLEANSE,ชำระอาถรรพ์,Cleanse
+SKILL_SAGE_ALLY_BARRIER,เกราะจิต,Mind Barrier
+SKILL_SAGE_MEDITATION,นั่งสมาธิ,Meditation
+SKILL_SAGE_DISPEL,สลายมนตร์,Dispel
+SKILL_SAGE_CALM_AURA,รัศมีจิตสงบ,Calm Aura
+SKILL_SAGE_PARTY_BARRIER,เกราะจิตหมู่,Party Barrier
+SKILL_SAGE_BODY_HARDENING,กายตบะ,Ascetic Body
+SKILL_SAGE_STAFF_BEADS_STRIKES,ไม้เท้าลูกประคำ,Staff and Beads
+SKILL_SAGE_SELF_CLEANSE,ชำระกายตน,Self-Cleanse
+SKILL_SAGE_SPIRIT_PALM,ฝ่ามือปราณ,Spirit Palm
+SKILL_SAGE_TRAIT_STEADY_MIND,จิตมั่นคง,Steady Mind
+SKILL_SAGE_SECRET_REVIVAL_ELIXIR,โอสถคืนชีพ,Revival Elixir
+SKILL_ARTISAN_FIELD_REPAIR,ซ่อมกลางสนาม,Field Repair
+SKILL_ARTISAN_CRAFT_QUALITY,ฝีมือประณีต,Fine Craftsmanship
+SKILL_ARTISAN_WEAPON_UPGRADE,เสริมคมศัสตรา,Weapon Upgrade
+SKILL_ARTISAN_MASTERWORK,งานช่างชั้นครู,Masterwork
+SKILL_ARTISAN_TURRET,ตั้งป้อมกล,Deploy Turret
+SKILL_ARTISAN_SPRING_TRAP,กับดักลาน,Spring Trap
+SKILL_ARTISAN_CANNON,ตั้งปืนใหญ่,Cannon Emplacement
+SKILL_ARTISAN_ARMOR_BREAK_SHELL,ลูกปืนใหญ่ทลายเกราะ,Armor-Breaking Shell
+SKILL_ARTISAN_GUARDIAN_SHELL,โครงหุ่นพยนต์,Hun Phayon Frame
+SKILL_ARTISAN_TRANSMUTE,แปรธาตุวัสดุ,Transmute
+SKILL_ARTISAN_FLASH_FLASK,ขวดแสงวาบ,Flash Flask
+SKILL_ARTISAN_ELEMENT_AMMO,กระสุนเคลือบธาตุ,Element Ammo
+SKILL_ARTISAN_ARCANE_DEVICE,กลอาคม,Arcane Device
+SKILL_ARTISAN_TRAIT_CRAFTY_HANDS,มือช่าง,Crafty Hands
+SKILL_ARTISAN_SECRET_GUARDIAN_PHAYON,หุ่นพยนต์พิทักษ์,Guardian Hun Phayon
+ENEMY_BOSS_CHAINED_BUFFALO,ควายป่าคลั่งโซ่,Chain-Maddened Wild Buffalo
+BOSS_CHAINED_BUFFALO_SPAWN,ควายป่าคลั่งโซ่ปรากฏตัวที่ทุ่งรวงทอง!,The Chain-Maddened Wild Buffalo has appeared in the Golden Rice Plain!

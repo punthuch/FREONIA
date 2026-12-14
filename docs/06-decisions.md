@@ -72,7 +72,10 @@ Q-14 (open, P4, WP-4.S): Status rules as implemented (draft):
 Q-15 (partly closed, owner 2026-12-14, WP-4.0): The owner approved the class tree proposal in docs/proposals/4.0-class-trees.md. Section 7 answers:
 - **1 (approved):** three mastery branches per class, ranks open tiers T1–T6, and the 4-slot loadout that mirrors warrior_loadout.
 - **2 (approved):** the Q-02 to Q-05 split as written (hun phayon: Artisan builds, Sorcerer animates; Hunter field remedies, Sage potions; Artisan owns cannons; Sorcerer temporary enchants, Artisan permanent devices).
-- **3 to 5 (still open):** which secret art ships per class in P4, who writes Thai skill names, and whether firearms and cannons share one mastery. Until the owner answers, data uses the proposal's working English IDs only, with no Thai skill names and no secret-art data, and firearm/cannon stay two separate masteries.
+- **3 to 5 (DRAFT defaults, 2026-12-14):** the owner said to continue without answering, so LEAD applied its recommended defaults (WP-4.3). All three stay open for the owner to change; see Q-19.
+  - **3, secret arts (one per class, tier 6, unlocked only by a teacher-quest flag):** Hunter ศรนาคา (bow), Sorcerer อาคมอัคคี (elements; name from docs/03), Sage โอสถคืนชีพ (healing), Artisan หุ่นพยนต์พิทักษ์ (siege, mechanisms mastery; the shared hybrid capstone with the Sorcerer).
+  - **4, names:** LEAD drafted Thai names for every node for the owner to review (Q-19).
+  - **5, firearms and cannons:** two separate masteries. The Hunter's `firearm` is handheld use; the Artisan's `siege_arts` covers cannons (matches Q-04). One shared track would tie two classes' balance together.
 
 Q-16 (open, P4, WP-4.1): Class resources for Hunter, Sorcerer, Sage and Artisan (draft numbers, data/defs/class_resources/). The Warrior's จิตนักรบ stays in Codex's FightingSpirit (WP-4.C).
 - **สัญชาตญาณพราน (`instinct`):** +2 per hit, +6 per critical, weak-point or perfect hit, +4 on a poise break. It drains 8 per second after 6 s without combat.
@@ -86,7 +89,7 @@ Q-17 (open, P4, WP-4.2): Skill trees for Hunter, Sorcerer, Sage and Artisan are 
 - **Tier requirements:** tier t needs rank index t-1 (T1 ศิษย์ใหม่ to T6 ปรมาจารย์), class level 1/5/15/30/50/70 and mastery 0/10/25/45/65/85.
 - **Prerequisites:** each node needs the highest earlier node of the same mastery in its branch.
 - **Specialization:** a branch at tier 4 or higher is deep enough for a docs/01 title; which title it grants is not decided.
-- **Left out until Q-15 items 3 to 5 are answered:** secret-art capstones (ศรนาคา, the fire capstone, โอสถคืนชีพ, หุ่นพยนต์พิทักษ์), Thai skill names, hybrid nodes and skill@1 numbers. No T6 nodes exist yet.
+- **Since WP-4.3:** Thai names (drafts, Q-19) and one tier-6 secret art per class (Q-15.3). Hybrid nodes and skill@1 numbers are still left out.
 
 Q-18 (open, P4, WP-4.B): Boss rules as implemented (draft), with no boss content yet:
 - **Phases** are HP thresholds that only move forward. A big hit that crosses two thresholds jumps straight to the deeper phase.
@@ -94,4 +97,11 @@ Q-18 (open, P4, WP-4.B): Boss rules as implemented (draft), with no boss content
 - **Enrage** starts after a timer that counts engaged time only and pauses during transitions. It adds damage and shortens telegraphs.
 - **Leash:** the boss resets to phase 1 with its timers cleared. The scene restores HP.
 - **อสูรเจ้าถิ่น** respawns at a seeded random whole second between min and max after a kill, with a map-wide announcement key. Offline only; the server owns it in P5.
-- **For the owner:** which creature is the first boss, and where (docs/01 lists candidates such as Naga and Garuda, and docs/08 the regions)? Its Thai name, actions and numbers wait for that answer.
+- **First boss (DRAFT default, 2026-12-14, WP-4.3):** **ควายป่าคลั่งโซ่** (`boss_chained_buffalo`), a wild buffalo of ทุ่งรวงทอง (`region_rice_plain`, levels 1–15) driven mad by chain rust. It uses only docs/08 facts (wild buffalo live there; chain rust maddens creatures in the player era). Level 15, three phases (100/60/30% HP: horn gore and charge; adds a stomp; charge, stomp and a rusted-chain lash), +15%/+30% damage, enrage after 5 min, world respawn every 30–45 min. It uses the `muay` weapon row for impact damage until creature natural weapons get their own rows. The owner can swap the creature or region; every number is a placeholder.
+
+Q-19 (open, P4, WP-4.3): Draft Thai skill names written by LEAD (data/content/localization/strings.csv, keys SKILL_<NODE_ID>), for owner review. They are plain descriptive Thai; trait hooks reuse the docs/01 trait names, and secret arts reuse the docs/01 and docs/03 names. No new lore, people or places.
+- **Hunter:** ศรเล็งนิ่ง, อ่านรอยหาจุดตาย, ศรทะลวงแถว, ศรถอยกระโจน, ปืนไฟนัดหนัก, จังหวะอัดดินปืน, กระสุนทลายเกราะ, ควันพรางหนี, นัดปลิดชีพ, บ่วงพราน, สั่งสหายจู่โจม, ตามรอยพราน, กับดักพิษ, พรางไพร, สหายคุ้มภัย, สหายสำแดงฤทธิ์, ยาป่าพราน.
+- **Sorcerer:** อาคมธาตุ, ธาตุติดตรึง, ลานธาตุ, ปลุกธาตุปะทุ, พายุธาตุ, ยันต์ถ่วงบาท, ยันต์ลงศัสตรา, ยันต์ผนึก, ยันต์กันภัย, วงยันต์คู่, เรียกภูตน้อย, คุณไสย, ภูตสิงวัตถุ, มนตร์สะกดขวัญ, ปลุกหุ่นพยนต์.
+- **Sage:** ปราณเยียวยา, ปราณหล่อเลี้ยง, ปรุงโอสถ, ปราณเยียวยาหมู่, ชำระอาถรรพ์, เกราะจิต, นั่งสมาธิ, สลายมนตร์, รัศมีจิตสงบ, เกราะจิตหมู่, กายตบะ, ไม้เท้าลูกประคำ, ชำระกายตน, ฝ่ามือปราณ.
+- **Artisan:** ซ่อมกลางสนาม, ฝีมือประณีต, เสริมคมศัสตรา, งานช่างชั้นครู, ตั้งป้อมกล, กับดักลาน, ตั้งปืนใหญ่, ลูกปืนใหญ่ทลายเกราะ, โครงหุ่นพยนต์, แปรธาตุวัสดุ, ขวดแสงวาบ, กระสุนเคลือบธาตุ, กลอาคม.
+- The teacher quests that set the secret-art flags (`secret_art_naga_arrow`, `secret_art_fire_incantation`, `secret_art_revival_elixir`, `secret_art_guardian_phayon`) are not written yet.

@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_charge","family":"atk_b","weapon":"muay",
+ "windup":0.80,"active":0.45,"recovery":0.80,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":35,"hitbox":{"shape":"box","size":[2.0,1.4,4.0],"offset":[0,1,2.2]}}

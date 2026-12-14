@@ -25,6 +25,7 @@ func fixture() -> Dictionary:
 			{"id": "n2", "branch": "a", "tier": 2, "kind": "passive", "mastery": "mb", "requires": {"class_level": 5, "mastery": 10, "nodes": ["n1"]}},
 			{"id": "n3", "branch": "a", "tier": 3, "kind": "trait_hook", "mastery": "ma", "requires": {"class_level": 5, "mastery": 20.0, "nodes": ["n2", "n1"]}},
 			{"id": "c1", "branch": "c", "tier": 1, "kind": "active", "mastery": "mc", "skill": "basic", "requires": {"class_level": 0, "mastery": 0, "nodes": []}},
+			{"id": "s1", "label_key": "SKILL_TEST_S1", "branch": "a", "tier": 6, "kind": "secret_art", "mastery": "ma", "requires": {"class_level": 70, "mastery": 85, "nodes": ["n3"], "flag": "secret_art_test"}},
 		]}
 
 func mutate(path: Array, value: Variant) -> Dictionary:
@@ -57,7 +58,22 @@ func test_rules() -> void:
 	check(t.check(&"c1", st("bogus", 0, {})) == &"rank", "unknown rank locks T1 too")
 	check(t.check(&"n1", {"rank": "rank_novice", "class_level": "9", "masteries": []}) == &"class_level", "bad state types read as 0")
 	var full := st("rank_grandmaster", 100, {"ma": 100, "mb": 100, "mc": 100})
-	check(t.unlocked(full) == [&"n1", &"n2", &"n3", &"c1"], "unlocked in file order")
+	check(t.unlocked(full) == [&"n1", &"n2", &"n3", &"c1"], "unlocked in file order; secret art needs its flag")
+	check(t.check(&"s1", full) == &"flag", "secret art without flag")
+	full.flags = {"secret_art_test": false}
+	check(t.check(&"s1", full) == &"flag", "flag must be true")
+	full.flags = ["secret_art_test"]
+	check(t.check(&"s1", full) == &"flag", "flags must be a dictionary")
+	full.flags = {"secret_art_test": true}
+	check(t.check(&"s1", full) == &"ok", "secret art with flag")
+	check(t.unlocked(full) == [&"n1", &"n2", &"n3", &"c1", &"s1"], "secret art unlocked in file order")
+	full.masteries.ma = 84
+	check(t.check(&"s1", full) == &"mastery", "flag alone is not enough")
+	full.masteries.ma = 100
+	full.rank = "rank_master"
+	check(t.check(&"s1", full) == &"rank", "secret art needs the last rank")
+	full.rank = "rank_grandmaster"
+	full.flags = {}
 	check(t.branch_tier(&"a", full) == 3 and t.branch_tier(&"c", full) == 1 and t.branch_tier(&"zz", full) == 0, "branch tier")
 	check(t.specialization_branches(full) == [&"a"], "specialization needs spec_tier")
 	var n := t.node(&"n3")
@@ -87,6 +103,13 @@ func test_invalid() -> void:
 		"same tier prerequisite": mutate(["nodes", 1, "requires", "nodes"], ["n2"]),
 		"higher tier prerequisite": mutate(["nodes", 0, "requires", "nodes"], ["n2"]),
 		"cross branch prerequisite": mutate(["nodes", 1, "requires", "nodes"], ["c1"]),
+		"secret art below tier 6": mutate(["nodes", 4, "tier"], 5),
+		"secret art without flag": _without_flag(),
+		"empty flag": mutate(["nodes", 4, "requires", "flag"], ""),
+		"flag not string": mutate(["nodes", 4, "requires", "flag"], true),
+		"flag on normal node empty": mutate(["nodes", 0, "requires", "flag"], ""),
+		"label key prefix": mutate(["nodes", 4, "label_key"], "HUNTER_X"),
+		"label key type": mutate(["nodes", 4, "label_key"], 3),
 	}
 	for label in cases:
 		var err := SkillTree.tree_error(cases[label], ranks)
@@ -95,7 +118,23 @@ func test_invalid() -> void:
 	check(SkillTree.tree_error(fixture(), ranks.slice(0, 5)) != "", "needs six ranks")
 	check(SkillTree.tree_error(mutate(["nodes", 0, "branch"], "x"), ranks).begins_with("tree_test: n1"), "readable error")
 
+func _without_flag() -> Dictionary:
+	var row := fixture()
+	row.nodes[4].requires.erase("flag")
+	return row
+
+func csv_keys() -> Dictionary:
+	var keys := {}
+	var f := FileAccess.open("res://data/content/localization/strings.csv", FileAccess.READ)
+	while not f.eof_reached():
+		var line := f.get_csv_line()
+		if line.size() >= 3 and not line[0].is_empty():
+			check(not keys.has(line[0]), "csv key unique: " + line[0])
+			keys[line[0]] = line[1]
+	return keys
+
 func test_data() -> void:
+	var keys := csv_keys()
 	var files := DirAccess.get_files_at(DIR)
 	check(files.size() == 4, "four trees")
 	var resources := {}
@@ -117,17 +156,26 @@ func test_data() -> void:
 		check(resources.has(row.class_id), "%s has a class resource" % f)
 		check(t.branch_ids().size() == 3, "%s has three branches (Q-15.1)" % f)
 		var prefix := String(row.class_id).trim_prefix("class_") + "_"
-		var full := {"rank": "rank_grandmaster", "class_level": 100, "masteries": {}}
+		var full := {"rank": "rank_grandmaster", "class_level": 100, "masteries": {}, "flags": {}}
 		var novice := {"rank": "rank_novice", "class_level": 1, "masteries": {}}
+		var secrets := []
 		for b in row.branches:
 			for m in b.masteries: full.masteries[m] = 100
 		for n in row.nodes:
 			check(String(n.id).begins_with(prefix), "%s id prefix" % n.id)
 			check(not all_ids.has(n.id), "%s unique across trees" % n.id)
 			all_ids[n.id] = true
-			check(not n.has("label_key"), "%s: no skill names yet (Q-15.4)" % n.id)
+			check(n.get("label_key") == "SKILL_" + String(n.id).to_upper(), "%s: label_key follows the id (Q-19)" % n.id)
+			check(not String(keys.get(n.get("label_key"), "")).is_empty(), "%s: Thai name in strings.csv" % n.id)
+			if n.kind == "secret_art":
+				secrets.append(n.id)
+				check(String(n.requires.flag).begins_with("secret_art_"), "%s: flag naming" % n.id)
+				full.flags[n.requires.flag] = true
 			if n.has("skill"): check(skills.has(n.skill), "%s skill exists" % n.id)
+		check(secrets.size() == 1, "%s: one secret art per class (Q-15.3)" % f)
 		check(t.unlocked(full).size() == row.nodes.size(), "%s: every node reachable" % f)
+		full.flags = {}
+		check(t.unlocked(full).size() == row.nodes.size() - 1, "%s: secret art locked without its quest flag" % f)
 		for b in t.branch_ids():
 			check(t.branch_tier(b, novice) == 1, "%s/%s: a T1 node at level 1" % [f, b])
 			check(t.branch_tier(b, full) >= 4, "%s/%s reaches the specialization tier" % [f, b])
