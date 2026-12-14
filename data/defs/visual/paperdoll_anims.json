@@ -14,7 +14,8 @@
   "idle_period": 2.0,
   "idle_breath": 2,
   "cape_sway": 3,
-  "cape_speed": 4
+  "cape_speed": 4,
+  "wai_arm": 35, "wai_fold": 110, "wai_bow": 24, "wai_sweep": 50, "wai_crouch": 22
  },
  "clips": {
   "run": {

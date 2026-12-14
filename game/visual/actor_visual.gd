@@ -93,12 +93,26 @@ func talk(on: bool) -> void:
 		_player.speed_scale = 1.0
 		_player.play("talk")
 
+## C-05: plays the wai khru dance across `seconds` (the ritual length); ritual(false) gives the clip back.
+var performing := false
+
+func ritual(on: bool, seconds: float = 3.0) -> void:
+	performing = on and _player != null and _player.has_animation("wai_khru")
+	if performing:
+		_action_clip = false
+		var length := _player.get_animation("wai_khru").length
+		_player.speed_scale = clampf(length / maxf(0.1, seconds), 0.25, 4.0)
+		_player.play("wai_khru")
+		_player.seek(0.0, true)
+	elif _player != null:
+		_play("idle")
+
 func _process(_delta: float) -> void:
 	if fallen and _actor != null and _actor.get("resources") != null and not _actor.resources.dead:
 		fallen = false
 		_hit_until = 0.0
 		_play("idle")
-	if preview or fallen or talking or _player == null or _body == null or _action_clip:
+	if preview or fallen or talking or performing or _player == null or _body == null or _action_clip:
 		return
 	if Time.get_ticks_msec() / 1000.0 < _hit_until:
 		return

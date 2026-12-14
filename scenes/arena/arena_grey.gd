@@ -56,6 +56,7 @@ func _ready() -> void:
 	_ensure_class_resource()
 	_ensure_skill_caster()
 	_ensure_growth()
+	_ensure_wai_khru()
 	_ensure_skill_tree_panel()
 	_ensure_equipment()
 	_ensure_paper_dolls()
@@ -304,6 +305,15 @@ func _ensure_growth() -> void:
 		panel.name = "AttributePanel"
 		add_child(panel)
 		panel.bind(binder)
+
+
+## C-05: hold V to perform the wai khru (buff before a fight).
+func _ensure_wai_khru() -> void:
+	if player == null or player.get_node_or_null("WaiKhru") != null:
+		return
+	var w := WaiKhruPerformer.new()
+	w.name = "WaiKhru"
+	player.add_child(w)
 
 
 func _ensure_quest_director() -> void:
