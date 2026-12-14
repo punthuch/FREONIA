@@ -7,6 +7,7 @@
     ]
   },
   "view": "s",
+  "cape_edge_dx": 0,
   "bones": {
     "hips": {
       "parent": "root",

@@ -110,7 +110,7 @@ func _build_view(v: StringName) -> void:
 		m.rotation_degrees = float(row.get("rot_deg", 0.0))
 		bones[row.bone].add_child(m)
 		sockets[s] = m
-	_rigs[v] = {"root": root, "bones": bones, "joints": joints, "sockets": sockets}
+	_rigs[v] = {"root": root, "bones": bones, "joints": joints, "sockets": sockets, "cape_dx": rig.get("cape_edge_dx"), "trim": rig.get("cape_trim", [])}
 	_sprites[v] = {}
 	for bone in bones:
 		_sprite(v, &"body", bone, "%s/body/%s/%s" % [art_root, v, bone])
@@ -160,6 +160,37 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 	m.set_shader_parameter("has_mask", mask != null)
 	m.set_shader_parameter("mask_tex", mask)
 	_apply_dye(slot, spr)
+	if slot == &"cape" and rig.cape_dx != null:
+		_align_panel(float(rig.cape_dx), bone, spr, rig.joints, rig.trim)
+
+
+# Match painted edge offsets in the warrior atlas. Keep the UVs of the
+# original cropped texture so the dye mask follows the same border.
+func _align_panel(drift: float, bone: String, spr: Sprite2D, joints: Dictionary, trim: Array) -> void:
+	if not joints.has("cape_1") or not joints.has("cape_root"):
+		return
+	var span: float = joints.cape_1.y - joints.cape_root.y
+	if span <= 0.0:
+		return
+	var basis := Transform2D.IDENTITY
+	basis.y.x = drift / span
+	spr.transform = basis
+	var size := spr.texture.get_size()
+	# Ignore backing tabs outside the painted outline at the lower joint.
+	if trim.size() == 3 and bone != "cape_2":
+		var origin: Vector2 = joints[bone] + spr.offset
+		var edge := float(trim[0 if bone == "cape_root" else 1])
+		var y: float = joints[bone].y + span - 7.0 - origin.y
+		(spr.material as ShaderMaterial).set_shader_parameter("panel_edge", Vector3(edge - origin.x, y, trim[2]))
+	var start := 0.0 if bone == "cape_root" else maxf(0.0, -spr.offset.y)
+	if bone != "cape_2":
+		size.y = minf(size.y, span - spr.offset.y + 1.0)
+	if size.y <= start:
+		spr.region_enabled = false
+		return
+	spr.region_rect = Rect2(0, start, size.x, size.y - start)
+	spr.offset.y += start
+	spr.region_enabled = true
 
 
 func _apply_dye(slot: StringName, spr: Sprite2D) -> void:
@@ -562,8 +593,8 @@ func _pose(bones: Dictionary) -> void:
 		_:
 			var b := sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
-	# Cloth lags the body: the cape swings back with speed and keeps a little sway.
-	var sway := sin(_time * 3.0) * _p("cape_sway", 3.0) + clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
-	_rot(bones, "cape_root", sway * 0.3 * (1.0 if side else 0.0))
-	_rot(bones, "cape_1", sway * 0.6)
-	_rot(bones, "cape_2", sway)
+	# The three overlapping panels share one canvas. Rotate around the collar
+	# so their common borders stay registered throughout the stride.
+	var breeze := sin(_time * 3.0) * _p("cape_sway", 3.0)
+	var trail := clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
+	_rot(bones, "cape_root", breeze + (trail if side else 0.0))

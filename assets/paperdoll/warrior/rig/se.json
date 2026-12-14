@@ -7,6 +7,8 @@
     ]
   },
   "view": "se",
+  "cape_edge_dx": -8,
+  "cape_trim": [157, 123, -0.79],
   "bones": {
     "hips": {
       "parent": "root",

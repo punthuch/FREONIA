@@ -14,7 +14,15 @@ vec3 tint(vec3 base, vec4 dye, float amount) {
 	return mix(base, clamp(luma * dye.rgb * 2.0, 0.0, 1.0), amount);
 }
 
+uniform vec3 panel_edge = vec3(0.0);
+
 void fragment() {
+	if (panel_edge.y > 0.0) {
+		vec2 p = UV / TEXTURE_PIXEL_SIZE - panel_edge.xy;
+		if (p.y >= 0.0 && p.x < p.y * panel_edge.z) {
+			discard;
+		}
+	}
 	// COLOR already holds the texture times the modulate; sampling TEXTURE again would darken it.
 	vec4 c = COLOR;
 	if (has_mask) {
