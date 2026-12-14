@@ -1,0 +1,73 @@
+{
+  "schema": "equipvis@1",
+  "default_outfit": "warrior_10",
+  "default_weapon": "hand_wraps_basic",
+  "sockets": {
+    "hand_r": "ForeR/hand_r",
+    "back": "Body/back"
+  },
+  "outfits": {
+    "warrior_10": {
+      "scene": "res://assets/models/a2/equip/warrior_10.tscn",
+      "socket": "back"
+    },
+    "warrior_20": {
+      "scene": "res://assets/models/a2/equip/warrior_20.tscn",
+      "socket": "back"
+    },
+    "warrior_30": {
+      "scene": "res://assets/models/a2/equip/warrior_30.tscn",
+      "socket": "back"
+    },
+    "warrior_40": {
+      "scene": "res://assets/models/a2/equip/warrior_40.tscn",
+      "socket": "back"
+    },
+    "warrior_50": {
+      "scene": "res://assets/models/a2/equip/warrior_50.tscn",
+      "socket": "back"
+    },
+    "warrior_60": {
+      "scene": "res://assets/models/a2/equip/warrior_60.tscn",
+      "socket": "back"
+    },
+    "warrior_70": {
+      "scene": "res://assets/models/a2/equip/warrior_70.tscn",
+      "socket": "back"
+    },
+    "warrior_80": {
+      "scene": "res://assets/models/a2/equip/warrior_80.tscn",
+      "socket": "back"
+    },
+    "warrior_90": {
+      "scene": "res://assets/models/a2/equip/warrior_90.tscn",
+      "socket": "back"
+    },
+    "warrior_100": {
+      "scene": "res://assets/models/a2/equip/warrior_100.tscn",
+      "socket": "back"
+    }
+  },
+  "weapons": {
+    "hand_wraps_basic": {
+      "scene": "res://assets/models/a2/equip/hand_wraps_basic.tscn",
+      "socket": "hand_r"
+    },
+    "hand_wraps_reinforced": {
+      "scene": "res://assets/models/a2/equip/hand_wraps_reinforced.tscn",
+      "socket": "hand_r"
+    },
+    "staff": {
+      "scene": "res://assets/models/a2/equip/staff.tscn",
+      "socket": "hand_r"
+    },
+    "sword_single": {
+      "scene": "res://assets/models/a2/equip/sword_single.tscn",
+      "socket": "hand_r"
+    },
+    "ngao": {
+      "scene": "res://assets/models/a2/equip/ngao.tscn",
+      "socket": "hand_r"
+    }
+  }
+}
