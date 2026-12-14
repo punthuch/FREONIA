@@ -1,0 +1,324 @@
+{
+ "schema": "paperdoll_moves@1",
+ "note": "C-03 (owner pick: option ก, 2026-12-14). Key poses for the paper doll's attacks, side view facing screen-right: bone rotations in degrees (forward swing of a limb is negative, a forward body lean positive), hips_x / hips_y in pixels. windup eases rest -> anticipation; active snaps anticipation -> strike with a small overshoot; recovery holds through follow, then back to rest. front_amp scales the front and back views. smear: the limb end that draws the speed trail. Drafts for the art gate.",
+ "overshoot": 1.6,
+ "smear": {
+  "width": 30,
+  "length": 9,
+  "color": "#fff6dc",
+  "alpha": 0.85
+ },
+ "actions": {
+  "muay_punch_jab": "jab",
+  "muay_kick_teep": "teep",
+  "muay_knee_strike": "knee",
+  "muay_elbow_strike": "elbow",
+  "warrior_swap_teeth": "cross",
+  "warrior_dart_knee": "flying_knee",
+  "warrior_break_trunk": "trunk_elbow",
+  "warrior_crocodile_tail": "back_kick",
+  "warrior_burst_unbound": "burst"
+ },
+ "moves": {
+  "jab": {
+   "end": "hand_r",
+   "front_amp": 0.6,
+   "keys": {
+    "anticipation": {
+     "upper_arm_r": 30,
+     "forearm_r": -70,
+     "torso": -8,
+     "upper_arm_l": -20,
+     "forearm_l": -70,
+     "hips_x": -6
+    },
+    "strike": {
+     "upper_arm_r": -88,
+     "forearm_r": -6,
+     "torso": 12,
+     "upper_arm_l": 15,
+     "forearm_l": -75,
+     "hips_x": 14,
+     "thigh_l": -14,
+     "shin_l": 16
+    },
+    "follow": {
+     "upper_arm_r": -72,
+     "forearm_r": -16,
+     "torso": 8,
+     "upper_arm_l": 10,
+     "forearm_l": -70,
+     "hips_x": 10
+    }
+   }
+  },
+  "cross": {
+   "end": "hand_l",
+   "front_amp": 0.6,
+   "keys": {
+    "anticipation": {
+     "upper_arm_l": 35,
+     "forearm_l": -75,
+     "upper_arm_r": -80,
+     "forearm_r": -8,
+     "torso": -12,
+     "hips_x": -8
+    },
+    "strike": {
+     "upper_arm_l": -92,
+     "forearm_l": -4,
+     "upper_arm_r": 20,
+     "forearm_r": -80,
+     "torso": 18,
+     "hips_x": 18,
+     "thigh_r": 18,
+     "shin_r": 20
+    },
+    "follow": {
+     "upper_arm_l": -75,
+     "forearm_l": -14,
+     "torso": 12,
+     "hips_x": 12
+    }
+   }
+  },
+  "teep": {
+   "end": "foot_r",
+   "front_amp": 0.55,
+   "keys": {
+    "anticipation": {
+     "thigh_r": -62,
+     "shin_r": 95,
+     "torso": -10,
+     "upper_arm_r": 22,
+     "upper_arm_l": -25,
+     "forearm_l": -60
+    },
+    "strike": {
+     "thigh_r": -96,
+     "shin_r": 4,
+     "foot_r": -12,
+     "torso": -18,
+     "upper_arm_l": -38,
+     "forearm_l": -40,
+     "upper_arm_r": 28,
+     "hips_x": 10,
+     "thigh_l": 6
+    },
+    "follow": {
+     "thigh_r": -72,
+     "shin_r": 40,
+     "torso": -10,
+     "upper_arm_r": 14
+    }
+   }
+  },
+  "knee": {
+   "end": "shin_r",
+   "front_amp": 0.6,
+   "keys": {
+    "anticipation": {
+     "thigh_r": 22,
+     "torso": -6,
+     "upper_arm_l": -95,
+     "upper_arm_r": -95,
+     "forearm_l": -70,
+     "forearm_r": -70,
+     "hips_x": -4
+    },
+    "strike": {
+     "thigh_r": -102,
+     "shin_r": 122,
+     "foot_r": 20,
+     "torso": -16,
+     "upper_arm_l": -45,
+     "upper_arm_r": -45,
+     "forearm_l": -115,
+     "forearm_r": -115,
+     "hips_x": 12,
+     "hips_y": -10
+    },
+    "follow": {
+     "thigh_r": -62,
+     "shin_r": 95,
+     "torso": -8,
+     "upper_arm_l": -60,
+     "upper_arm_r": -60,
+     "forearm_l": -100,
+     "forearm_r": -100
+    }
+   }
+  },
+  "flying_knee": {
+   "end": "shin_r",
+   "front_amp": 0.6,
+   "keys": {
+    "anticipation": {
+     "thigh_r": 15,
+     "thigh_l": -25,
+     "shin_l": 50,
+     "torso": 10,
+     "upper_arm_l": 30,
+     "upper_arm_r": 30,
+     "hips_y": 14
+    },
+    "strike": {
+     "thigh_r": -110,
+     "shin_r": 128,
+     "thigh_l": 25,
+     "shin_l": 40,
+     "torso": -18,
+     "upper_arm_l": -120,
+     "upper_arm_r": -120,
+     "forearm_l": -40,
+     "forearm_r": -40,
+     "hips_x": 22,
+     "hips_y": -34
+    },
+    "follow": {
+     "thigh_r": -50,
+     "shin_r": 90,
+     "torso": -6,
+     "upper_arm_l": -70,
+     "upper_arm_r": -70,
+     "hips_y": -8
+    }
+   }
+  },
+  "elbow": {
+   "end": "forearm_r",
+   "front_amp": 0.6,
+   "keys": {
+    "anticipation": {
+     "upper_arm_r": 30,
+     "forearm_r": -120,
+     "torso": -14,
+     "upper_arm_l": -30,
+     "forearm_l": -80
+    },
+    "strike": {
+     "upper_arm_r": -72,
+     "forearm_r": -125,
+     "torso": 24,
+     "head": 6,
+     "upper_arm_l": 20,
+     "forearm_l": -60,
+     "hips_x": 12
+    },
+    "follow": {
+     "upper_arm_r": -62,
+     "forearm_r": -118,
+     "torso": 15,
+     "hips_x": 8
+    }
+   }
+  },
+  "trunk_elbow": {
+   "end": "forearm_r",
+   "front_amp": 0.65,
+   "keys": {
+    "anticipation": {
+     "upper_arm_r": -130,
+     "forearm_r": -70,
+     "upper_arm_l": -40,
+     "forearm_l": -70,
+     "torso": -14,
+     "hips_y": -6
+    },
+    "strike": {
+     "upper_arm_r": -40,
+     "forearm_r": -110,
+     "torso": 32,
+     "head": 10,
+     "upper_arm_l": 25,
+     "hips_x": 10,
+     "hips_y": 14,
+     "thigh_l": -30,
+     "shin_l": 55,
+     "thigh_r": 20,
+     "shin_r": 30
+    },
+    "follow": {
+     "upper_arm_r": -38,
+     "forearm_r": -105,
+     "torso": 24,
+     "hips_y": 10
+    }
+   }
+  },
+  "back_kick": {
+   "end": "foot_r",
+   "front_amp": 0.55,
+   "keys": {
+    "anticipation": {
+     "torso": 22,
+     "thigh_r": -35,
+     "shin_r": 85,
+     "upper_arm_l": -30,
+     "upper_arm_r": 25,
+     "head": -6
+    },
+    "strike": {
+     "thigh_r": 88,
+     "shin_r": -4,
+     "foot_r": 18,
+     "torso": 42,
+     "head": -22,
+     "upper_arm_l": -55,
+     "upper_arm_r": 40,
+     "hips_x": -12,
+     "thigh_l": -10
+    },
+    "follow": {
+     "thigh_r": 55,
+     "shin_r": 40,
+     "torso": 26,
+     "head": -10
+    }
+   }
+  },
+  "burst": {
+   "end": "hand_r",
+   "front_amp": 0.7,
+   "keys": {
+    "anticipation": {
+     "upper_arm_l": -128,
+     "upper_arm_r": -128,
+     "forearm_l": -40,
+     "forearm_r": -40,
+     "torso": -20,
+     "head": -8,
+     "hips_y": 8,
+     "thigh_l": -18,
+     "shin_l": 30,
+     "thigh_r": 12,
+     "shin_r": 20
+    },
+    "strike": {
+     "upper_arm_l": -100,
+     "upper_arm_r": -100,
+     "forearm_l": -10,
+     "forearm_r": -10,
+     "torso": 38,
+     "head": 12,
+     "hips_x": 16,
+     "hips_y": 30,
+     "thigh_l": -45,
+     "shin_l": 85,
+     "thigh_r": 32,
+     "shin_r": 45
+    },
+    "follow": {
+     "upper_arm_l": -85,
+     "upper_arm_r": -85,
+     "torso": 30,
+     "hips_y": 24,
+     "thigh_l": -40,
+     "shin_l": 80,
+     "thigh_r": 28,
+     "shin_r": 40
+    }
+   }
+  }
+ }
+}

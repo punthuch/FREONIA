@@ -129,6 +129,9 @@ func _on_phase(_actor_id: StringName, action_id: StringName, phase: StringName) 
 	if _player == null or preview:
 		return
 	var dodge := String(action_id).begins_with("dodge")
+	var doll: Variant = model.get("doll") if model != null else null
+	if doll is PaperDoll2D and phase == &"windup":
+		(doll as PaperDoll2D).move = (doll as PaperDoll2D).move_for_action(action_id)
 	match phase:
 		&"windup", &"active", &"recovery":
 			_action_clip = true
