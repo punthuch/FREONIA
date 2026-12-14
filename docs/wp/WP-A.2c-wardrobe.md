@@ -56,16 +56,20 @@ A paper doll: every slot can show any tier, mix and match (second reference, "Fr
 | yant | gear | ยันต์ (boosts magic) |
 | amulet | gear | ตะกรุด or amulet (boosts magic, pairs with yant) |
 | effect | look | aura |
-| weapon | gear (`hands`) | main weapon, socket `hand_r` |
-| offhand | gear | shield, เขน, short sword or torch, socket `hand_l` |
+| weapon | gear (`hands`) | main weapon (right hand) |
+| offhand | gear | shield, เขน, short sword or torch (left hand) |
 
 Pieces use tier looks `warrior_10` … `warrior_100`. The weapons are `hand_wraps_basic, hand_wraps_reinforced, staff,
 sword_single, ngao`. The off-hand items are `shield_round, khen, dagger_short, torch`. A two-handed main weapon (staff,
 ngao) removes the off-hand.
 
 ### 2.2 Node API
-`assets/models/a2/equip/equipment_visuals.gd`, `class_name EquipmentVisuals`, at `Model/EquipmentVisuals` in
-`assets/models/a2/warrior.tscn`. Unknown ids return false and change nothing.
+**Renderer-agnostic (owner, 2026-12-14).** The low-poly models are system test stand-ins only; their look is not approved and
+must not be extended. The owner is weighing 2D layered paper-doll art (Skeleton2D → SubViewport → Sprite3D in the 2.5D
+scene) and will decide on the art style first. The API below is ids only: pieces, looks, weapons, named dye channels and
+appearance ids. Any renderer, 3D or 2D, implements it as a node named `EquipmentVisuals` on the character's visual root.
+Unknown ids return false and change nothing. The current 3D test model (`assets/models/a2/equip/equipment_visuals.gd`)
+only needs to keep working for system tests. Do not build new 3D art for it.
 
 | call | meaning |
 |---|---|
@@ -86,8 +90,8 @@ Appearance ids, from data/defs/rules/wardrobe_rules.json:
 - `sak_yant`: none, sak_yant_chest, sak_yant_back, sak_yant_arms
 
 The default look is warrior_10 for every piece, with hand_wraps_basic, an empty off-hand, no dye and the first
-appearance option of each key. The budget is unchanged: at most 3k tris for any combination, flat colours, origin at the
-feet, -Z forward, named meshes, and the weapons following their sockets through all 8 clips.
+appearance option of each key. Each renderer follows the 8 animation states (idle, walk, run, windup, active, recovery,
+dodge, hit) with the weapon in hand. Art budgets wait for the owner's style decision.
 
 ### 2.3 What the game resolves before calling the model
 - **Fashion layer (transmog):** each slot may show another look than the real gear. Stats always come from the real gear.
