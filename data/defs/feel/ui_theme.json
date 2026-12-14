@@ -1,0 +1,13 @@
+{
+ "schema": "ui_theme@1",
+ "note": "WP-V.15: Thai lacquer-and-gold UI colours (drafts). frames: optional 9-patch textures from Codex (assets/ui/); a missing file falls back to the flat style.",
+ "colors": {
+  "panel": "#2a1410f2", "panel_border": "#c9a24a",
+  "button": "#5a1a14", "button_hover": "#7a2a1e", "button_pressed": "#3a0f0b", "button_disabled": "#3a2a26",
+  "button_border": "#d9b45a", "focus": "#ffe08a",
+  "text": "#f6ead2", "text_disabled": "#9b8b78", "accent": "#ffcf5a",
+  "bar_bg": "#140a08cc"
+ },
+ "border": 2, "corner": 6, "padding": [12, 8],
+ "frames": {"panel": "res://assets/ui/frame_panel.png", "button": "res://assets/ui/frame_button.png", "margin": 14}
+}

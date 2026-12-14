@@ -229,7 +229,12 @@ func _ensure_equipment() -> void:
 	var panel: EquipmentPanel = EquipmentPanelScript.new()
 	panel.name = "EquipmentPanel"
 	panel.equipment = eq
-	panel.position = Vector2(820, 40)
+	# WP-V.15: pinned to the right edge so it never runs off a 16:9 screen.
+	panel.anchor_left = 1.0
+	panel.anchor_right = 1.0
+	panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	panel.offset_right = -16.0
+	panel.offset_top = 40.0
 	layer.add_child(panel)
 
 

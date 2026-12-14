@@ -106,6 +106,11 @@ func apply() -> void:
 func theme() -> Theme: return _theme
 
 func _apply_theme() -> void:
+	# WP-V.15: the Thai lacquer-and-gold look goes on the engine's default theme, so it reaches every
+	# Control, also those under CanvasLayers that the root window theme does not reach.
+	var base := ThemeDB.get_default_theme()
+	if base != null and not base.has_meta("thai"):
+		base.set_meta("thai", ThaiTheme.apply(base))
 	_theme.default_font_size = font_size()
 	if is_inside_tree(): get_tree().root.theme = _theme
 
