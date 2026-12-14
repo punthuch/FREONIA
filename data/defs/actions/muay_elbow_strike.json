@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"muay_elbow_strike","family":"atk_c","weapon":"muay",
+ "windup":0.14,"active":0.08,"recovery":0.26,
+ "cancel_into":["atk_a","atk_b","atk_d"],"tags":["attack"],
+ "cost":{"sta":6},"poise_damage":9,
+ "hitbox":{"shape":"box","size":[0.9,1,0.8],"offset":[0,1.1,0.6]}}

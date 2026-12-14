@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"muay_knee_strike","family":"atk_d","weapon":"muay",
+ "windup":0.16,"active":0.08,"recovery":0.28,
+ "cancel_into":["atk_a","atk_b","atk_c"],"tags":["attack"],
+ "cost":{"sta":7},"poise_damage":11,
+ "hitbox":{"shape":"box","size":[0.8,1,0.9],"offset":[0,0.8,0.7]}}

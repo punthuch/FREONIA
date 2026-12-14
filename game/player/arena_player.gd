@@ -18,6 +18,14 @@ var _pending_combo_family: StringName = &""
 ## Next hit uses combo result_skill when a combo just finished (LEAD WP-3.8 note; SCENE-only).
 var _pending_resolve_skill: StringName = &""
 var _asm_buffer_ticks: int = 12
+## WP-2.14: one muay action per attack family (data/defs/actions, weapon muay). id -> family.
+const ACTIONS_DIR := "res://data/defs/actions"
+const ATTACK_FAMILIES: Array[StringName] = [&"atk_a", &"atk_b", &"atk_c", &"atk_d"]
+var _attack_by_family := {}   # family -> {"id", "size", "offset"}
+var _family_by_action := {}   # action id -> family
+var _guard_was_held: bool = false
+## Tests drive guard without Input (null = read the guard action).
+var test_guard_held: Variant = null
 
 
 func _ready() -> void:
@@ -25,6 +33,7 @@ func _ready() -> void:
 	collision_layer = PhysicsLayers.PLAYER_BODY
 	collision_mask = PhysicsLayers.WORLD
 	_load_action_def()
+	_load_attack_actions()
 	_load_buffer_ticks()
 	_apply_hitbox_shape()
 	hitbox.hit_hurtbox.connect(_on_hit_hurtbox)
@@ -39,21 +48,46 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	_update_guard()
 	_sync_hitbox_from_asm()
+
+
+## Hold guard (docs/09): the press opens the perfect-parry window, release drops guard.
+func _update_guard() -> void:
+	if combat_actor == null:
+		return
+	var held: bool = bool(test_guard_held) if test_guard_held != null else (InputMap.has_action(&"guard") and Input.is_action_pressed(&"guard"))
+	if held and not _guard_was_held:
+		combat_actor.begin_guard()
+	elif not held and _guard_was_held:
+		combat_actor.end_guard()
+	_guard_was_held = held
+
+
+func is_guarding() -> bool:
+	return combat_actor != null and combat_actor.is_guarding()
 
 
 ## Public entry for play and headless tests (one press → one ASM jab / one active window).
 ## LEAD PR #18: do not guard on phase!=idle — let ASM.start buffer/cancel. Notify combo only after start.
 func request_punch() -> bool:
+	return request_attack(&"atk_a")
+
+
+## WP-2.14: start the muay action of an attack family (atk_a jab, atk_b teep, atk_c elbow,
+## atk_d knee). Same ASM rules as the jab: combo is pushed only once the action starts.
+func request_attack(family: StringName) -> bool:
 	if combat_actor == null and not _bind_combat_actor():
 		return false
-	if get_dodge_phase() != &"idle":
+	if get_dodge_phase() != &"idle" or not _attack_by_family.has(family):
 		return false
+	var action_id: StringName = _attack_by_family[family].id
 	var phase_before: StringName = combat_actor.get_action_phase()
-	var started: bool = combat_actor.start_action(_action_id)
+	var started: bool = combat_actor.start_action(action_id)
 	if started:
 		_pending_combo_family = &""
-		_notify_combo_family(&"atk_a")
+		_apply_attack_hitbox(action_id)
+		_notify_combo_family(family)
 		_punching = true
 		return true
 	# ASM buffers only in late recovery (left <= buffer_ticks). Arm pending only then.
@@ -61,7 +95,7 @@ func request_punch() -> bool:
 	if phase_before == &"recovery":
 		var left: int = combat_actor.get_phase_length_ticks() - combat_actor.get_phase_tick()
 		if left > 0 and left <= _asm_buffer_ticks:
-			_pending_combo_family = &"atk_a"
+			_pending_combo_family = family
 	return false
 
 
@@ -70,7 +104,7 @@ func get_phase() -> StringName:
 		return &"idle"
 	var aid: StringName = combat_actor.get_current_action_id()
 	var phase: StringName = combat_actor.get_action_phase()
-	if _punching or aid == _action_id:
+	if _punching or _family_by_action.has(aid) or aid == _action_id:
 		return phase
 	return &"idle"
 
@@ -95,10 +129,11 @@ func _sync_hitbox_from_asm() -> void:
 		return
 	var aid: StringName = combat_actor.get_current_action_id()
 	var phase: StringName = combat_actor.get_action_phase()
-	var want := aid == _action_id and phase == &"active"
+	var is_attack := aid == _action_id or _family_by_action.has(aid)
+	var want := is_attack and phase == &"active"
 	if hitbox.monitoring != want:
 		hitbox.set_window_active(want)
-	_punching = aid == _action_id and phase != &"idle"
+	_punching = is_attack and phase != &"idle"
 
 
 func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName) -> void:
@@ -106,7 +141,9 @@ func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase
 		return
 	if action_id == _dodge_id:
 		return
-	if action_id == _action_id:
+	if action_id == _action_id or _family_by_action.has(action_id):
+		if phase == &"windup":
+			_apply_attack_hitbox(action_id)
 		if phase == &"idle":
 			# A finisher that whiffs must not tag the next jab (LEAD follow-up on #18).
 			_pending_resolve_skill = &""
@@ -174,6 +211,42 @@ func _load_action_def() -> void:
 			_hitbox_size = Vector3(float(size_v[0]), float(size_v[1]), float(size_v[2]))
 		if typeof(off_v) == TYPE_ARRAY and off_v.size() >= 3:
 			_hitbox_offset = Vector3(float(off_v[0]), float(off_v[1]), float(off_v[2]))
+
+
+func _load_attack_actions() -> void:
+	for file in DirAccess.get_files_at(ACTIONS_DIR):
+		if not file.ends_with(".json"):
+			continue
+		var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(ACTIONS_DIR.path_join(file)))
+		if typeof(d) != TYPE_DICTIONARY or d.get("weapon") != String(_weapon_id):
+			continue
+		var family := StringName(str(d.get("family", "")))
+		if not ATTACK_FAMILIES.has(family) or _attack_by_family.has(family) and family != &"atk_a":
+			continue
+		if family == &"atk_a" and StringName(str(d.id)) != _action_id:
+			continue
+		var hit: Dictionary = d.get("hitbox", {})
+		var size_v: Array = hit.get("size", [0.8, 1.0, 1.0])
+		var off_v: Array = hit.get("offset", [0.0, 1.0, 0.7])
+		_attack_by_family[family] = {
+			"id": StringName(str(d.id)),
+			"size": Vector3(float(size_v[0]), float(size_v[1]), float(size_v[2])),
+			"offset": Vector3(float(off_v[0]), float(off_v[1]), float(off_v[2])),
+		}
+		_family_by_action[StringName(str(d.id))] = family
+
+
+func _apply_attack_hitbox(action_id: StringName) -> void:
+	var family: StringName = _family_by_action.get(action_id, &"")
+	if family == &"" or hitbox == null:
+		return
+	var row: Dictionary = _attack_by_family[family]
+	hitbox.position = row.offset
+	var shape_node := hitbox.get_node_or_null("CollisionShape3D") as CollisionShape3D
+	if shape_node != null and (shape_node.shape == null or not (shape_node.shape is BoxShape3D) or (shape_node.shape as BoxShape3D).size != row.size):
+		var box := BoxShape3D.new()
+		box.size = row.size
+		shape_node.shape = box
 
 
 func _load_buffer_ticks() -> void:

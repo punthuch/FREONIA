@@ -166,8 +166,8 @@ func _on_combat_request(action_id: StringName) -> void:
 		return
 	if action_id == &"dodge" and player.has_method("request_dodge"):
 		player.call("request_dodge")
-	elif action_id == &"atk_a" and player.has_method("request_punch"):
-		player.call("request_punch")
+	elif action_id in [&"atk_a", &"atk_b", &"atk_c", &"atk_d"] and player.has_method("request_attack"):
+		player.call("request_attack", action_id)
 
 
 func _on_cam_rotate_vector(vector: Vector2) -> void:
