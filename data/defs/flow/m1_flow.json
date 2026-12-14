@@ -10,7 +10,7 @@
   {"id": "village", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_VILLAGE", "body_key": "FLOW_VILLAGE_BODY"},
   {"id": "camp", "checkpoint": true, "scene": "res://scenes/arena/arena_grey.tscn", "title_key": "FLOW_CAMP", "exit_flag": "learned_basic_muay"},
   {"id": "field", "checkpoint": true, "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_FIELD", "body_key": "FLOW_FIELD_BODY"},
-  {"id": "boss", "checkpoint": true, "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_BOSS", "body_key": "FLOW_BOSS_BODY"},
+  {"id": "boss", "checkpoint": true, "scene": "res://scenes/boss/boss_field.tscn", "title_key": "FLOW_BOSS", "exit_flag": "freed_boss_chain_buffalo"},
   {"id": "ending", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_ENDING", "body_key": "FLOW_ENDING_BODY"},
   {"id": "credits", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_CREDITS", "body_key": "FLOW_CREDITS_BODY"}
  ]

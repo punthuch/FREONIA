@@ -32,6 +32,8 @@ signal actor_died(actor_id: StringName)
 signal poise_broken(actor_id: StringName)         # WP-2.7: poise ถึง 0 แล้วเข้า break window (scene ส่งต่อจาก PoiseTracker.broken)
 signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
+signal chain_broken(boss_id: StringName, chain_id: StringName)  # WP-V.3: โซ่ของบอสขาด (HUD/VFX)
+signal boss_freed(boss_id: StringName)            # WP-V.3: บอส on_defeat "freed" ถึง 0 HP ถูกปลดปล่อย ไม่ตาย (WP-V.9 ฟังสัญญาณนี้)
 ```
 
 ## Core contracts (signature ห้ามเปลี่ยนโดยไม่ผ่าน contract PR)

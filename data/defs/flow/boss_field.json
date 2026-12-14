@@ -1,0 +1,11 @@
+{
+ "schema": "boss_field@1",
+ "note": "WP-V.3 greybox boss field layout (metres). Numbers are drafts.",
+ "boss": "res://data/defs/enemies/boss_chain_buffalo.json",
+ "boss_spawn": [0, 0, -5],
+ "player_spawn": [0, 0.9, 5],
+ "leash_range": 24,
+ "banner_sec": 4.0,
+ "next_delay_sec": 6.0,
+ "exit_flag": "freed_boss_chain_buffalo"
+}

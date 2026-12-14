@@ -287,6 +287,14 @@ func _on_cam_rotate_vector(vector: Vector2) -> void:
 	camera.call("apply_cam_rotate_vector", vector, get_process_delta_time())
 
 
+## The 3D node that carries the CombatActor with this id (a spawned enemy, a boss, a boss chain).
+func _actor_host(actor_id: StringName) -> Node3D:
+	for ca in find_children("CombatActor", "", true, false):
+		if StringName(ca.get("actor_id")) == actor_id and ca.get_parent() is Node3D:
+			return ca.get_parent() as Node3D
+	return null
+
+
 func _on_combat_event(event: CombatEvent) -> void:
 	if event == null or event.result == null:
 		return
@@ -300,6 +308,8 @@ func _on_combat_event(event: CombatEvent) -> void:
 		spawn_pos = soldier.global_position
 	elif defender_id == &"player" and player != null:
 		spawn_pos = player.global_position
+	elif _actor_host(defender_id) != null:
+		spawn_pos = _actor_host(defender_id).global_position
 	elif dummy != null:
 		spawn_pos = dummy.global_position
 	var floater: Node3D = FLOATING_SCENE.instantiate() as Node3D
