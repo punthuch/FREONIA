@@ -117,7 +117,8 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 	var key := "%s:%s" % [slot, bone]
 	var rig: Dictionary = _rigs[v]
 	var spr: Sprite2D = _sprites[v].get(key)
-	var tex := _texture(base_path + ".png")
+	var part := _part(base_path + ".png")
+	var tex: Texture2D = part.get("tex")
 	if tex == null:
 		if spr != null:
 			spr.texture = null
@@ -127,7 +128,6 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 		spr = Sprite2D.new()
 		spr.name = key.replace(":", "__")
 		spr.centered = false
-		spr.offset = -rig.joints[bone]
 		spr.z_as_relative = false
 		spr.z_index = int(_layers.get(v, {}).get(key, 0))
 		var mat := ShaderMaterial.new()
@@ -136,8 +136,10 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 		rig.bones[bone].add_child(spr)
 		_sprites[v][key] = spr
 	spr.texture = tex
+	# Trimmed part: its top-left on the canvas, relative to the bone's joint.
+	spr.offset = Vector2(part.rect.position) - rig.joints[bone]
 	spr.visible = true
-	var mask := _texture(base_path + "_mask.png")
+	var mask: Texture2D = _part(base_path + "_mask.png", part.rect).get("tex")
 	var m := spr.material as ShaderMaterial
 	m.set_shader_parameter("has_mask", mask != null)
 	m.set_shader_parameter("mask_tex", mask)
@@ -167,20 +169,41 @@ func _refresh_view(v: StringName) -> void:
 		_sprite(v, &"weapon", "hand_r", "" if _weapon == &"" else "%s/%s/%s" % [weapons_root, _weapon, v])
 
 
-func _texture(path: String) -> Texture2D:
-	if path.is_empty() or path == ".png" or path == "_mask.png":
-		return null
-	if _tex_cache.has(path):
-		return _tex_cache[path]
-	var tex: Texture2D = null
+## A part PNG trimmed to its drawn pixels: {"tex": Texture2D or null, "rect": Rect2i on the 512 canvas}.
+## Full-canvas source art is ~1 MB of video memory per part; trimmed parts keep only what is drawn.
+## `crop` forces the rect (masks use their base part's rect, so both line up).
+func _part(path: String, crop: Variant = null) -> Dictionary:
+	var none := {"tex": null, "rect": Rect2i()}
+	if path.is_empty() or path.begins_with(".") or path.begins_with("_mask"):
+		return none
+	var key := path if crop == null else "%s@%s" % [path, crop]
+	if _tex_cache.has(key):
+		return _tex_cache[key]
+	var img: Image = null
 	if ResourceLoader.exists(path):
-		tex = load(path) as Texture2D
+		var t := load(path) as Texture2D
+		img = t.get_image() if t != null else null
 	elif FileAccess.file_exists(path):
-		var img := Image.load_from_file(path)
-		if img != null:
-			tex = ImageTexture.create_from_image(img)
-	_tex_cache[path] = tex
-	return tex
+		img = Image.load_from_file(path)
+	var out := none
+	if img != null and not img.is_empty():
+		if img.is_compressed():
+			img.decompress()
+		var rect: Rect2i = crop if crop != null else img.get_used_rect()
+		if rect.size.x > 0 and rect.size.y > 0:
+			out = {"tex": ImageTexture.create_from_image(img.get_region(rect)), "rect": rect}
+	_tex_cache[key] = out
+	return out
+
+
+## Video memory of the trimmed parts loaded so far, in bytes (RGBA8), for tests and budgets.
+func loaded_texture_bytes() -> int:
+	var total := 0
+	for k in _tex_cache:
+		var t: Texture2D = _tex_cache[k].tex
+		if t != null:
+			total += t.get_width() * t.get_height() * 4
+	return total
 
 
 func _load_layers() -> Dictionary:

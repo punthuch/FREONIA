@@ -123,6 +123,12 @@ func _run() -> void:
 	_check(doll.view == &"ne", "and holds on the way back")
 	_check(model.sprite.texture == model.viewport.get_texture() and is_equal_approx(model.sprite.pixel_size, 1.0 / 256.0), "billboard shows the viewport")
 
+	# Parts are trimmed to their drawn pixels; the offset keeps them in place on the canvas.
+	var chest := doll.sprite(&"s", &"body", "chest")
+	_check(chest.texture.get_width() < 100 and chest.texture.get_height() < 100, "trimmed part")
+	_check(chest.offset == Vector2(256 - 56 / 2, 260) - Vector2(256, 260), "trimmed offset keeps the canvas position")
+	_check(doll.loaded_texture_bytes() < 2 * 1024 * 1024, "parts use little video memory")
+
 	# Blob shadow: an ellipse on the ground under the feet. Dye shader reads COLOR once (no double texture).
 	var sh := model.shadow
 	_check(sh != null and sh.visible and (sh.mesh as PlaneMesh).size.x > (sh.mesh as PlaneMesh).size.y, "elliptical shadow")
