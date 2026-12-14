@@ -9,6 +9,9 @@ const LOADOUT_PATH := "res://data/defs/loadout/warrior_loadout.json"
 const ACTIONS_DIR := "res://data/defs/actions"
 const COMBOS_DIR := "res://data/defs/combos"
 const CLASS_RES_DIR := "res://data/defs/class_resources"
+## C-01: which skill sits in each slot (skill_set@1) and the skill cooldowns (skill@1).
+const SKILL_SET_PATH := "res://data/defs/loadout/warrior_m1_skills.json"
+const SKILLS_DIR := "res://data/defs/skills"
 const TRAIL_LENGTH := 4
 const TRAIL_FADE_SEC := 1.5
 const COMBO_SHOW_SEC := 1.4
@@ -29,6 +32,12 @@ var _trail_age: float = 0.0
 var _trail_box: HBoxContainer
 var _combo_label: Label
 var _combo_left: float = 0.0
+var _slot_skill := {}      # slot index -> skill id (C-01)
+var _skill_rows := {}      # skill id -> {"label_key", "cooldown"}
+var _cooldown_left := {}   # skill id -> seconds left (from skill_started windup)
+var _spirit_ready := false # class resource full: bar pulses, hint shows
+var _burst_hint: Label
+var _pulse := 0.0
 
 
 func _ready() -> void:
@@ -43,9 +52,21 @@ func _ready() -> void:
 	bus.loadout_slot_unlocked.connect(_on_slot_unlocked)
 	bus.action_phase_changed.connect(_on_action_phase_changed)
 	bus.combo_triggered.connect(_on_combo_triggered)
+	bus.skill_started.connect(_on_skill_started)
 
 
 func _process(delta: float) -> void:
+	if not _cooldown_left.is_empty():
+		for skill in _cooldown_left.keys():
+			_cooldown_left[skill] = maxf(0.0, _cooldown_left[skill] - delta)
+			if _cooldown_left[skill] <= 0.0:
+				_cooldown_left.erase(skill)
+		for index in _slots:
+			_refresh_slot(index)
+	_pulse += delta
+	for res in _bars:
+		var full: bool = _spirit_ready and _class_res_keys.has(res)
+		(_bars[res].bar as ProgressBar).modulate = Color(1.0, 0.85 + 0.15 * sin(_pulse * 8.0), 0.4) if full else Color.WHITE
 	if not _trail.is_empty():
 		_trail_age += delta
 		if _trail_age >= TRAIL_FADE_SEC:
@@ -84,6 +105,10 @@ func combo_text() -> String:
 func _on_resource_changed(actor: StringName, res: StringName, current: int, maximum: int) -> void:
 	if actor != actor_id:
 		return
+	if _class_res_keys.has(res):
+		_spirit_ready = maximum > 0 and current >= maximum
+		if _burst_hint != null:
+			_burst_hint.visible = _spirit_ready
 	if not _bars.has(res):
 		if not _class_res_keys.has(res) or maximum <= 0:
 			return
@@ -165,7 +190,7 @@ func _build() -> void:
 	for index in _slot_indices():
 		var panel := PanelContainer.new()
 		panel.name = "Slot%d" % index
-		panel.custom_minimum_size = Vector2(56, 56)
+		panel.custom_minimum_size = Vector2(104, 56)
 		var label := Label.new()
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -174,6 +199,13 @@ func _build() -> void:
 		slots.add_child(panel)
 		_slots[index] = {"panel": panel, "label": label}
 		_refresh_slot(index)
+	_burst_hint = Label.new()
+	_burst_hint.name = "BurstHint"
+	_burst_hint.text = tr("HUD_SPIRIT_READY")
+	_burst_hint.add_theme_font_size_override("font_size", 20)
+	_burst_hint.add_theme_color_override("font_color", Color(1.0, 0.82, 0.3))
+	_burst_hint.visible = false
+	column.add_child(_burst_hint)
 
 
 func _make_bar(res: StringName, key: String, color: Color) -> Control:
@@ -199,8 +231,42 @@ func _make_bar(res: StringName, key: String, color: Color) -> Control:
 func _refresh_slot(index: int) -> void:
 	var row: Dictionary = _slots[index]
 	var open := _unlocked.has(index)
-	(row.label as Label).text = str(index) if open else "%d\n%s" % [index, tr("HUD_SLOT_LOCKED")]
-	(row.panel as PanelContainer).modulate = Color.WHITE if open else Color(0.5, 0.5, 0.5)
+	var skill: StringName = _slot_skill.get(index, &"")
+	var name_key: String = _skill_rows.get(skill, {}).get("label_key", "")
+	var name := tr(name_key) if name_key != "" else ""
+	var left: float = _cooldown_left.get(skill, 0.0)
+	var text := str(index)
+	if not open:
+		text = "%d\n%s" % [index, tr("HUD_SLOT_LOCKED")]
+	elif left > 0.0:
+		text = "%d\n%.1f" % [index, left]
+	elif name != "":
+		text = "%d\n%s" % [index, name]
+	(row.label as Label).text = text
+	(row.panel as PanelContainer).modulate = Color.WHITE if open and left <= 0.0 else Color(0.5, 0.5, 0.5)
+
+
+## C-01: seconds of cooldown the HUD shows for a skill (0 = ready). For tests.
+func cooldown_left(skill: StringName) -> float:
+	return _cooldown_left.get(skill, 0.0)
+
+
+func slot_text(index: int) -> String:
+	return (_slots[index].label as Label).text if _slots.has(index) else ""
+
+
+func is_burst_ready() -> bool:
+	return _spirit_ready
+
+
+func _on_skill_started(actor: StringName, skill: StringName, phase: StringName) -> void:
+	if actor != actor_id or phase != &"windup":
+		return
+	var cd: float = float(_skill_rows.get(skill, {}).get("cooldown", 0.0))
+	if cd > 0.0:
+		_cooldown_left[skill] = cd
+	for index in _slots:
+		_refresh_slot(index)
 
 
 func _refresh_trail() -> void:
@@ -237,6 +303,13 @@ func _load_static_data() -> void:
 	for row in _read_dir(ACTIONS_DIR):
 		if row.has("id") and row.has("family"):
 			_families[StringName(row.id)] = StringName(row.family)
+	var skill_set: Variant = _read_json(SKILL_SET_PATH)
+	if skill_set is Dictionary and skill_set.get("slots") is Dictionary:
+		for key in skill_set.slots:
+			_slot_skill[int(key)] = StringName(str(skill_set.slots[key]))
+	for row in _read_dir(SKILLS_DIR):
+		if row.has("id"):
+			_skill_rows[StringName(row.id)] = {"label_key": str(row.get("label_key", "")), "cooldown": float(row.get("cooldown", 0.0))}
 	for row in _read_dir(CLASS_RES_DIR):
 		if row.has("res") and row.has("label_key"):
 			_class_res_keys[StringName(row.res)] = String(row.label_key)

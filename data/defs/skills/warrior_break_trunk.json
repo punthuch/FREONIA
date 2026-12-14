@@ -1,0 +1,1 @@
+{"schema":"skill@1","id":"warrior_break_trunk","label_key":"SKILL_BREAK_TRUNK","mastery":"muay_thai","kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":2.2,"flat":0,"parryable":false,"poise_damage":30,"cost":{"sta":20,"mp":0},"timing":{"windup":0.4,"active":0.12,"recovery":0.45},"cooldown":6,"requires":{"class_level":3,"mastery":10}}

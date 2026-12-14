@@ -13,8 +13,9 @@ const TEACHER_POSITION := Vector3(-6.0, 1.0, -6.0)
 const ClassResourceBinderScript := preload("res://game/combat_nodes/class_resource_binder.gd")
 ## WP-4.1 greybox: which class resource the player carries ("" = none, the warrior's own
 ## FightingSpirit is not on main yet). F6 cycles through them during a playtest.
-@export var player_class_resource: String = ""
-const CLASS_RESOURCE_CYCLE: Array[String] = ["", "hunter_instinct", "sorcerer_mystic", "sage_essence", "artisan_mechanical"]
+## C-01: the warrior carries จิตนักรบ (warrior_spirit), which fills the class burst (T).
+@export var player_class_resource: String = "warrior_spirit"
+const CLASS_RESOURCE_CYCLE: Array[String] = ["warrior_spirit", "", "hunter_instinct", "sorcerer_mystic", "sage_essence", "artisan_mechanical"]
 const SkillTreePanelScript := preload("res://ui/menus/skill_tree_panel.gd")
 const PlayerEquipmentScript := preload("res://game/equipment/player_equipment.gd")
 const EquipmentPanelScript := preload("res://ui/menus/equipment_panel.gd")
@@ -53,6 +54,7 @@ func _ready() -> void:
 	_ensure_hud()
 	_ensure_quest_director()
 	_ensure_class_resource()
+	_ensure_skill_caster()
 	_ensure_skill_tree_panel()
 	_ensure_equipment()
 	_ensure_paper_dolls()
@@ -266,6 +268,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+## C-01: skill slots 1–4 and the class burst on the player; trials from the teacher quest unlock slots.
+func _ensure_skill_caster() -> void:
+	if player == null or player.get_node_or_null("SkillCaster") != null:
+		return
+	var caster := SkillCaster.new()
+	caster.name = "SkillCaster"
+	player.add_child(caster)
+	var director := get_node_or_null("QuestDirector")
+	if director != null and director.has_signal("trial_passed"):
+		director.connect("trial_passed", caster.on_trial_passed)
+
+
 func _ensure_quest_director() -> void:
 	if get_node_or_null("QuestDirector") != null:
 		return
@@ -296,6 +310,14 @@ func _on_combat_request(action_id: StringName) -> void:
 		player.call("request_dodge")
 	elif action_id in [&"atk_a", &"atk_b", &"atk_c", &"atk_d"] and player.has_method("request_attack"):
 		player.call("request_attack", action_id)
+	elif action_id in [&"skill_1", &"skill_2", &"skill_3", &"skill_4", &"class_burst"]:
+		var caster := player.get_node_or_null("SkillCaster") as SkillCaster
+		if caster == null:
+			return
+		if action_id == &"class_burst":
+			caster.request_burst()
+		else:
+			caster.request_skill(int(String(action_id).trim_prefix("skill_")))
 
 
 func _on_cam_rotate_vector(vector: Vector2) -> void:

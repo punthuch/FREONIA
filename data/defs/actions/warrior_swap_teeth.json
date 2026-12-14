@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"warrior_swap_teeth","family":"skill","weapon":"muay",
+ "windup":0.12,"active":0.3,"recovery":0.3,
+ "cancel_into":[],"tags":["attack","skill"],
+ "cost":{},"poise_damage":0,
+ "hitbox":{"shape":"box","size":[1,1,1.4],"offset":[0,1,0.9]}}

@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"warrior_dart_knee","family":"skill","weapon":"muay",
+ "windup":0.2,"active":0.18,"recovery":0.35,
+ "cancel_into":[],"tags":["attack","skill"],
+ "cost":{},"poise_damage":0,
+ "hitbox":{"shape":"box","size":[1,1,2.4],"offset":[0,1,1.4]}}

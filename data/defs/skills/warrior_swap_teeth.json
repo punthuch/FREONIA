@@ -1,0 +1,1 @@
+{"schema":"skill@1","id":"warrior_swap_teeth","label_key":"SKILL_SWAP_TEETH","mastery":"muay_thai","kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.3,"flat":0,"parryable":true,"poise_damage":12,"cost":{"sta":10,"mp":0},"timing":{"windup":0.12,"active":0.3,"recovery":0.3},"cooldown":2,"requires":{"class_level":1,"mastery":0}}

@@ -1,0 +1,1 @@
+{"schema":"skill@1","id":"warrior_dart_knee","label_key":"SKILL_DART_KNEE","mastery":"muay_thai","kind":"active","max_level":10,"damage_type":"impact","element":"neutral","multiplier":1.6,"flat":0,"parryable":true,"poise_damage":25,"cost":{"sta":12,"mp":0},"timing":{"windup":0.2,"active":0.18,"recovery":0.35},"cooldown":3,"requires":{"class_level":1,"mastery":0}}

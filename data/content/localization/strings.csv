@@ -537,3 +537,10 @@ JUDGE_JUMP,ไปยังฉาก,Jump to scene
 JUDGE_GOD,ผู้เล่นไม่รับความเสียหาย,Player takes no damage
 JUDGE_KEYS,F9 ข้ามฉาก · J สมุดข่อย · I แต่งกาย · F1 ปิด,F9 skip scene · J glossary · I wardrobe · F1 close
 JUDGE_STATUS,ฉาก: %s · FPS %d · ทุ่ง: %s,Scene: %s · FPS %d · Field: %s
+RES_WARRIOR_SPIRIT,จิตนักรบ,Fighting Spirit
+SKILL_CROCODILE_TAIL,จระเข้ฟาดหาง,Crocodile Tail
+SKILL_BREAK_TRUNK,หักงวงไอยรา,Breaking the Trunk
+SKILL_DART_KNEE,ปักลูกทอย,Dart Knee
+SKILL_SWAP_TEETH,สลับฟันปลา,Sawtooth Swap
+SKILL_BURST_UNBOUND,ทลายพันธนาการ,Unbound Break
+HUD_SPIRIT_READY,จิตนักรบเต็ม! กด T,Fighting Spirit full! Press T

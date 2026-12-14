@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"warrior_crocodile_tail","family":"skill","weapon":"muay",
+ "windup":0.3,"active":0.15,"recovery":0.4,
+ "cancel_into":[],"tags":["attack","skill"],
+ "cost":{},"poise_damage":0,
+ "hitbox":{"shape":"box","size":[4,1,4],"offset":[0,1,0]}}

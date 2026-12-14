@@ -1,0 +1,5 @@
+{"schema":"action@2","id":"warrior_burst_unbound","family":"burst","weapon":"muay",
+ "windup":0.5,"active":0.3,"recovery":0.6,
+ "cancel_into":[],"tags":["attack","burst"],
+ "cost":{},"poise_damage":0,
+ "hitbox":{"shape":"box","size":[6,1.5,6],"offset":[0,1,0]}}
