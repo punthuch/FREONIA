@@ -37,6 +37,10 @@ var _skill_rows := {}      # skill id -> {"label_key", "cooldown"}
 var _cooldown_left := {}   # skill id -> seconds left (from skill_started windup)
 var _spirit_ready := false # class resource full: bar pulses, hint shows
 var _burst_hint: Label
+## C-05: buff chips (id -> Label) and the wai khru hold bar.
+var _buff_box: HBoxContainer
+var _buffs := {}
+var _ritual_bar: ProgressBar
 var _pulse := 0.0
 
 
@@ -179,6 +183,22 @@ func _build() -> void:
 	_trail_box.custom_minimum_size = Vector2(0, 28)
 	column.add_child(_trail_box)
 
+	_buff_box = HBoxContainer.new()
+	_buff_box.name = "Buffs"
+	_buff_box.add_theme_constant_override("separation", 6)
+	column.add_child(_buff_box)
+	_ritual_bar = ProgressBar.new()
+	_ritual_bar.name = "Ritual"
+	_ritual_bar.custom_minimum_size = Vector2(220, 10)
+	_ritual_bar.show_percentage = false
+	_ritual_bar.max_value = 1.0
+	_ritual_bar.step = 0.0
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#ffcf5a")
+	_ritual_bar.add_theme_stylebox_override("fill", fill)
+	_ritual_bar.visible = false
+	column.add_child(_ritual_bar)
+
 	for res in [&"hp", &"sta"]:
 		column.add_child(_make_bar(res, "HUD_HP" if res == &"hp" else "HUD_STA",
 			Color(0.85, 0.2, 0.2) if res == &"hp" else Color(0.95, 0.75, 0.2)))
@@ -247,6 +267,56 @@ func _refresh_slot(index: int) -> void:
 
 
 ## C-01: seconds of cooldown the HUD shows for a skill (0 = ready). For tests.
+## C-05: shows (or updates) a buff chip, e.g. "ขวัญ 58".
+func set_buff(id: StringName, text: String, color: Color = Color("#ffcf5a")) -> void:
+	if _buff_box == null:
+		return
+	var chip: Label = _buffs.get(id)
+	if chip == null:
+		chip = Label.new()
+		chip.name = "Buff_%s" % id
+		chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		var box := StyleBoxFlat.new()
+		box.bg_color = Color(0.15, 0.1, 0.04, 0.85)
+		box.border_color = color
+		box.set_border_width_all(2)
+		box.set_corner_radius_all(4)
+		box.set_content_margin_all(4)
+		chip.add_theme_stylebox_override("normal", box)
+		chip.add_theme_color_override("font_color", color)
+		_buff_box.add_child(chip)
+		_buffs[id] = chip
+	chip.text = text
+
+
+func clear_buff(id: StringName) -> void:
+	var chip: Label = _buffs.get(id)
+	if chip != null:
+		chip.queue_free()
+		_buffs.erase(id)
+
+
+func buff_ids() -> Array:
+	return _buffs.keys()
+
+
+func buff_text(id: StringName) -> String:
+	var chip: Label = _buffs.get(id)
+	return chip.text if chip != null else ""
+
+
+## Wai khru hold progress 0..1; hidden at 0.
+func set_ritual(progress: float) -> void:
+	if _ritual_bar == null:
+		return
+	_ritual_bar.visible = progress > 0.0
+	_ritual_bar.value = clampf(progress, 0.0, 1.0)
+
+
+func ritual_shown() -> bool:
+	return _ritual_bar != null and _ritual_bar.visible
+
+
 func cooldown_left(skill: StringName) -> float:
 	return _cooldown_left.get(skill, 0.0)
 

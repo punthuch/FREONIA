@@ -576,3 +576,9 @@ ATTR_KNO,ความรู้,Knowledge
 ATTR_DEX,ความคล่องแคล่ว,Dexterity
 ATTR_INS,ไหวพริบ,Instinct
 FLOW_SAVED,บันทึกแล้ว,Saved
+WAI_KHRU_DONE,ไหว้ครูสำเร็จ,Wai khru complete
+WAI_KHRU_BROKEN,ถูกขัดจังหวะ!,Interrupted!
+WAI_KHRU_COOLDOWN,ไหว้ครูได้อีกใน %d วิ,Wai khru again in %ds
+BUFF_KHWAN,ขวัญ +%d%% (%d วิ),Spirit +%d%% (%ds)
+BUFF_SAMADHI,สมาธิ +%d (%d วิ),Focus +%d poise (%ds)
+EFFECT_WAI_KHRU,ไหว้ครู,Wai khru

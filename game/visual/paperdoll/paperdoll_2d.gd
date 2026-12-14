@@ -631,6 +631,43 @@ func _talk(bones: Dictionary, side: bool) -> void:
 	_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
 
 
+## Wai khru (C-05): three beats over the 3 s ritual. 1 พนมมือ: palms meet at the chest. 2 ย่อ: knees
+## bend, the body bows and the joined hands rise to the brow. 3 รำ: half rise, the arms open in a slow
+## alternating sweep. wai_arm / wai_fold / wai_bow / wai_sweep in degrees, wai_crouch in pixels.
+func _wai_khru(bones: Dictionary, side: bool) -> void:
+	var t := clampf(pose, 0.0, 1.0)
+	var join := smoothstep(0.0, 0.25, t)                                  # beat 1
+	var bow := smoothstep(0.30, 0.50, t) * (1.0 - smoothstep(0.66, 0.80, t) * 0.6)   # beat 2
+	var dance := smoothstep(0.66, 0.80, t)                                 # beat 3
+	var arm := _p("wai_arm", 35.0)
+	var fold := _p("wai_fold", 110.0)
+	var sweep := _p("wai_sweep", 50.0) * dance * sin((t - 0.66) / 0.34 * TAU)
+	_move(bones, "hips", Vector2(0, _p("wai_crouch", 22.0) * bow))
+	if side:
+		_rot(bones, "torso", _p("wai_bow", 24.0) * bow)
+		_rot(bones, "head", _p("wai_bow", 24.0) * 0.5 * bow)
+		for s in ["_l", "_r"]:
+			var sgn := 1.0 if s == "_l" else -1.0
+			_rot(bones, "upper_arm" + s, -arm * join * (1.0 + 0.4 * bow) * (1.0 - dance) - (arm + sweep * sgn) * dance)
+			_rot(bones, "forearm" + s, -fold * join * (1.0 - dance) - fold * 0.35 * dance)
+			_rot(bones, "thigh" + s, -30.0 * bow)
+			_rot(bones, "shin" + s, 48.0 * bow)
+			_rot(bones, "foot" + s, -18.0 * bow)
+	else:
+		_move(bones, "chest", Vector2(0, 4.0 * bow))
+		_rot(bones, "head", (_p("wai_bow", 24.0) * 0.25 if view == &"s" else 0.0) * bow)
+		_rot(bones, "thigh_l", -14.0 * bow)
+		_rot(bones, "thigh_r", 14.0 * bow)
+		_rot(bones, "shin_l", 20.0 * bow)
+		_rot(bones, "shin_r", -20.0 * bow)
+		var open := arm * 1.6 * dance + sweep * 0.5
+		_rot(bones, "upper_arm_l", -arm * join * (1.0 - dance) - open)
+		_rot(bones, "upper_arm_r", arm * join * (1.0 - dance) + open)
+		_rot(bones, "forearm_l", fold * 1.1 * join * (1.0 - dance) + fold * 0.5 * dance)
+		_rot(bones, "forearm_r", -fold * 1.1 * join * (1.0 - dance) - fold * 0.5 * dance)
+	_plant_feet(bones)
+
+
 ## Fall (WP-A.4, defeat): the body topples like a plank about the feet with the knees giving way, and
 ## slides so it lies centred on the canvas. Side views fall backwards; front and back views fall to the
 ## side. fall_angle and fall_knees in degrees, fall_rest in pixels. Holds the last frame.
@@ -705,6 +742,8 @@ func _pose(bones: Dictionary) -> void:
 			_talk(bones, side)
 		&"fall":
 			_fall(bones, side)
+		&"wai_khru":
+			_wai_khru(bones, side)
 		_:
 			var b := sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))

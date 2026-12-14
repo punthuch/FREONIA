@@ -6,5 +6,6 @@
   "duration_sec":60,
   "cooldown_sec":120,
   "damage_pct":0.05,
-  "poise_bonus":10
+  "poise_bonus":10,
+  "aura_color":"#ffcf5a"
 }

@@ -10,7 +10,7 @@ extends Node3D
 
 const CLIPS := {"idle": [2.0, true], "walk": [0.8, true], "run": [0.5, true], "windup": [0.3, false],
 	"active": [0.3, false], "recovery": [0.3, false], "dodge": [0.5, false], "hit": [0.35, false],
-	"talk": [1.2, true], "fall": [0.8, false]}
+	"talk": [1.2, true], "fall": [0.8, false], "wai_khru": [3.0, false]}
 
 @export var art_root := "res://assets/paperdoll/warrior"
 @export var weapons_root := "res://assets/paperdoll/weapons"
