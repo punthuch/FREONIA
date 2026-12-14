@@ -9,3 +9,6 @@ signal actor_died(actor_id: StringName)
 signal poise_broken(actor_id: StringName)
 signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
+## WP-V.3 (docs/13): a boss chain was broken; a boss with on_defeat "freed" reached 0 HP and was freed.
+signal chain_broken(boss_id: StringName, chain_id: StringName)
+signal boss_freed(boss_id: StringName)

@@ -19,6 +19,17 @@ config/features=PackedStringArray("4.7", "Forward Plus")
 
 CombatBus="*res://core/contracts/combat_bus.gd"
 Settings="*res://ui/settings/game_settings.gd"
+SceneFlow="*res://game/flow/scene_flow.gd"
+WorldState="*res://game/world/world_state.gd"
+Glossary="*res://game/flow/glossary.gd"
+JudgeMode="*res://game/flow/judge_mode.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [input]
 

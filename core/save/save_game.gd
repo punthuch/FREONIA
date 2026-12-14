@@ -1,13 +1,15 @@
-## SaveGame v2 (WP-3.7, docs/13): one document for every P3 system, loaded atomically.
-## save_data() -> {"version":2, "attributes":{v1}, "progression":{}, "classes":{}, "loadout":{},
-## "inventory":{}, "quests":{}, "flags":{}}. load_data(): if any block is wrong, nothing changes:
+## SaveGame v3 (WP-3.7, WP-A.2c, docs/13): one document for every P3 system, loaded atomically.
+## save_data() -> {"version":3, "attributes":{v1}, "progression":{}, "classes":{}, "loadout":{},
+## "inventory":{}, "quests":{}, "flags":{}, "wardrobe":{}}. v1 and v2 saves migrate on load (v2 gets the
+## default wardrobe). The wardrobe is optional: attach_wardrobe(); without one the block is {} and ignored.
+## load_data(): if any block is wrong, nothing changes:
 ## live systems are snapshotted, blocks applied in dependency order, and on the first failure
 ## every already-applied system is restored from its snapshot.
 class_name SaveGame
 extends RefCounted
 
-const VERSION := 2
-const BLOCKS := ["attributes", "progression", "classes", "loadout", "inventory", "quests", "flags"]
+const VERSION := 3
+const BLOCKS := ["attributes", "progression", "classes", "loadout", "inventory", "quests", "flags", "wardrobe"]
 
 var _attrs: RefCounted
 var _progression: CharacterProgression
@@ -15,6 +17,7 @@ var _classes: ClassBook
 var _loadout: Loadout
 var _inventory: Inventory
 var _quests: QuestRunner
+var _wardrobe: Wardrobe
 var _known_skills: Callable
 ## Test hook: stop save_to after this many steps (1 temp written, 2 old .bak removed, 3 slot moved to .bak).
 var _interrupt_after: int = -1
@@ -35,15 +38,23 @@ func setup(attrs: RefCounted, progression: CharacterProgression, classes: ClassB
 	_known_skills = known_skills
 	return true
 
+## WP-A.2c: saves and loads this Wardrobe in the "wardrobe" block. Once, after setup.
+func attach_wardrobe(wardrobe: Wardrobe) -> bool:
+	if _attrs == null or _wardrobe != null or wardrobe == null or wardrobe.slots.is_empty(): return false
+	_wardrobe = wardrobe
+	return true
+
 func save_data() -> Dictionary:
 	if _attrs == null: return {}
 	var quest_state := _quests.save_data()
 	return {"version": VERSION, "attributes": _attrs.save_data(), "progression": _progression.save_data(),
 		"classes": _classes.save_data(), "loadout": _loadout.save_data(), "inventory": _inventory.save_data(),
-		"quests": quest_state.quests, "flags": quest_state.flags}
+		"quests": quest_state.quests, "flags": quest_state.flags,
+		"wardrobe": _wardrobe.save_data() if _wardrobe != null else {}}
 
 func load_data(data: Dictionary) -> bool:
 	if _attrs != null and _whole(data.get("version")) and int(data.version) == 1: data = _migrate_v1(data)
+	if _attrs != null and _whole(data.get("version")) and int(data.version) == 2: data = _migrate_v2(data)
 	if _attrs == null or not _whole(data.get("version")) or int(data.version) != VERSION: return false
 	if data.size() != BLOCKS.size() + 1: return false
 	for key in BLOCKS:
@@ -57,6 +68,7 @@ func load_data(data: Dictionary) -> bool:
 		func(d: Dictionary) -> bool: return _loadout.load_data(d.loadout, _known_skills.call()),
 		func(d: Dictionary) -> bool: return _inventory.load_data(d.inventory, _attrs),
 		func(d: Dictionary) -> bool: return _quests.load_data({"quests": d.quests, "flags": d.flags}),
+		func(d: Dictionary) -> bool: return _load_wardrobe(d.wardrobe),
 	]
 	for i in steps.size():
 		if steps[i].call(clean): continue
@@ -65,6 +77,18 @@ func load_data(data: Dictionary) -> bool:
 		return false
 	return true
 
+func _load_wardrobe(block: Dictionary) -> bool:
+	if _wardrobe == null: return block.is_empty()
+	return _wardrobe.load_data(_wardrobe.default_data() if block.is_empty() else block)
+
+## v2 saves had no wardrobe: an empty block (defaults on load).
+func _migrate_v2(v2: Dictionary) -> Dictionary:
+	var out := v2.duplicate()
+	if out.has("wardrobe"): return {}
+	out.version = VERSION
+	out.wardrobe = {}
+	return out
+
 ## v1 saves held only the attributes document. Wrap it into v2 with fresh other blocks
 ## (progression at the same level with 0 EXP); load_data then validates it like any v2 save.
 func _migrate_v1(v1: Dictionary) -> Dictionary:
@@ -72,7 +96,7 @@ func _migrate_v1(v1: Dictionary) -> Dictionary:
 		"progression": {"level": v1.get("level"), "exp": 0},
 		"classes": {"active": "", "levels": {}},
 		"loadout": {"id": String(_loadout.id), "unlocked": [], "equipped": {}},
-		"inventory": {"bag": {}, "equipped": {}}, "quests": {}, "flags": {}}
+		"inventory": {"bag": {}, "equipped": {}}, "quests": {}, "flags": {}, "wardrobe": {}}
 
 func to_json() -> String:
 	return JSON.stringify(save_data(), "  ")

@@ -16,6 +16,9 @@ const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 ## each enemy gets its own stream. Tests may pin a non-zero seed.
 @export var rng_seed: int = 0
 @export var test_disable_ai: bool = false
+## WP-V.4: when set, the CombatActor id becomes "<enemy id>_<tag>" so several of one kind can share a
+## scene (actor_died, floaters and paper-doll lookup all key on the actor id; a trailing _N is stripped).
+@export var instance_tag: String = ""
 
 @onready var combat_actor: CombatActor = $CombatActor
 @onready var hitbox: HitboxArea = $Hitbox
@@ -172,7 +175,7 @@ func _load_and_bind_enemy() -> bool:
 	weapon_id = StringName(str(def.get("weapon", "muay")))
 	if combat_actor == null:
 		return false
-	combat_actor.actor_id = enemy_id
+	combat_actor.actor_id = enemy_id if instance_tag == "" else StringName("%s_%s" % [enemy_id, instance_tag])
 	_apply_enemy_attributes(def)
 	if not combat_actor.rebuild_action_systems():
 		return false
@@ -283,6 +286,10 @@ func _on_brain_state_changed(state: StringName) -> void:
 func _set_telegraph_visual(on: bool) -> void:
 	if mesh == null:
 		return
+	# WP-A.3: the art model (ActorVisual) under the facing mesh gets the same flash.
+	var visual := mesh.get_node_or_null("Visual")
+	if visual != null and visual.has_method("set_highlight"):
+		visual.set_highlight(on)
 	var mat := mesh.get_active_material(0)
 	if not (mat is StandardMaterial3D):
 		mat = StandardMaterial3D.new()

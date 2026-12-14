@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"cock_spur_leap","family":"atk_b","weapon":"beak_spur",
+ "windup":0.45,"active":0.20,"recovery":0.55,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":12,"hitbox":{"shape":"box","size":[1.0,1.2,1.6],"offset":[0,0.8,1.1]}}

@@ -1,4 +1,4 @@
-[gd_scene load_steps=22 format=3 uid="uid://carenagreybox001"]
+[gd_scene load_steps=28 format=3 uid="uid://carenagreybox001"]
 
 [ext_resource type="Script" path="res://scenes/arena/arena_grey.gd" id="1_arena"]
 [ext_resource type="Script" path="res://game/player/arena_player.gd" id="3_player"]
@@ -7,6 +7,11 @@
 [ext_resource type="Script" path="res://game/enemies/training_dummy.gd" id="6_dummy"]
 [ext_resource type="Script" path="res://game/camera/iso_test_camera.gd" id="7_cam"]
 [ext_resource type="Script" path="res://game/enemies/soldier_spear.gd" id="8_soldier"]
+[ext_resource type="Script" path="res://game/visual/actor_visual.gd" id="20_visual"]
+[ext_resource type="PackedScene" path="res://assets/models/a2/warrior.tscn" id="21_warrior"]
+[ext_resource type="PackedScene" path="res://assets/models/a2/training_dummy.tscn" id="22_dummy"]
+[ext_resource type="PackedScene" path="res://assets/models/a2/soldier_spear.tscn" id="23_soldier"]
+[ext_resource type="PackedScene" path="res://assets/models/a2/yard.tscn" id="24_yard"]
 
 [sub_resource type="StandardMaterial3D" id="Mat_floor"]
 albedo_color = Color(0.45, 0.45, 0.48, 1)
@@ -68,16 +73,42 @@ height = 1.85
 [sub_resource type="BoxShape3D" id="BoxShape_enemy_hitbox"]
 size = Vector3(0.8, 1, 1.2)
 
+[sub_resource type="Environment" id="Env_art"]
+background_mode = 1
+background_color = Color(0.965, 0.929, 0.863, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 0.933, 0.89, 1)
+ambient_light_energy = 0.43
+
 [node name="ArenaGrey" type="Node3D"]
 script = ExtResource("1_arena")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_art")
+
+[node name="SunKey" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8480, 0.0000, -0.5299, -0.3546, 0.7431, -0.5675, 0.3938, 0.6691, 0.6302, 0, 10, 0)
+light_color = Color(1, 0.922, 0.863, 1)
+light_energy = 0.9
+shadow_enabled = true
+directional_shadow_max_distance = 38.0
+
+[node name="SunFill" type="DirectionalLight3D" parent="."]
+transform = Transform3D(-0.8192, 0.0000, 0.5736, 0.3838, 0.7431, 0.5481, -0.4263, 0.6691, -0.6087, 0, 10, 0)
+light_color = Color(1, 0.898, 0.608, 1)
+light_energy = 0.5
 
 [node name="Floor" type="StaticBody3D" parent="."]
 collision_layer = 1
 collision_mask = 0
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Floor"]
-mesh = SubResource("BoxMesh_floor")
 surface_material_override/0 = SubResource("Mat_floor")
+
+[node name="Visual" type="Node3D" parent="Floor/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+script = ExtResource("20_visual")
+model_scene = ExtResource("24_yard")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
 shape = SubResource("BoxShape_floor")
@@ -89,8 +120,12 @@ collision_mask = 1
 script = ExtResource("3_player")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="Player"]
-mesh = SubResource("CapsuleMesh_player")
 surface_material_override/0 = SubResource("Mat_player")
+
+[node name="Visual" type="Node3D" parent="Player/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+script = ExtResource("20_visual")
+model_scene = ExtResource("21_warrior")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
 shape = SubResource("CapsuleShape_player")
@@ -126,8 +161,12 @@ collision_mask = 1
 script = ExtResource("6_dummy")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="TrainingDummy"]
-mesh = SubResource("CapsuleMesh_dummy")
 surface_material_override/0 = SubResource("Mat_dummy")
+
+[node name="Visual" type="Node3D" parent="TrainingDummy/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.9, 0)
+script = ExtResource("20_visual")
+model_scene = ExtResource("22_dummy")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TrainingDummy"]
 shape = SubResource("CapsuleShape_dummy_body")
@@ -164,8 +203,12 @@ collision_mask = 1
 script = ExtResource("8_soldier")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="SoldierSpear"]
-mesh = SubResource("CapsuleMesh_soldier")
 surface_material_override/0 = SubResource("Mat_soldier")
+
+[node name="Visual" type="Node3D" parent="SoldierSpear/MeshInstance3D"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.925, 0)
+script = ExtResource("20_visual")
+model_scene = ExtResource("23_soldier")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SoldierSpear"]
 shape = SubResource("CapsuleShape_soldier_body")

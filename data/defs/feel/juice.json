@@ -1,0 +1,12 @@
+{
+ "schema": "feel@1",
+ "id": "juice",
+ "note": "WP-V.11 (docs/17 §10). Drafts. Hit-stop and shake per hit quality; perfect parry = slow motion (and the ching sound once audio lands, V.14). Sound paths may be missing until V.14: missing files are skipped.",
+ "hit_stop_sec": {"glancing": 0.03, "normal": 0.05, "critical": 0.08, "weak_point": 0.1, "perfect": 0.12},
+ "shake": {"normal": 0.03, "critical": 0.07, "weak_point": 0.08, "perfect": 0.1, "player_hurt": 0.06, "poise_break": 0.12, "chain_break": 0.22, "boss_freed": 0.15, "decay_sec": 0.25},
+ "parry": {"time_scale": 0.3, "real_sec": 0.25, "sfx": "res://assets/audio/sfx/ching.ogg"},
+ "squash": {"x": 1.12, "y": 0.88, "sec": 0.12},
+ "sparks": {"color": "#c8102e", "accent": "#ffcf5a", "count": 14, "life": 0.35, "speed": [2.0, 4.5]},
+ "chain_shards": {"color": "#6b4c8a", "count": 22, "life": 0.9, "speed": [3.0, 7.0]},
+ "sfx": {"hit": "res://assets/audio/sfx/hit.ogg", "chain_break": "res://assets/audio/sfx/chain_break.ogg"}
+}

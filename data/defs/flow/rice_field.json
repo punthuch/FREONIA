@@ -1,0 +1,14 @@
+{
+ "schema": "field@1",
+ "note": "WP-V.4 greybox rice field (ทุ่งรวงทอง, rust state): two enemy kinds from docs/08. Layout numbers are drafts.",
+ "player_spawn": [0, 0.9, 6],
+ "goal_defeats": 6,
+ "exit_flag": "cleared_rice_field",
+ "respawn_sec": 6.0,
+ "remove_after_sec": 1.2,
+ "spawns": [
+  {"def": "res://data/defs/enemies/wild_cock.json", "at": [-5, 0, -2], "size": [0.6, 0.8, 0.6], "color": [0.75, 0.35, 0.15], "speed": 4.2},
+  {"def": "res://data/defs/enemies/wild_cock.json", "at": [5, 0, -3], "size": [0.6, 0.8, 0.6], "color": [0.75, 0.35, 0.15], "speed": 4.2},
+  {"def": "res://data/defs/enemies/field_ghost.json", "at": [0, 0, -6], "size": [0.8, 1.8, 0.8], "color": [0.55, 0.6, 0.7], "speed": 2.4}
+ ]
+}

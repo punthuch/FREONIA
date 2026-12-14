@@ -1,0 +1,14 @@
+{"schema":"wardrobe@1",
+ "note":"WP-A.2c drafts. Look slots are what a renderer shows; gear slots come from Inventory. Palette ids are dye and colour choices.",
+ "slots":["hair","head_1","head_2","mongkhon","face_1","face_2","neck","back","cape","top","arms","prajiad","gloves","wrist","bottom","belt","shins","knees","ankle","feet","acc_1","acc_2","yant","amulet","effect"],
+ "dye_channels":["primary","secondary","accent"],
+ "palette":{"crimson":"#B3262E","navy":"#1E2A4A","gold":"#E0B04A","ivory":"#F4EAD5","umber":"#4A2E22","jade":"#2E8B6A","indigo":"#3B3B8F","saffron":"#F08A24","black":"#1A1A1F","white":"#FAFAF7","rose":"#D9798A","sky":"#7FB8E0"},
+ "appearance":{
+  "hair_style":["hair_topknot","hair_short","hair_long","hair_shaved"],
+  "hair_color":["black","umber","navy","crimson","ivory"],
+  "skin":["skin_1","skin_2","skin_3","skin_4","skin_5"],
+  "eyes":["umber","black","gold","jade","sky"],
+  "tattoo":["none","tattoo_arm_band","tattoo_back"],
+  "sak_yant":["none","sak_yant_chest","sak_yant_back","sak_yant_arms"]},
+ "max_outfits":5,
+ "outfit_name_max":24}

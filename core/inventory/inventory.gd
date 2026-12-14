@@ -6,7 +6,12 @@ class_name Inventory
 extends RefCounted
 
 const ATTR_IDS := ["PWR", "SPD", "END", "FOC", "MND", "KNO", "DEX", "INS"]
-const SLOTS := ["hands"]
+## hands = main weapon, offhand = shield/khen/short blade/torch; the rest are gear pieces that mix and match
+## (WP-A.2b owner list, extended by WP-A.2c: mongkhon, back, prajiad, gloves, wrist, ankle, amulet).
+const SLOTS := ["hands", "offhand", "head_1", "head_2", "mongkhon", "face_1", "face_2", "neck", "back", "cape", "top", "arms",
+	"prajiad", "gloves", "wrist", "bottom", "belt", "shins", "knees", "ankle", "feet", "acc_1", "acc_2", "yant", "amulet"]
+## Attribute modifier id of the set bonus (WP-A.2c).
+const SET_BONUS_MOD := "equip:set_bonus"
 
 signal changed
 
@@ -14,6 +19,8 @@ var _defs := {}       # item id -> item@1 row
 var _bag := {}        # item id -> count
 var _equipped := {}   # slot -> item id
 var _capacity: int = 0
+var _set_rules := {}  # set_bonus@1 row, or {} for no set bonus
+var _set_bonus := {}  # {"look": id, "pieces": n, "modifiers": {}} currently applied
 
 ## capacity = number of distinct item stacks the bag can hold (draft, from data).
 func setup(rows: Array, capacity: int) -> bool:
@@ -59,13 +66,26 @@ func use(item_id: StringName, resources: ActorResources) -> bool:
 func equip(item_id: StringName, attrs: RefCounted) -> bool:
 	if count(item_id) < 1 or attrs == null or _defs[item_id].kind != "equipment": return false
 	var slot: String = _defs[item_id].slot
+	# Two-handed rule (WP-A.2c): no off-hand while a two-handed weapon is held.
+	if slot == "offhand" and is_two_handed(equipped("hands")): return false
 	var old: StringName = _equipped.get(slot, &"")
-	if old != &"" and not _bag.has(old) and _bag.size() >= _capacity and count(item_id) > 1: return false
+	var drop_offhand: StringName = equipped("offhand") if slot == "hands" and is_two_handed(item_id) else &""
+	# Room check: items going back to the bag that need a new stack, minus the stack freed by item_id.
+	var new_stacks := 0
+	for back in [old, drop_offhand]:
+		if back != &"" and not _bag.has(back): new_stacks += 1
+	var freed := 1 if count(item_id) == 1 else 0
+	if _bag.size() - freed + new_stacks > _capacity: return false
 	if not attrs.set_modifier("equip:" + slot, _modifiers(item_id)): return false
 	_bag[item_id] -= 1
 	if _bag[item_id] == 0: _bag.erase(item_id)
 	if old != &"": _bag[old] = count(old) + 1
+	if drop_offhand != &"":
+		attrs.remove_modifier("equip:offhand")
+		_equipped.erase("offhand")
+		_bag[drop_offhand] = count(drop_offhand) + 1
 	_equipped[slot] = item_id
+	_apply_set_bonus(attrs)
 	changed.emit()
 	return true
 
@@ -76,8 +96,69 @@ func unequip(slot: String, attrs: RefCounted) -> bool:
 	attrs.remove_modifier("equip:" + slot)
 	_equipped.erase(slot)
 	_bag[item] = count(item) + 1
+	_apply_set_bonus(attrs)
 	changed.emit()
 	return true
+
+func is_two_handed(item_id: StringName) -> bool:
+	return _defs.has(item_id) and _defs[item_id].get("two_handed", false) == true
+
+func look_of(item_id: StringName) -> StringName:
+	return StringName(_defs[item_id].get("look", "")) if _defs.has(item_id) else &""
+
+func def(item_id: StringName) -> Dictionary:
+	return _defs.get(item_id, {}).duplicate(true)
+
+# --- Set bonus (WP-A.2c) ---------------------------------------------------------------------------
+
+## rules: set_bonus@1 {"schema", "thresholds": {"2": {attr: n}, "4": {...}, "6": {...}}}. Once only.
+func setup_set_bonus(rules: Variant) -> bool:
+	if not _set_rules.is_empty() or not set_rules_valid(rules): return false
+	_set_rules = rules.duplicate(true)
+	return true
+
+static func set_rules_valid(r: Variant) -> bool:
+	if not r is Dictionary or r.get("schema") != "set_bonus@1" or not r.get("thresholds") is Dictionary: return false
+	if r.thresholds.is_empty(): return false
+	for key in r.thresholds:
+		if not key is String or not key.is_valid_int() or int(key) < 2: return false
+		var mods: Variant = r.thresholds[key]
+		if not mods is Dictionary or mods.is_empty(): return false
+		for id in mods:
+			if not id in ATTR_IDS or not WeaponDef.numeric(mods[id]) or floor(mods[id]) != mods[id]: return false
+	return true
+
+## Real (equipped) pieces per look, e.g. {"warrior_50": 4}. Weapons and items without a look do not count.
+func set_counts() -> Dictionary:
+	var out := {}
+	for slot in _equipped:
+		var look := look_of(_equipped[slot])
+		if look != &"": out[look] = out.get(look, 0) + 1
+	return out
+
+## The applied bonus: {"look", "pieces", "threshold", "modifiers"} or {} when none.
+## Only the look with the most pieces counts (ties: the look that sorts last, e.g. the higher tier id).
+func set_bonus() -> Dictionary:
+	return _set_bonus.duplicate(true)
+
+func _apply_set_bonus(attrs: RefCounted) -> void:
+	if _set_rules.is_empty(): return
+	var counts := set_counts()
+	var best: StringName = &""
+	for look in counts:
+		if best == &"" or counts[look] > counts[best] or (counts[look] == counts[best] and String(look) > String(best)): best = look
+	var reached := 0
+	if best != &"":
+		for key in _set_rules.thresholds:
+			if counts[best] >= int(key) and int(key) > reached: reached = int(key)
+	if reached == 0:
+		_set_bonus = {}
+		attrs.remove_modifier(SET_BONUS_MOD)
+		return
+	var mods := {}
+	for id in _set_rules.thresholds[str(reached)]: mods[id] = int(_set_rules.thresholds[str(reached)][id])
+	_set_bonus = {"look": String(best), "pieces": counts[best], "threshold": reached, "modifiers": mods}
+	attrs.set_modifier(SET_BONUS_MOD, mods)
 
 func equipped(slot: String) -> StringName:
 	return _equipped.get(slot, &"")
@@ -101,6 +182,7 @@ func save_data() -> Dictionary:
 
 ## Atomic; re-applies equipment modifiers on `attrs` only after everything validated. No signals.
 func load_data(data: Dictionary, attrs: RefCounted) -> bool:
+	data = migrate_save(data)
 	if _defs.is_empty() or attrs == null or not data.get("bag") is Dictionary or not data.get("equipped") is Dictionary: return false
 	var bag := {}
 	for key in data.bag:
@@ -116,11 +198,41 @@ func load_data(data: Dictionary, attrs: RefCounted) -> bool:
 		var row: Dictionary = _defs[StringName(item)]
 		if row.kind != "equipment" or row.slot != slot: return false
 		eq[slot] = StringName(item)
+	if eq.has("offhand") and eq.has("hands") and _defs[eq.hands].get("two_handed", false) == true: return false
 	for slot in SLOTS: attrs.remove_modifier("equip:" + slot)
+	attrs.remove_modifier(SET_BONUS_MOD)
 	_bag = bag
 	_equipped = eq
 	for slot in _equipped: attrs.set_modifier("equip:" + slot, _modifiers(_equipped[slot]))
+	_apply_set_bonus(attrs)
 	return true
+
+## WP-A.2c: saves from the WP-A.2b v1 picker used slots "head" and "legs" (items warrior_<lv>_head/_legs).
+## They become "head_1" and "shins". Returns a migrated copy; other data passes through unchanged.
+const MIGRATED_SLOTS := {"head": "head_1", "legs": "shins"}
+
+static func migrate_save(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	if out.get("bag") is Dictionary:
+		var bag := {}
+		for key in out.bag:
+			bag[_migrate_item(key)] = out.bag[key]
+		out.bag = bag
+	if out.get("equipped") is Dictionary:
+		var eq := {}
+		for slot in out.equipped:
+			var item: Variant = out.equipped[slot]
+			eq[MIGRATED_SLOTS.get(slot, slot) if slot is String else slot] = _migrate_item(item)
+		out.equipped = eq
+	return out
+
+static func _migrate_item(item: Variant) -> Variant:
+	if not item is String:
+		return item
+	for old in MIGRATED_SLOTS:
+		if item.begins_with("warrior_") and item.ends_with("_" + old):
+			return item.trim_suffix("_" + old) + "_" + MIGRATED_SLOTS[old]
+	return item
 
 func _modifiers(item_id: StringName) -> Dictionary:
 	var out := {}
@@ -137,7 +249,14 @@ static func valid_def(row: Variant) -> bool:
 	if not WeaponDef.numeric(stack) or stack < 1 or floor(stack) != stack: return false
 	match row.get("kind"):
 		"equipment":
-			if stack != 1 or not row.get("slot") in SLOTS or not row.get("weapon") is String: return false
+			if stack != 1 or not row.get("slot") in SLOTS: return false
+			# hands items name their weapon family; other slots carry no weapon (WP-A.2b).
+			if (row.slot == "hands") != row.has("weapon"): return false
+			if row.has("weapon") and (not row.weapon is String or row.weapon.is_empty()): return false
+			# Optional "two_handed": true on hands items only (WP-A.2c): wearing one removes the off-hand.
+			if row.has("two_handed") and (row.slot != "hands" or not row.two_handed is bool): return false
+			# Optional "look": the visual id the model shows for this item (e.g. a tier "warrior_30").
+			if row.has("look") and (not row.look is String or row.look.is_empty()): return false
 			var armor: Variant = row.get("armor", 0)
 			if not WeaponDef.numeric(armor) or armor < 0 or floor(armor) != armor: return false
 			var mods: Variant = row.get("modifiers", {})

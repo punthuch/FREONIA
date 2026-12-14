@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"ghost_wail","family":"atk_b","weapon":"ghost_touch",
+ "windup":0.90,"active":0.25,"recovery":0.80,
+ "cancel_into":[],"tags":["attack","area"],
+ "cost":{},"poise_damage":18,"hitbox":{"shape":"box","size":[3.6,1.2,3.6],"offset":[0,1,0]}}

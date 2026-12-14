@@ -85,5 +85,23 @@ def main():
         print(f"| {label} | {hit(att, m, q, dd['armor'], g)} |")
     print(f"\nbudget(50)={budget(50)} budget(100)={budget(100)}")
 
+# WP-V.2 boss ควายป่าคลั่งโซ่ (data/defs/enemies/boss_chain_buffalo.json). DRAFT assumptions below.
+BOSS = {"PWR": 30, "END": 30, "hp_scale": 12, "chains_pct": 0.06 + 0.06 + 0.08, "transitions": 2, "transition_sec": 2.5}
+HITS_PER_SEC = 0.9  # DRAFT: a slice player lands ~0.9 hits/s while dodging telegraphs
+
+def boss_section():
+    print("\n## WP-V.2 boss: time to free ควายป่าคลั่งโซ่ (นักมวยพลัง, normal hits)\n")
+    print("| player level | boss HP | chain HP | dmg/hit | hits | time |")
+    print("|---|---|---|---|---|---|")
+    hp = (100 + 7 * BOSS["END"] + 2 * BOSS["PWR"]) * BOSS["hp_scale"]
+    chains = round(hp * BOSS["chains_pct"])
+    for lv in (3, 5, 8):
+        a = build(lv, BUILDS["นักมวยพลัง (PWR)"])
+        dmg = hit(attack(a, lv), 1.0, 1.0, BOSS["END"] // 2)
+        n = math.ceil((hp + chains) / max(1, dmg))
+        t = n / HITS_PER_SEC + BOSS["transitions"] * BOSS["transition_sec"]
+        print(f"| {lv} | {hp} | {chains} | {dmg} | {n} | {t/60:.1f} min |")
+
 if __name__ == "__main__":
     main()
+    boss_section()

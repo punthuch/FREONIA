@@ -72,3 +72,468 @@ COMBO_MONKEY_SKY,วานรทะลวงฟ้า,Monkey Sky
 COMBO_TIGER_POUNCE,พยัคฆ์ตะครุบ,Tiger Pounce
 COMBO_NAGA_TAIL,หางนาคา,Naga Tail
 COMBO_ELEPHANT_QUAKE,คชสารสะเทือน,Elephant Quake
+ITEM_STAFF,ไม้พลอง,Staff
+ITEM_SWORD_SINGLE,ดาบ,Sword
+ITEM_NGAO,ง้าว,Ngao
+UI_EQUIP_TITLE,เครื่องแต่งกายและอาวุธ,Outfit and Weapon
+UI_EQUIP_HINT,กด I เพื่อปิด,Press I to close
+ITEM_HAND_WRAPS_BASIC,ผ้าพันมือ,Hand Wraps
+ITEM_HAND_WRAPS_REINFORCED,ผ้าพันมือเสริมเชือก,Reinforced Hand Wraps
+ITEM_POTION_HEAL_SMALL,ยาฟื้นพลังขนาดเล็ก,Small Healing Potion
+ITEM_SET_WARRIOR_10,ชุดนักมวยฝึกหัด,Trainee Boxer Set
+ITEM_SET_WARRIOR_20,ชุดนักสู้พเนจร,Wandering Fighter Set
+ITEM_SET_WARRIOR_30,ชุดนักรบสำนัก,School Warrior Set
+ITEM_SET_WARRIOR_40,ชุดนักรบอาสา,Volunteer Warrior Set
+ITEM_SET_WARRIOR_50,ชุดนักรบชำนาญศึก,Seasoned Warrior Set
+ITEM_SET_WARRIOR_60,ชุดองครักษ์,Royal Guard Set
+ITEM_SET_WARRIOR_70,ชุดนายกอง,Captain Set
+ITEM_SET_WARRIOR_80,ชุดขุนศึก,War Lord Set
+ITEM_SET_WARRIOR_90,ชุดมหาขุนศึก,Grand War Lord Set
+ITEM_SET_WARRIOR_100,ชุดนักรบแห่งอิสรภาพ,Warrior of the Unbound Set
+UI_EQUIP_NONE,ไม่สวม,None
+UI_EQUIP_SET,ชุดทั้งตัว,Whole set
+UI_EQUIP_WEAR_SET,สวมทั้งชุด,Wear set
+ITEM_WARRIOR_10_HEAD_1,หมวกนักมวยฝึกหัด,Trainee Boxer Helm
+ITEM_WARRIOR_10_HEAD_2,เครื่องประดับศีรษะนักมวยฝึกหัด,Trainee Boxer Head Ornament
+ITEM_WARRIOR_10_FACE_1,หน้ากากนักมวยฝึกหัด,Trainee Boxer Mask
+ITEM_WARRIOR_10_FACE_2,ผ้าปิดปากนักมวยฝึกหัด,Trainee Boxer Mouth Cloth
+ITEM_WARRIOR_10_NECK,ผ้าพาดบ่านักมวยฝึกหัด,Trainee Boxer Neck Sash
+ITEM_WARRIOR_10_TOP,เกราะตัวนักมวยฝึกหัด,Trainee Boxer Body Armor
+ITEM_WARRIOR_10_ARMS,เกราะแขนนักมวยฝึกหัด,Trainee Boxer Arm Armor
+ITEM_WARRIOR_10_BOTTOM,กางเกงนักมวยฝึกหัด,Trainee Boxer Bottoms
+ITEM_WARRIOR_10_CAPE,ผ้าคลุมนักมวยฝึกหัด,Trainee Boxer Cape
+ITEM_WARRIOR_10_BELT,ผ้าคาดเอวนักมวยฝึกหัด,Trainee Boxer Sash
+ITEM_WARRIOR_10_FEET,รองเท้านักมวยฝึกหัด,Trainee Boxer Shoes
+ITEM_WARRIOR_10_SHINS,สนับแข้งนักมวยฝึกหัด,Trainee Boxer Shin Guards
+ITEM_WARRIOR_10_KNEES,สนับเข่านักมวยฝึกหัด,Trainee Boxer Knee Guards
+ITEM_WARRIOR_10_ACC_1,เครื่องประดับนักมวยฝึกหัด,Trainee Boxer Ornament
+ITEM_WARRIOR_10_ACC_2,กำไลนักมวยฝึกหัด,Trainee Boxer Bangle
+ITEM_WARRIOR_10_YANT,ยันต์นักมวยฝึกหัด,Trainee Boxer Yant
+ITEM_WARRIOR_20_HEAD_1,หมวกนักสู้พเนจร,Wandering Fighter Helm
+ITEM_WARRIOR_20_HEAD_2,เครื่องประดับศีรษะนักสู้พเนจร,Wandering Fighter Head Ornament
+ITEM_WARRIOR_20_FACE_1,หน้ากากนักสู้พเนจร,Wandering Fighter Mask
+ITEM_WARRIOR_20_FACE_2,ผ้าปิดปากนักสู้พเนจร,Wandering Fighter Mouth Cloth
+ITEM_WARRIOR_20_NECK,ผ้าพาดบ่านักสู้พเนจร,Wandering Fighter Neck Sash
+ITEM_WARRIOR_20_TOP,เกราะตัวนักสู้พเนจร,Wandering Fighter Body Armor
+ITEM_WARRIOR_20_ARMS,เกราะแขนนักสู้พเนจร,Wandering Fighter Arm Armor
+ITEM_WARRIOR_20_BOTTOM,กางเกงนักสู้พเนจร,Wandering Fighter Bottoms
+ITEM_WARRIOR_20_CAPE,ผ้าคลุมนักสู้พเนจร,Wandering Fighter Cape
+ITEM_WARRIOR_20_BELT,ผ้าคาดเอวนักสู้พเนจร,Wandering Fighter Sash
+ITEM_WARRIOR_20_FEET,รองเท้านักสู้พเนจร,Wandering Fighter Shoes
+ITEM_WARRIOR_20_SHINS,สนับแข้งนักสู้พเนจร,Wandering Fighter Shin Guards
+ITEM_WARRIOR_20_KNEES,สนับเข่านักสู้พเนจร,Wandering Fighter Knee Guards
+ITEM_WARRIOR_20_ACC_1,เครื่องประดับนักสู้พเนจร,Wandering Fighter Ornament
+ITEM_WARRIOR_20_ACC_2,กำไลนักสู้พเนจร,Wandering Fighter Bangle
+ITEM_WARRIOR_20_YANT,ยันต์นักสู้พเนจร,Wandering Fighter Yant
+ITEM_WARRIOR_30_HEAD_1,หมวกนักรบสำนัก,School Warrior Helm
+ITEM_WARRIOR_30_HEAD_2,เครื่องประดับศีรษะนักรบสำนัก,School Warrior Head Ornament
+ITEM_WARRIOR_30_FACE_1,หน้ากากนักรบสำนัก,School Warrior Mask
+ITEM_WARRIOR_30_FACE_2,ผ้าปิดปากนักรบสำนัก,School Warrior Mouth Cloth
+ITEM_WARRIOR_30_NECK,ผ้าพาดบ่านักรบสำนัก,School Warrior Neck Sash
+ITEM_WARRIOR_30_TOP,เกราะตัวนักรบสำนัก,School Warrior Body Armor
+ITEM_WARRIOR_30_ARMS,เกราะแขนนักรบสำนัก,School Warrior Arm Armor
+ITEM_WARRIOR_30_BOTTOM,กางเกงนักรบสำนัก,School Warrior Bottoms
+ITEM_WARRIOR_30_CAPE,ผ้าคลุมนักรบสำนัก,School Warrior Cape
+ITEM_WARRIOR_30_BELT,ผ้าคาดเอวนักรบสำนัก,School Warrior Sash
+ITEM_WARRIOR_30_FEET,รองเท้านักรบสำนัก,School Warrior Shoes
+ITEM_WARRIOR_30_SHINS,สนับแข้งนักรบสำนัก,School Warrior Shin Guards
+ITEM_WARRIOR_30_KNEES,สนับเข่านักรบสำนัก,School Warrior Knee Guards
+ITEM_WARRIOR_30_ACC_1,เครื่องประดับนักรบสำนัก,School Warrior Ornament
+ITEM_WARRIOR_30_ACC_2,กำไลนักรบสำนัก,School Warrior Bangle
+ITEM_WARRIOR_30_YANT,ยันต์นักรบสำนัก,School Warrior Yant
+ITEM_WARRIOR_40_HEAD_1,หมวกนักรบอาสา,Volunteer Warrior Helm
+ITEM_WARRIOR_40_HEAD_2,เครื่องประดับศีรษะนักรบอาสา,Volunteer Warrior Head Ornament
+ITEM_WARRIOR_40_FACE_1,หน้ากากนักรบอาสา,Volunteer Warrior Mask
+ITEM_WARRIOR_40_FACE_2,ผ้าปิดปากนักรบอาสา,Volunteer Warrior Mouth Cloth
+ITEM_WARRIOR_40_NECK,ผ้าพาดบ่านักรบอาสา,Volunteer Warrior Neck Sash
+ITEM_WARRIOR_40_TOP,เกราะตัวนักรบอาสา,Volunteer Warrior Body Armor
+ITEM_WARRIOR_40_ARMS,เกราะแขนนักรบอาสา,Volunteer Warrior Arm Armor
+ITEM_WARRIOR_40_BOTTOM,กางเกงนักรบอาสา,Volunteer Warrior Bottoms
+ITEM_WARRIOR_40_CAPE,ผ้าคลุมนักรบอาสา,Volunteer Warrior Cape
+ITEM_WARRIOR_40_BELT,ผ้าคาดเอวนักรบอาสา,Volunteer Warrior Sash
+ITEM_WARRIOR_40_FEET,รองเท้านักรบอาสา,Volunteer Warrior Shoes
+ITEM_WARRIOR_40_SHINS,สนับแข้งนักรบอาสา,Volunteer Warrior Shin Guards
+ITEM_WARRIOR_40_KNEES,สนับเข่านักรบอาสา,Volunteer Warrior Knee Guards
+ITEM_WARRIOR_40_ACC_1,เครื่องประดับนักรบอาสา,Volunteer Warrior Ornament
+ITEM_WARRIOR_40_ACC_2,กำไลนักรบอาสา,Volunteer Warrior Bangle
+ITEM_WARRIOR_40_YANT,ยันต์นักรบอาสา,Volunteer Warrior Yant
+ITEM_WARRIOR_50_HEAD_1,หมวกนักรบชำนาญศึก,Seasoned Warrior Helm
+ITEM_WARRIOR_50_HEAD_2,เครื่องประดับศีรษะนักรบชำนาญศึก,Seasoned Warrior Head Ornament
+ITEM_WARRIOR_50_FACE_1,หน้ากากนักรบชำนาญศึก,Seasoned Warrior Mask
+ITEM_WARRIOR_50_FACE_2,ผ้าปิดปากนักรบชำนาญศึก,Seasoned Warrior Mouth Cloth
+ITEM_WARRIOR_50_NECK,ผ้าพาดบ่านักรบชำนาญศึก,Seasoned Warrior Neck Sash
+ITEM_WARRIOR_50_TOP,เกราะตัวนักรบชำนาญศึก,Seasoned Warrior Body Armor
+ITEM_WARRIOR_50_ARMS,เกราะแขนนักรบชำนาญศึก,Seasoned Warrior Arm Armor
+ITEM_WARRIOR_50_BOTTOM,กางเกงนักรบชำนาญศึก,Seasoned Warrior Bottoms
+ITEM_WARRIOR_50_CAPE,ผ้าคลุมนักรบชำนาญศึก,Seasoned Warrior Cape
+ITEM_WARRIOR_50_BELT,ผ้าคาดเอวนักรบชำนาญศึก,Seasoned Warrior Sash
+ITEM_WARRIOR_50_FEET,รองเท้านักรบชำนาญศึก,Seasoned Warrior Shoes
+ITEM_WARRIOR_50_SHINS,สนับแข้งนักรบชำนาญศึก,Seasoned Warrior Shin Guards
+ITEM_WARRIOR_50_KNEES,สนับเข่านักรบชำนาญศึก,Seasoned Warrior Knee Guards
+ITEM_WARRIOR_50_ACC_1,เครื่องประดับนักรบชำนาญศึก,Seasoned Warrior Ornament
+ITEM_WARRIOR_50_ACC_2,กำไลนักรบชำนาญศึก,Seasoned Warrior Bangle
+ITEM_WARRIOR_50_YANT,ยันต์นักรบชำนาญศึก,Seasoned Warrior Yant
+ITEM_WARRIOR_60_HEAD_1,หมวกองครักษ์,Royal Guard Helm
+ITEM_WARRIOR_60_HEAD_2,เครื่องประดับศีรษะองครักษ์,Royal Guard Head Ornament
+ITEM_WARRIOR_60_FACE_1,หน้ากากองครักษ์,Royal Guard Mask
+ITEM_WARRIOR_60_FACE_2,ผ้าปิดปากองครักษ์,Royal Guard Mouth Cloth
+ITEM_WARRIOR_60_NECK,ผ้าพาดบ่าองครักษ์,Royal Guard Neck Sash
+ITEM_WARRIOR_60_TOP,เกราะตัวองครักษ์,Royal Guard Body Armor
+ITEM_WARRIOR_60_ARMS,เกราะแขนองครักษ์,Royal Guard Arm Armor
+ITEM_WARRIOR_60_BOTTOM,กางเกงองครักษ์,Royal Guard Bottoms
+ITEM_WARRIOR_60_CAPE,ผ้าคลุมองครักษ์,Royal Guard Cape
+ITEM_WARRIOR_60_BELT,ผ้าคาดเอวองครักษ์,Royal Guard Sash
+ITEM_WARRIOR_60_FEET,รองเท้าองครักษ์,Royal Guard Shoes
+ITEM_WARRIOR_60_SHINS,สนับแข้งองครักษ์,Royal Guard Shin Guards
+ITEM_WARRIOR_60_KNEES,สนับเข่าองครักษ์,Royal Guard Knee Guards
+ITEM_WARRIOR_60_ACC_1,เครื่องประดับองครักษ์,Royal Guard Ornament
+ITEM_WARRIOR_60_ACC_2,กำไลองครักษ์,Royal Guard Bangle
+ITEM_WARRIOR_60_YANT,ยันต์องครักษ์,Royal Guard Yant
+ITEM_WARRIOR_70_HEAD_1,หมวกนายกอง,Captain Helm
+ITEM_WARRIOR_70_HEAD_2,เครื่องประดับศีรษะนายกอง,Captain Head Ornament
+ITEM_WARRIOR_70_FACE_1,หน้ากากนายกอง,Captain Mask
+ITEM_WARRIOR_70_FACE_2,ผ้าปิดปากนายกอง,Captain Mouth Cloth
+ITEM_WARRIOR_70_NECK,ผ้าพาดบ่านายกอง,Captain Neck Sash
+ITEM_WARRIOR_70_TOP,เกราะตัวนายกอง,Captain Body Armor
+ITEM_WARRIOR_70_ARMS,เกราะแขนนายกอง,Captain Arm Armor
+ITEM_WARRIOR_70_BOTTOM,กางเกงนายกอง,Captain Bottoms
+ITEM_WARRIOR_70_CAPE,ผ้าคลุมนายกอง,Captain Cape
+ITEM_WARRIOR_70_BELT,ผ้าคาดเอวนายกอง,Captain Sash
+ITEM_WARRIOR_70_FEET,รองเท้านายกอง,Captain Shoes
+ITEM_WARRIOR_70_SHINS,สนับแข้งนายกอง,Captain Shin Guards
+ITEM_WARRIOR_70_KNEES,สนับเข่านายกอง,Captain Knee Guards
+ITEM_WARRIOR_70_ACC_1,เครื่องประดับนายกอง,Captain Ornament
+ITEM_WARRIOR_70_ACC_2,กำไลนายกอง,Captain Bangle
+ITEM_WARRIOR_70_YANT,ยันต์นายกอง,Captain Yant
+ITEM_WARRIOR_80_HEAD_1,หมวกขุนศึก,War Lord Helm
+ITEM_WARRIOR_80_HEAD_2,เครื่องประดับศีรษะขุนศึก,War Lord Head Ornament
+ITEM_WARRIOR_80_FACE_1,หน้ากากขุนศึก,War Lord Mask
+ITEM_WARRIOR_80_FACE_2,ผ้าปิดปากขุนศึก,War Lord Mouth Cloth
+ITEM_WARRIOR_80_NECK,ผ้าพาดบ่าขุนศึก,War Lord Neck Sash
+ITEM_WARRIOR_80_TOP,เกราะตัวขุนศึก,War Lord Body Armor
+ITEM_WARRIOR_80_ARMS,เกราะแขนขุนศึก,War Lord Arm Armor
+ITEM_WARRIOR_80_BOTTOM,กางเกงขุนศึก,War Lord Bottoms
+ITEM_WARRIOR_80_CAPE,ผ้าคลุมขุนศึก,War Lord Cape
+ITEM_WARRIOR_80_BELT,ผ้าคาดเอวขุนศึก,War Lord Sash
+ITEM_WARRIOR_80_FEET,รองเท้าขุนศึก,War Lord Shoes
+ITEM_WARRIOR_80_SHINS,สนับแข้งขุนศึก,War Lord Shin Guards
+ITEM_WARRIOR_80_KNEES,สนับเข่าขุนศึก,War Lord Knee Guards
+ITEM_WARRIOR_80_ACC_1,เครื่องประดับขุนศึก,War Lord Ornament
+ITEM_WARRIOR_80_ACC_2,กำไลขุนศึก,War Lord Bangle
+ITEM_WARRIOR_80_YANT,ยันต์ขุนศึก,War Lord Yant
+ITEM_WARRIOR_90_HEAD_1,หมวกมหาขุนศึก,Grand War Lord Helm
+ITEM_WARRIOR_90_HEAD_2,เครื่องประดับศีรษะมหาขุนศึก,Grand War Lord Head Ornament
+ITEM_WARRIOR_90_FACE_1,หน้ากากมหาขุนศึก,Grand War Lord Mask
+ITEM_WARRIOR_90_FACE_2,ผ้าปิดปากมหาขุนศึก,Grand War Lord Mouth Cloth
+ITEM_WARRIOR_90_NECK,ผ้าพาดบ่ามหาขุนศึก,Grand War Lord Neck Sash
+ITEM_WARRIOR_90_TOP,เกราะตัวมหาขุนศึก,Grand War Lord Body Armor
+ITEM_WARRIOR_90_ARMS,เกราะแขนมหาขุนศึก,Grand War Lord Arm Armor
+ITEM_WARRIOR_90_BOTTOM,กางเกงมหาขุนศึก,Grand War Lord Bottoms
+ITEM_WARRIOR_90_CAPE,ผ้าคลุมมหาขุนศึก,Grand War Lord Cape
+ITEM_WARRIOR_90_BELT,ผ้าคาดเอวมหาขุนศึก,Grand War Lord Sash
+ITEM_WARRIOR_90_FEET,รองเท้ามหาขุนศึก,Grand War Lord Shoes
+ITEM_WARRIOR_90_SHINS,สนับแข้งมหาขุนศึก,Grand War Lord Shin Guards
+ITEM_WARRIOR_90_KNEES,สนับเข่ามหาขุนศึก,Grand War Lord Knee Guards
+ITEM_WARRIOR_90_ACC_1,เครื่องประดับมหาขุนศึก,Grand War Lord Ornament
+ITEM_WARRIOR_90_ACC_2,กำไลมหาขุนศึก,Grand War Lord Bangle
+ITEM_WARRIOR_90_YANT,ยันต์มหาขุนศึก,Grand War Lord Yant
+ITEM_WARRIOR_100_HEAD_1,หมวกนักรบแห่งอิสรภาพ,Warrior of the Unbound Helm
+ITEM_WARRIOR_100_HEAD_2,เครื่องประดับศีรษะนักรบแห่งอิสรภาพ,Warrior of the Unbound Head Ornament
+ITEM_WARRIOR_100_FACE_1,หน้ากากนักรบแห่งอิสรภาพ,Warrior of the Unbound Mask
+ITEM_WARRIOR_100_FACE_2,ผ้าปิดปากนักรบแห่งอิสรภาพ,Warrior of the Unbound Mouth Cloth
+ITEM_WARRIOR_100_NECK,ผ้าพาดบ่านักรบแห่งอิสรภาพ,Warrior of the Unbound Neck Sash
+ITEM_WARRIOR_100_TOP,เกราะตัวนักรบแห่งอิสรภาพ,Warrior of the Unbound Body Armor
+ITEM_WARRIOR_100_ARMS,เกราะแขนนักรบแห่งอิสรภาพ,Warrior of the Unbound Arm Armor
+ITEM_WARRIOR_100_BOTTOM,กางเกงนักรบแห่งอิสรภาพ,Warrior of the Unbound Bottoms
+ITEM_WARRIOR_100_CAPE,ผ้าคลุมนักรบแห่งอิสรภาพ,Warrior of the Unbound Cape
+ITEM_WARRIOR_100_BELT,ผ้าคาดเอวนักรบแห่งอิสรภาพ,Warrior of the Unbound Sash
+ITEM_WARRIOR_100_FEET,รองเท้านักรบแห่งอิสรภาพ,Warrior of the Unbound Shoes
+ITEM_WARRIOR_100_SHINS,สนับแข้งนักรบแห่งอิสรภาพ,Warrior of the Unbound Shin Guards
+ITEM_WARRIOR_100_KNEES,สนับเข่านักรบแห่งอิสรภาพ,Warrior of the Unbound Knee Guards
+ITEM_WARRIOR_100_ACC_1,เครื่องประดับนักรบแห่งอิสรภาพ,Warrior of the Unbound Ornament
+ITEM_WARRIOR_100_ACC_2,กำไลนักรบแห่งอิสรภาพ,Warrior of the Unbound Bangle
+ITEM_WARRIOR_100_YANT,ยันต์นักรบแห่งอิสรภาพ,Warrior of the Unbound Yant
+UI_SLOT_HAIR,ทรงผม,Hair
+UI_SLOT_HEAD_1,หมวก,Helm
+UI_SLOT_HEAD_2,เครื่องประดับศีรษะ,Head ornament
+UI_SLOT_FACE_1,หน้ากาก,Mask
+UI_SLOT_FACE_2,ผ้าปิดปาก,Mouth cloth
+UI_SLOT_NECK,สร้อยคอ/ผ้าพันคอ/ผ้าพาดบ่า,Neck
+UI_SLOT_TOP,เสื้อ/เกราะตัว,Top
+UI_SLOT_ARMS,เกราะแขน,Arms
+UI_SLOT_BOTTOM,กางเกง,Bottoms
+UI_SLOT_CAPE,ผ้าคลุม,Cape
+UI_SLOT_BELT,ผ้าคาดเอว,Sash
+UI_SLOT_FEET,รองเท้า,Shoes
+UI_SLOT_SHINS,สนับแข้ง,Shins
+UI_SLOT_KNEES,สนับเข่า,Knees
+UI_SLOT_ACC_1,เครื่องประดับ 1,Accessory 1
+UI_SLOT_ACC_2,เครื่องประดับ 2,Accessory 2
+UI_SLOT_YANT,ยันต์,Yant
+UI_SLOT_EFFECT,เอฟเฟกต์,Effect
+UI_SLOT_WEAPON,อาวุธ,Weapon
+ITEM_WARRIOR_10_MONGKHON,มงคลนักมวยฝึกหัด,Trainee Boxer Mongkhon
+ITEM_WARRIOR_10_BACK,ย่ามนักมวยฝึกหัด,Trainee Boxer Satchel
+ITEM_WARRIOR_10_PRAJIAD,ประเจียดนักมวยฝึกหัด,Trainee Boxer Prajiad
+ITEM_WARRIOR_10_GLOVES,ถุงมือนักมวยฝึกหัด,Trainee Boxer Gloves
+ITEM_WARRIOR_10_WRIST,กำไลข้อมือนักมวยฝึกหัด,Trainee Boxer Wrist Bangle
+ITEM_WARRIOR_10_ANKLE,กำไลข้อเท้านักมวยฝึกหัด,Trainee Boxer Ankle Bangle
+ITEM_WARRIOR_10_AMULET,ตะกรุดนักมวยฝึกหัด,Trainee Boxer Takrud
+ITEM_WARRIOR_20_MONGKHON,มงคลนักสู้พเนจร,Wandering Fighter Mongkhon
+ITEM_WARRIOR_20_BACK,ย่ามนักสู้พเนจร,Wandering Fighter Satchel
+ITEM_WARRIOR_20_PRAJIAD,ประเจียดนักสู้พเนจร,Wandering Fighter Prajiad
+ITEM_WARRIOR_20_GLOVES,ถุงมือนักสู้พเนจร,Wandering Fighter Gloves
+ITEM_WARRIOR_20_WRIST,กำไลข้อมือนักสู้พเนจร,Wandering Fighter Wrist Bangle
+ITEM_WARRIOR_20_ANKLE,กำไลข้อเท้านักสู้พเนจร,Wandering Fighter Ankle Bangle
+ITEM_WARRIOR_20_AMULET,ตะกรุดนักสู้พเนจร,Wandering Fighter Takrud
+ITEM_WARRIOR_30_MONGKHON,มงคลนักรบสำนัก,School Warrior Mongkhon
+ITEM_WARRIOR_30_BACK,ย่ามนักรบสำนัก,School Warrior Satchel
+ITEM_WARRIOR_30_PRAJIAD,ประเจียดนักรบสำนัก,School Warrior Prajiad
+ITEM_WARRIOR_30_GLOVES,ถุงมือนักรบสำนัก,School Warrior Gloves
+ITEM_WARRIOR_30_WRIST,กำไลข้อมือนักรบสำนัก,School Warrior Wrist Bangle
+ITEM_WARRIOR_30_ANKLE,กำไลข้อเท้านักรบสำนัก,School Warrior Ankle Bangle
+ITEM_WARRIOR_30_AMULET,ตะกรุดนักรบสำนัก,School Warrior Takrud
+ITEM_WARRIOR_40_MONGKHON,มงคลนักรบอาสา,Volunteer Warrior Mongkhon
+ITEM_WARRIOR_40_BACK,ย่ามนักรบอาสา,Volunteer Warrior Satchel
+ITEM_WARRIOR_40_PRAJIAD,ประเจียดนักรบอาสา,Volunteer Warrior Prajiad
+ITEM_WARRIOR_40_GLOVES,ถุงมือนักรบอาสา,Volunteer Warrior Gloves
+ITEM_WARRIOR_40_WRIST,กำไลข้อมือนักรบอาสา,Volunteer Warrior Wrist Bangle
+ITEM_WARRIOR_40_ANKLE,กำไลข้อเท้านักรบอาสา,Volunteer Warrior Ankle Bangle
+ITEM_WARRIOR_40_AMULET,ตะกรุดนักรบอาสา,Volunteer Warrior Takrud
+ITEM_WARRIOR_50_MONGKHON,มงคลนักรบชำนาญศึก,Seasoned Warrior Mongkhon
+ITEM_WARRIOR_50_BACK,ย่ามนักรบชำนาญศึก,Seasoned Warrior Satchel
+ITEM_WARRIOR_50_PRAJIAD,ประเจียดนักรบชำนาญศึก,Seasoned Warrior Prajiad
+ITEM_WARRIOR_50_GLOVES,ถุงมือนักรบชำนาญศึก,Seasoned Warrior Gloves
+ITEM_WARRIOR_50_WRIST,กำไลข้อมือนักรบชำนาญศึก,Seasoned Warrior Wrist Bangle
+ITEM_WARRIOR_50_ANKLE,กำไลข้อเท้านักรบชำนาญศึก,Seasoned Warrior Ankle Bangle
+ITEM_WARRIOR_50_AMULET,ตะกรุดนักรบชำนาญศึก,Seasoned Warrior Takrud
+ITEM_WARRIOR_60_MONGKHON,มงคลองครักษ์,Royal Guard Mongkhon
+ITEM_WARRIOR_60_BACK,ย่ามองครักษ์,Royal Guard Satchel
+ITEM_WARRIOR_60_PRAJIAD,ประเจียดองครักษ์,Royal Guard Prajiad
+ITEM_WARRIOR_60_GLOVES,ถุงมือองครักษ์,Royal Guard Gloves
+ITEM_WARRIOR_60_WRIST,กำไลข้อมือองครักษ์,Royal Guard Wrist Bangle
+ITEM_WARRIOR_60_ANKLE,กำไลข้อเท้าองครักษ์,Royal Guard Ankle Bangle
+ITEM_WARRIOR_60_AMULET,ตะกรุดองครักษ์,Royal Guard Takrud
+ITEM_WARRIOR_70_MONGKHON,มงคลนายกอง,Captain Mongkhon
+ITEM_WARRIOR_70_BACK,ย่ามนายกอง,Captain Satchel
+ITEM_WARRIOR_70_PRAJIAD,ประเจียดนายกอง,Captain Prajiad
+ITEM_WARRIOR_70_GLOVES,ถุงมือนายกอง,Captain Gloves
+ITEM_WARRIOR_70_WRIST,กำไลข้อมือนายกอง,Captain Wrist Bangle
+ITEM_WARRIOR_70_ANKLE,กำไลข้อเท้านายกอง,Captain Ankle Bangle
+ITEM_WARRIOR_70_AMULET,ตะกรุดนายกอง,Captain Takrud
+ITEM_WARRIOR_80_MONGKHON,มงคลขุนศึก,War Lord Mongkhon
+ITEM_WARRIOR_80_BACK,ย่ามขุนศึก,War Lord Satchel
+ITEM_WARRIOR_80_PRAJIAD,ประเจียดขุนศึก,War Lord Prajiad
+ITEM_WARRIOR_80_GLOVES,ถุงมือขุนศึก,War Lord Gloves
+ITEM_WARRIOR_80_WRIST,กำไลข้อมือขุนศึก,War Lord Wrist Bangle
+ITEM_WARRIOR_80_ANKLE,กำไลข้อเท้าขุนศึก,War Lord Ankle Bangle
+ITEM_WARRIOR_80_AMULET,ตะกรุดขุนศึก,War Lord Takrud
+ITEM_WARRIOR_90_MONGKHON,มงคลมหาขุนศึก,Grand War Lord Mongkhon
+ITEM_WARRIOR_90_BACK,ย่ามมหาขุนศึก,Grand War Lord Satchel
+ITEM_WARRIOR_90_PRAJIAD,ประเจียดมหาขุนศึก,Grand War Lord Prajiad
+ITEM_WARRIOR_90_GLOVES,ถุงมือมหาขุนศึก,Grand War Lord Gloves
+ITEM_WARRIOR_90_WRIST,กำไลข้อมือมหาขุนศึก,Grand War Lord Wrist Bangle
+ITEM_WARRIOR_90_ANKLE,กำไลข้อเท้ามหาขุนศึก,Grand War Lord Ankle Bangle
+ITEM_WARRIOR_90_AMULET,ตะกรุดมหาขุนศึก,Grand War Lord Takrud
+ITEM_WARRIOR_100_MONGKHON,มงคลนักรบแห่งอิสรภาพ,Warrior of the Unbound Mongkhon
+ITEM_WARRIOR_100_BACK,ย่ามนักรบแห่งอิสรภาพ,Warrior of the Unbound Satchel
+ITEM_WARRIOR_100_PRAJIAD,ประเจียดนักรบแห่งอิสรภาพ,Warrior of the Unbound Prajiad
+ITEM_WARRIOR_100_GLOVES,ถุงมือนักรบแห่งอิสรภาพ,Warrior of the Unbound Gloves
+ITEM_WARRIOR_100_WRIST,กำไลข้อมือนักรบแห่งอิสรภาพ,Warrior of the Unbound Wrist Bangle
+ITEM_WARRIOR_100_ANKLE,กำไลข้อเท้านักรบแห่งอิสรภาพ,Warrior of the Unbound Ankle Bangle
+ITEM_WARRIOR_100_AMULET,ตะกรุดนักรบแห่งอิสรภาพ,Warrior of the Unbound Takrud
+ITEM_SHIELD_ROUND,โล่กลม,Round Shield
+ITEM_KHEN,เขน,Khen Shield
+ITEM_DAGGER_SHORT,ดาบสั้น,Short Sword
+ITEM_TORCH,คบเพลิง,Torch
+UI_SLOT_MONGKHON,มงคล,Mongkhon
+UI_SLOT_BACK,ย่าม/ซองลูกธนู,Back
+UI_SLOT_PRAJIAD,ประเจียด,Prajiad
+UI_SLOT_GLOVES,ถุงมือ/ผ้าพันมือ,Gloves
+UI_SLOT_WRIST,กำไลข้อมือ,Wrist
+UI_SLOT_ANKLE,กำไลข้อเท้า,Ankle
+UI_SLOT_AMULET,ตะกรุด/เครื่องราง,Amulet
+UI_SLOT_OFFHAND,มือรอง,Off-hand
+UI_EQUIP_TAB_GEAR,อุปกรณ์,Gear
+UI_EQUIP_TAB_LOOKS,แฟชั่น,Looks
+UI_EQUIP_TAB_APPEARANCE,รูปลักษณ์,Appearance
+UI_EQUIP_TAB_OUTFITS,ชุดที่บันทึก,Outfits
+UI_EQUIP_FASHION_NONE,ตามชุดที่ใส่,As worn
+UI_EQUIP_HIDE,ซ่อน,Hide
+UI_DYE_CHANNEL,ช่องสี,Colour
+UI_DYE_CHANNEL_PRIMARY,สีหลัก,Primary
+UI_DYE_CHANNEL_SECONDARY,สีรอง,Secondary
+UI_DYE_CHANNEL_ACCENT,สีเน้น,Accent
+UI_DYE_NONE,ไม่ย้อม,No dye
+UI_EQUIP_SET_BONUS,โบนัสชุด: %s %d ชิ้น (%s),"Set bonus: %s, %d pieces (%s)"
+UI_EQUIP_SET_BONUS_NONE,โบนัสชุด: ยังไม่มี,Set bonus: none
+UI_OUTFIT_SAVE,บันทึก,Save
+UI_OUTFIT_WEAR,สวม,Wear
+UI_OUTFIT_CLEAR,ลบ,Clear
+UI_OUTFIT_EMPTY,ชุดที่ %d: ว่าง,Outfit %d: empty
+UI_OUTFIT_NAME,ชุดที่ %d,Outfit %d
+UI_SLOT_HANDS,อาวุธ,Weapon
+UI_DYE_CRIMSON,แดงชาด,Crimson
+UI_DYE_NAVY,กรมท่า,Navy
+UI_DYE_GOLD,ทอง,Gold
+UI_DYE_IVORY,งาช้าง,Ivory
+UI_DYE_UMBER,น้ำตาลเข้ม,Umber
+UI_DYE_JADE,เขียวหยก,Jade
+UI_DYE_INDIGO,คราม,Indigo
+UI_DYE_SAFFRON,แสด,Saffron
+UI_DYE_BLACK,ดำ,Black
+UI_DYE_WHITE,ขาว,White
+UI_DYE_ROSE,ชมพู,Rose
+UI_DYE_SKY,ฟ้า,Sky
+UI_APPEAR_HAIR_STYLE,ทรงผม,Hair style
+UI_APPEAR_HAIR_COLOR,สีผม,Hair colour
+UI_APPEAR_SKIN,สีผิว,Skin
+UI_APPEAR_EYES,สีตา,Eyes
+UI_APPEAR_TATTOO,รอยสัก,Tattoo
+UI_APPEAR_SAK_YANT,สักยันต์,Sak yant
+UI_APPEAR_HAIR_TOPKNOT,จุก,Topknot
+UI_APPEAR_HAIR_SHORT,ผมสั้น,Short
+UI_APPEAR_HAIR_LONG,ผมยาว,Long
+UI_APPEAR_HAIR_SHAVED,โกน,Shaved
+UI_APPEAR_BLACK,ดำ,Black
+UI_APPEAR_UMBER,น้ำตาลเข้ม,Umber
+UI_APPEAR_NAVY,กรมท่า,Navy
+UI_APPEAR_CRIMSON,แดงชาด,Crimson
+UI_APPEAR_IVORY,งาช้าง,Ivory
+UI_APPEAR_GOLD,ทอง,Gold
+UI_APPEAR_JADE,เขียวหยก,Jade
+UI_APPEAR_SKY,ฟ้า,Sky
+UI_APPEAR_SKIN_1,ผิวโทน 1,Skin tone 1
+UI_APPEAR_SKIN_2,ผิวโทน 2,Skin tone 2
+UI_APPEAR_SKIN_3,ผิวโทน 3,Skin tone 3
+UI_APPEAR_SKIN_4,ผิวโทน 4,Skin tone 4
+UI_APPEAR_SKIN_5,ผิวโทน 5,Skin tone 5
+UI_APPEAR_NONE,ไม่มี,None
+UI_APPEAR_TATTOO_ARM_BAND,ลายรอบแขน,Arm band
+UI_APPEAR_TATTOO_BACK,ลายแผ่นหลัง,Back
+UI_APPEAR_SAK_YANT_CHEST,ยันต์อก,Chest yant
+UI_APPEAR_SAK_YANT_BACK,ยันต์หลัง,Back yant
+UI_APPEAR_SAK_YANT_ARMS,ยันต์แขน,Arm yant
+ADMIN_TITLE,ห้องทดสอบแอดมิน,Admin test room
+ADMIN_HINT,F1 ซ่อนแผง · F2/I ตู้เสื้อผ้า · คลิกพื้นเพื่อเดิน,F1 panel · F2/I wardrobe · click the ground to walk
+ADMIN_TAB_COMBAT,ต่อสู้,Combat
+ADMIN_TAB_ANIM,ท่าทาง,Animation
+ADMIN_TAB_CHEATS,โกง/มุมมอง,Cheats
+ADMIN_TAB_FX,เอฟเฟกต์,Effects
+ADMIN_ATTACKS,ท่าโจมตี,Attacks
+ADMIN_ATK_A,หมัดตรง,Jab
+ADMIN_ATK_B,ถีบ,Teep
+ADMIN_ATK_C,ศอก,Elbow
+ADMIN_ATK_D,เข่า,Knee
+ADMIN_COMBOS,คอมโบ,Combos
+ADMIN_MOVES,การเคลื่อนไหว,Moves
+ADMIN_DODGE,หลบ,Dodge
+ADMIN_GUARD,ตั้งการ์ดค้าง,Hold guard
+ADMIN_SPAWN_SOLDIER,เรียกทหารหอก,Spawn spear soldier
+ADMIN_REVIVE,ฟื้นทุกตัว,Revive all
+ADMIN_WARDROBE,ตู้เสื้อผ้า,Wardrobe
+ADMIN_DONE,สำเร็จ,Done
+ADMIN_BUSY,ยังทำไม่ได้ตอนนี้,Not possible right now
+ADMIN_COMBO_RUNNING,กำลังเล่นคอมโบ…,Playing combo…
+ADMIN_CLIP,ท่า,Clip
+ADMIN_CLIP_IDLE,ยืน,Idle
+ADMIN_CLIP_WALK,เดิน,Walk
+ADMIN_CLIP_RUN,วิ่ง,Run
+ADMIN_CLIP_WINDUP,ง้าง,Wind-up
+ADMIN_CLIP_ACTIVE,ปล่อยหมัด,Strike
+ADMIN_CLIP_RECOVERY,คืนท่า,Recovery
+ADMIN_CLIP_DODGE,หลบ,Dodge
+ADMIN_CLIP_HIT,โดนตี,Hit
+ADMIN_DIRECTION,ทิศ (เทียบกล้อง),Direction (to camera)
+ADMIN_DIR_N,หันหลัง,Back
+ADMIN_DIR_NW,หลังซ้าย,Back-left
+ADMIN_DIR_W,ซ้าย,Left
+ADMIN_DIR_SW,หน้าซ้าย,Front-left
+ADMIN_DIR_S,หันหน้า,Front
+ADMIN_DIR_SE,หน้าขวา,Front-right
+ADMIN_DIR_E,ขวา,Right
+ADMIN_DIR_NE,หลังขวา,Back-right
+ADMIN_DIR_FREE,ปล่อยทิศอิสระ,Free direction
+ADMIN_SPEED,ความเร็วท่า,Clip speed
+ADMIN_STEP_BACK,◀ เฟรม,◀ Frame
+ADMIN_STEP_FWD,เฟรม ▶,Frame ▶
+ADMIN_LOOP,วนซ้ำ,Loop
+ADMIN_AUTO,กลับอัตโนมัติ,Back to auto
+ADMIN_GOD,อมตะ (HP เต็มตลอด),God mode (full HP)
+ADMIN_STA,พลังกายไม่จำกัด,Endless stamina
+ADMIN_MP,มานาไม่จำกัด,Endless mana
+ADMIN_HITBOXES,แสดงกล่องโจมตี/รับดาเมจ,Show hitboxes
+ADMIN_DEBUG,แสดงข้อมูลต่อสู้,Combat debug text
+ADMIN_AUTO_FX,เอฟเฟกต์อัตโนมัติเมื่อโดน,Effects on hit
+ADMIN_TIME,ความเร็วเกม,Game speed
+ADMIN_FX_HIT,ประกายโดน,Hit spark
+ADMIN_FX_CRIT,คริติคอล,Critical
+ADMIN_FX_PARRY,ปัดป้อง,Parry
+ADMIN_FX_SHAKE,จอสั่น,Screen shake
+ADMIN_FX_HITSTOP,หยุดจังหวะ,Hit-stop
+ADMIN_ELEMENTS,ธาตุ,Elements
+ADMIN_EL_FIRE,ไฟ,Fire
+ADMIN_EL_WATER,น้ำ,Water
+ADMIN_EL_EARTH,ดิน,Earth
+ADMIN_EL_WIND,ลม,Wind
+ADMIN_EL_DIVINE,ศักดิ์สิทธิ์,Divine
+ADMIN_EL_OCCULT,ไสย,Occult
+ADMIN_REACTIONS,ปฏิกิริยาธาตุ,Reactions
+ADMIN_STATUSES,สถานะ,Statuses
+ADMIN_CLIP_TALK,พูดคุย,Talk
+ADMIN_CLIP_FALL,ล้มลง,Fall
+FLOW_GAME_TITLE,ผู้ไร้พันธนาการ,The Legend of the Unbound
+FLOW_START,เริ่มเกม,Start
+FLOW_LANGUAGE,ภาษา,Language
+FLOW_QUIT,ออกจากเกม,Quit
+FLOW_CONTINUE,ไปต่อ,Continue
+FLOW_STAND_IN,ฉากนี้ยังไม่ได้สร้าง,This scene is not built yet
+FLOW_MENU,เมนูหลัก,Main menu
+FLOW_INTRO,บทนำ,Intro
+FLOW_INTRO_BODY,(ร่าง) บทนำหนังใหญ่จะอยู่ตรงนี้,(Stand-in) The shadow-puppet intro goes here
+FLOW_VILLAGE,หมู่บ้าน,Village
+FLOW_VILLAGE_BODY,(ร่าง) หมู่บ้านและตลาดจะอยู่ตรงนี้,(Stand-in) The village and market go here
+FLOW_CAMP,ค่ายมวย,Boxing camp
+FLOW_FIELD,ทุ่งนา,Rice field
+FLOW_FIELD_BODY,(ร่าง) ทุ่งนาและศัตรูจะอยู่ตรงนี้,(Stand-in) The field and its enemies go here
+FLOW_BOSS,บอส,Boss
+FLOW_BOSS_BODY,(ร่าง) การต่อสู้กับบอสจะอยู่ตรงนี้,(Stand-in) The boss fight goes here
+FLOW_ENDING,ตอนจบ,Ending
+FLOW_ENDING_BODY,(ร่าง) ฉากจบจะอยู่ตรงนี้,(Stand-in) The ending goes here
+FLOW_CREDITS,เครดิต,Credits
+FLOW_CREDITS_BODY,(ร่าง) รายชื่อผู้สร้างจะอยู่ตรงนี้,(Stand-in) The credits go here
+FLOW_DEFEATED,พ่ายแพ้,Defeated
+FLOW_RETRY,ลองอีกครั้ง,Try again
+ENEMY_BOSS_CHAIN_BUFFALO,ควายป่าคลั่งโซ่,Chain-Maddened Wild Buffalo
+BOSS_CHAIN_LEFT_HORN,โซ่เขาซ้าย,Left horn chain
+BOSS_CHAIN_RIGHT_HORN,โซ่เขาขวา,Right horn chain
+BOSS_CHAIN_NECK,โซ่คอ,Neck chain
+BOSS_CHAIN_BUFFALO_FREED,โซ่ขาดแล้ว ควายป่ากลับคืนสู่ทุ่ง,The chains are broken. The buffalo returns to the fields.
+ENEMY_WILD_COCK,ไก่ชนป่า,Wild fighting cock
+ENEMY_FIELD_GHOST,ผีหัวไร่ปลายนา,Field-edge ghost
+FLOW_FIELD_GOAL,ปราบศัตรูในทุ่ง %d/%d,Defeat field foes %d/%d
+CUT_INTRO_1,(ร่าง) บทนำ ฉากที่ 1: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 1: line awaiting owner approval
+CUT_INTRO_2,(ร่าง) บทนำ ฉากที่ 2: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 2: line awaiting owner approval
+CUT_INTRO_3,(ร่าง) บทนำ ฉากที่ 3: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 3: line awaiting owner approval
+CUT_INTRO_4,(ร่าง) บทนำ ฉากที่ 4: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Intro panel 4: line awaiting owner approval
+CUT_END_1,(ร่าง) ตอนจบ ฉากที่ 1: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 1: line awaiting owner approval
+CUT_END_2,(ร่าง) ตอนจบ ฉากที่ 2: รอบทพูดที่เจ้าของอนุมัติ,(Draft) Ending panel 2: line awaiting owner approval
+CUT_SKIP,ข้าม (กดค้าง),Skip (hold)
+GLOSS_MUAY_THAI,ศิลปะการต่อสู้ของไทยที่ใช้หมัด เท้า เข่า และศอก,"Thai martial art using fists, feet, knees and elbows"
+GLOSS_WAI_KHRU,การรำเพื่อแสดงความเคารพครูก่อนขึ้นชก,A dance paying respect to one's teachers before a bout
+GLOSS_PHA_PRAJIAD,ผ้าผูกต้นแขนของนักมวย เชื่อว่าเป็นเครื่องรางคุ้มครอง,"Cloth band tied on a boxer's upper arm, worn as a charm"
+GLOSS_MONGKHON,เครื่องสวมศีรษะของนักมวยที่ครูมอบให้ เป็นสิริมงคล,Sacred headband a teacher places on a boxer for good fortune
+GLOSS_NANG_YAI,การแสดงเงาด้วยแผ่นหนังฉลุขนาดใหญ่ของไทย,Thai shadow play with large carved leather panels
+GLOSS_THUNG,ทุ่งนาที่ข้าวสุกเป็นสีทอง,Rice fields golden with ripe grain
+GLOSS_KAI_CHON,ไก่พันธุ์ที่เลี้ยงไว้ประลองกัน มีเดือยแหลม,"Gamecock bred for fighting, with sharp spurs"
+GLOSS_PHI_HUA_RAI,ผีในความเชื่อพื้นบ้านที่อยู่ตามขอบทุ่งนา,Folk spirit said to dwell at the edges of the rice fields
+GLOSS_KHWAI,ควายเป็นสัตว์คู่ทุ่งนาไทย ใช้ไถนามาแต่โบราณ,"Water buffalo, the long-time partner of Thai rice farming"
+GLOSS_TITLE,สมุดข่อย,Khoi book (glossary)
+GLOSS_NEW,คำใหม่ในสมุดข่อย,New word in the khoi book
+GLOSS_EMPTY,ยังไม่พบคำใหม่,No words found yet
+GLOSS_HINT,กด J เพื่อปิด,Press J to close
+JUDGE_TITLE,โหมดกรรมการ (F1),Judge mode (F1)
+JUDGE_JUMP,ไปยังฉาก,Jump to scene
+JUDGE_GOD,ผู้เล่นไม่รับความเสียหาย,Player takes no damage
+JUDGE_KEYS,F9 ข้ามฉาก · J สมุดข่อย · I แต่งกาย · F1 ปิด,F9 skip scene · J glossary · I wardrobe · F1 close
+JUDGE_STATUS,ฉาก: %s · FPS %d · ทุ่ง: %s,Scene: %s · FPS %d · Field: %s

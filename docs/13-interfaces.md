@@ -32,6 +32,9 @@ signal actor_died(actor_id: StringName)
 signal poise_broken(actor_id: StringName)         # WP-2.7: poise ถึง 0 แล้วเข้า break window (scene ส่งต่อจาก PoiseTracker.broken)
 signal quest_flag_set(flag: StringName, value: Variant)
 signal loadout_slot_unlocked(slot_index: int)
+signal chain_broken(boss_id: StringName, chain_id: StringName)  # WP-V.3: โซ่ของบอสขาด (HUD/VFX)
+signal boss_freed(boss_id: StringName)            # WP-V.3: บอส on_defeat "freed" ถึง 0 HP ถูกปลดปล่อย ไม่ตาย (WP-V.9 ฟังสัญญาณนี้)
+# contract: chain_broken + boss_freed added for WP-V.3, authorized by LEAD 2026-12-14 (additive; no existing signature changed)
 ```
 
 ## Core contracts (signature ห้ามเปลี่ยนโดยไม่ผ่าน contract PR)
@@ -202,6 +205,15 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // core/ai/world_boss_spawner.gd WorldBossSpawner (อสูรเจ้าถิ่น, offline): setup(row, hz, rng, first_spawn_sec = 0),
 //   advance(delta), on_killed() → next spawn at a seeded whole second in [min, max], seconds_left(), alive,
 //   signal spawned(boss_id, announce_key). The P5 server owns this schedule.
+// WP-V.2 (LEAD, docs/17 D-1/D-2) optional keys in the boss block, read by the scene (WP-V.3); BossDirector ignores them:
+// "hp_scale": 12            -> boss max HP = derived HP x hp_scale (1..50). Bosses need long fights; derived HP alone is ~370.
+// "chains":[{"id":"chain_left_horn","phase":"p1_bound","hp_pct":0.06,"label_key":"BOSS_CHAIN_LEFT_HORN"}, ...]
+//   one chain per phase, hp_pct of boss max HP (0..0.5]. A chain is its own hurtbox target, active only in its phase.
+//   While the current phase's chain stands, boss HP cannot drop below the next phase's threshold (the last chain:
+//   below 1 HP). Breaking it plays a chain-break beat, lets HP pass, and counts as a poise break on the boss.
+// "on_defeat":"freed", "freed_key":"BOSS_..._FREED" -> at 0 HP the boss is not killed: it plays the freed sequence
+//   (no death animation, no corpse, no loot drop from the body) and the scene raises the region's freed state (WP-V.9).
+// Content: data/defs/enemies/boss_chain_buffalo.json (ควายป่าคลั่งโซ่), actions buffalo_*, weapon beast_horn.
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",
@@ -247,7 +259,8 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // data/defs/items/*.json  (item@1, WP-3.6, approved by LEAD 2026-12-13)
 {"schema":"item@1","id":"hand_wraps_basic","label_key":"ITEM_HAND_WRAPS_BASIC","kind":"equipment","slot":"hands","weapon":"muay","stack":1,"armor":1,"modifiers":{"PWR":1}}
 {"schema":"item@1","id":"potion_heal_small","label_key":"ITEM_POTION_HEAL_SMALL","kind":"consumable","stack":20,"effect":{"heal_hp":50}}
-// equipment: stack 1, slot in ["hands"] (P3), weapon id, armor int >= 0, modifiers {ATTR: int} applied as
+// equipment: stack 1, slot in ["hands","head_1","head_2","face_1","face_2","neck","top","arms","bottom","cape","belt","feet","shins","knees","acc_1","acc_2","yant"] (WP-A.2b); only hands items have a weapon id;
+//   optional "look" = visual id for the model (e.g. "warrior_30", EquipmentVisuals.set_piece(slot, look)); armor int >= 0, modifiers {ATTR: int} applied as
 //   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
 // data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)
 

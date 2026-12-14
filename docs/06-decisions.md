@@ -95,3 +95,5 @@ Q-18 (open, P4, WP-4.B): Boss rules as implemented (draft), with no boss content
 - **Leash:** the boss resets to phase 1 with its timers cleared. The scene restores HP.
 - **อสูรเจ้าถิ่น** respawns at a seeded random whole second between min and max after a kill, with a map-wide announcement key. Offline only; the server owns it in P5.
 - **For the owner:** which creature is the first boss, and where (docs/01 lists candidates such as Naga and Garuda, and docs/08 the regions)? Its Thai name, actions and numbers wait for that answer.
+
+N-V3 (LEAD local, 2026-12-14, WP-V.3): contract addition on CombatBus as the V.3 spec asks: `chain_broken(boss_id, chain_id)` and `boss_freed(boss_id)` (docs/13). Additive only; no existing signature changed. CombatActor (game/) gained opt-in `takes_damage` (hits take HP; off in the training camp, on in the boss field), `damage_filter`, `context_hook` (BossDirector.apply_to) and `poise_immune`. Authorized by LEAD 2026-12-14 as a contract change; recorded in docs/13.

@@ -1,4 +1,4 @@
-## WP-3.7: SaveGame v2 round trip across all P3 systems, atomic load (any bad block = no change), file I/O.
+## WP-3.7 / WP-A.2c: SaveGame v3 round trip across all P3 systems, atomic load (any bad block = no change), file I/O.
 extends SceneTree
 
 const Bus = preload("res://core/contracts/combat_bus.gd")
@@ -44,8 +44,14 @@ func world() -> Dictionary:
 	check(quests.setup([QUEST], events), "quests")
 	var save := SaveGame.new()
 	check(save.setup(attrs, progression, classes, loadout, inventory, quests, known_skills), "save setup")
+	var looks := []
+	for row in items:
+		if row.has("look") and not looks.has(row.look): looks.append(row.look)
+	var wardrobe := Wardrobe.new()
+	check(wardrobe.setup(json("res://data/defs/rules/wardrobe_rules.json"), looks), "wardrobe")
+	check(save.attach_wardrobe(wardrobe) and not save.attach_wardrobe(wardrobe), "attach wardrobe once")
 	return {"save": save, "attrs": attrs, "progression": progression, "classes": classes, "loadout": loadout,
-		"inventory": inventory, "quests": quests}
+		"inventory": inventory, "quests": quests, "wardrobe": wardrobe}
 
 func _initialize() -> void:
 	var a := world()
@@ -62,8 +68,13 @@ func _initialize() -> void:
 	a.quests.start(&"warrior_first_lesson")
 	a.quests.notify_talk(&"npc_teacher_warrior")
 	a.quests.set_flag(&"teased_teacher")
+	a.wardrobe.set_fashion(&"top", &"warrior_100")
+	a.wardrobe.set_dye(&"top", &"primary", &"jade")
+	a.wardrobe.set_hidden(&"cape", true)
+	a.wardrobe.set_appearance(&"sak_yant", &"sak_yant_back")
+	check(a.wardrobe.save_outfit(1, "Temple", {"hands": "hand_wraps_basic"}), "outfit saved")
 	var saved: Dictionary = a.save.save_data()
-	check(saved.version == 2 and saved.keys().size() == 8, "v2 with 7 blocks")
+	check(saved.version == 3 and saved.keys().size() == 9, "v3 with 8 blocks")
 	for key in SaveGame.BLOCKS: check(saved.has(key), "block " + key)
 	check(a.attrs.effective("PWR") == 12, "PWR 10 + 1 allocated + 1 wraps")
 
@@ -74,6 +85,8 @@ func _initialize() -> void:
 	check(b.save.save_data() == saved, "identical after round trip")
 	check(b.attrs.effective("PWR") == 12 and b.progression.level() == 3 and b.classes.class_level() == 2, "systems restored")
 	check(b.loadout.skill_at(2) == &"warrior_crocodile_tail" and b.quests.current_step(&"warrior_first_lesson") == &"trial", "loadout + quest")
+	check(b.wardrobe.fashion(&"top") == &"warrior_100" and b.wardrobe.dye(&"top", &"primary") == &"jade" and b.wardrobe.is_hidden(&"cape"), "wardrobe restored")
+	check(b.wardrobe.appearance(&"sak_yant") == &"sak_yant_back" and b.wardrobe.outfit(1).name == "Temple", "appearance + outfit restored")
 
 	# Atomic: break one block at a time; the live world must not change at all.
 	var before: Dictionary = b.save.save_data()
@@ -85,6 +98,7 @@ func _initialize() -> void:
 		"inventory": func(d: Dictionary) -> void: d.inventory.bag = {"potion_heal_small": 99},
 		"quests": func(d: Dictionary) -> void: d.quests = {"warrior_first_lesson": {"step": 9, "done": false}},
 		"flags": func(d: Dictionary) -> void: d.flags = {"bad": {}},
+		"wardrobe": func(d: Dictionary) -> void: d.wardrobe.dye = {"top": {"primary": "not_a_colour"}},
 	}
 	# A valid-looking different save (level 1 world) so a partial apply would be visible.
 	var other: Dictionary = world().save.save_data()
@@ -101,6 +115,24 @@ func _initialize() -> void:
 	check(not b.save.load_json("{not json") and not b.save.load_json("[]"), "bad json")
 	# The valid other save applies fully.
 	check(b.save.load_data(other) and b.save.save_data() == other and b.attrs.effective("PWR") == 10, "valid other save")
+
+	# v2 migration: no wardrobe block → default wardrobe; inventory v1 slots migrate too.
+	var v2: Dictionary = saved.duplicate(true)
+	v2.version = 2
+	v2.erase("wardrobe")
+	v2.inventory = {"bag": {"warrior_30_head": 1}, "equipped": {"hands": "hand_wraps_basic", "legs": "warrior_20_legs"}}
+	var m2 := world()
+	check(m2.save.load_json(JSON.stringify(v2)), "v2 save migrates")
+	check(m2.wardrobe.fashion(&"top") == &"" and m2.wardrobe.appearance(&"hair_style") == &"hair_topknot" and m2.wardrobe.outfit(1).is_empty(), "v2 gets the default wardrobe")
+	check(m2.inventory.equipped("shins") == &"warrior_20_shins" and m2.inventory.count(&"warrior_30_head_1") == 1, "v2 inventory slots migrate")
+	var v2_bad: Dictionary = v2.duplicate(true)
+	v2_bad.wardrobe = {}
+	check(not world().save.load_data(v2_bad), "v2 with a wardrobe block is not a v2 save")
+	# Without an attached wardrobe the block must be empty.
+	var plain := SaveGame.new()
+	var pw := world()
+	check(plain.setup(pw.attrs, pw.progression, pw.classes, pw.loadout, pw.inventory, pw.quests, known_skills), "plain setup")
+	check(plain.save_data().wardrobe == {} and not plain.load_data(saved) and plain.load_data(plain.save_data()), "no wardrobe attached")
 
 	# v1 migration: an attributes-only save becomes v2 with fresh other blocks.
 	var v1: Dictionary = a.attrs.save_data()

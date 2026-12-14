@@ -34,6 +34,16 @@ var _guard_held: bool = false
 var _parry_until_frame: int = -1
 var _parry_window_ticks: int = 9
 var _guard_sta_per_block: int = 10
+## WP-V.3: when true, hits resolved against this actor take result.damage off its HP. Off by default:
+## the training camp only shows numbers. Boss fights and the field turn it on.
+@export var takes_damage: bool = false
+## Optional (amount: int) -> int applied before HP is taken (a boss clamps HP at a chain threshold).
+var damage_filter: Callable
+## Optional (ctx: CombatContext) -> void applied to this actor's outgoing hits before they resolve
+## (BossDirector.apply_to for phase and enrage damage).
+var context_hook: Callable
+## True while a boss changes phase: hits land but never reduce poise.
+var poise_immune: bool = false
 
 signal combat_resolved(event: CombatEvent)
 ## Relayed from ActionStateMachine via CombatBus (same signature).
@@ -281,14 +291,18 @@ func resolve_against(
 	ctx.rng = _ensure_rng()
 	ctx.assisted = false
 	ctx.defender_in_break = defender.is_in_break()
+	if context_hook.is_valid():
+		context_hook.call(ctx)
 
 	var result := _call_resolver(ctx)
 	if result == null:
 		push_error("CombatResolver.resolve returned null")
 		return null
 
-	if defender.poise != null:
+	if defender.poise != null and not defender.poise_immune:
 		defender.poise.apply(result)
+	if defender.takes_damage and result.hit and result.damage > 0:
+		defender.receive_damage(result.damage)
 
 	var event := CombatEvent.new()
 	event.tick = Engine.get_physics_frames()
@@ -313,6 +327,18 @@ func resolve_against(
 	if bus != null:
 		bus.combat_event.emit(event)
 	return result
+
+
+## Takes `amount` HP (after damage_filter) when takes_damage is on. Returns the HP actually taken.
+func receive_damage(amount: int) -> int:
+	if not takes_damage or resources == null or resources.dead or amount <= 0:
+		return 0
+	var take := amount
+	if damage_filter.is_valid():
+		take = clampi(int(damage_filter.call(amount)), 0, amount)
+	if take > 0:
+		resources.take_damage(take)
+	return take
 
 
 ## WP-2.8.1: one RNG per actor, seeded once.

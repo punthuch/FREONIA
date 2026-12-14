@@ -1,0 +1,26 @@
+{
+ "schema": "paperdoll_anim@1",
+ "note": "WP-A.2s drafts: procedural pose amplitudes (degrees, pixels, seconds).",
+ "defaults": {
+  "cadence": 1.1, "reference_speed": 4.0, "stride": 132, "support": 0.54, "clearance": 16, "compression": 9, "depth": 0.36, "twist": 1.5, "toe_roll": 14,
+  "arm_swing": 18,
+  "bob": 6,
+  "windup_arm": 45,
+  "windup_twist": 6,
+  "punch_arm": 80,
+  "punch_reach": 18,
+  "hit_lean": 10,
+  "dodge_hop": 20, "dodge_lean": 26, "dodge_crouch": 24, "dodge_bend": 40,
+  "idle_period": 2.0,
+  "idle_breath": 2,
+  "cape_sway": 3,
+  "cape_speed": 4
+ },
+ "clips": {
+  "run": {
+   "cadence": 1.6, "reference_speed": 6.5, "stride": 208, "support": 0.40, "clearance": 32, "compression": 13, "toe_roll": 24,
+   "arm_swing": 28,
+   "bob": 17
+  }
+ }
+}
