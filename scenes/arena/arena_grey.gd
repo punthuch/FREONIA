@@ -6,6 +6,7 @@
 ## WP-2.9: TrainingDummy + SoldierSpear via EnemyController / EnemyBrain.
 extends Node3D
 
+const CombatHudScript := preload("res://ui/hud/combat_hud.gd")
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 const InputRouterScript := preload("res://game/input/input_router.gd")
 const ActionAnimBridgeScript := preload("res://game/combat_nodes/action_anim_bridge.gd")
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_ensure_input_router()
 	_ensure_anim_bridges_and_hit_stop()
 	_ensure_debug_overlay()
+	_ensure_hud()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -104,6 +106,17 @@ func _ensure_debug_overlay() -> void:
 		add_child(debug_overlay)
 
 
+func _ensure_hud() -> void:
+	var hud := get_node_or_null("CombatHud")
+	if hud == null:
+		hud = CombatHudScript.new()
+		hud.name = "CombatHud"
+		add_child(hud)
+	var actor := player.get_node_or_null("CombatActor") as CombatActor if player != null else null
+	if actor != null:
+		actor.publish_resources()
+
+
 func _on_combat_request(action_id: StringName) -> void:
 	if action_id == &"lock_on":
 		if camera != null and camera.has_method("toggle_lock_on"):
@@ -141,4 +154,4 @@ func _on_combat_event(event: CombatEvent) -> void:
 	var floater: Node3D = FLOATING_SCENE.instantiate() as Node3D
 	add_child(floater)
 	if floater.has_method("setup"):
-		floater.call("setup", event.result.damage, spawn_pos)
+		floater.call("setup", event.result.damage, spawn_pos, event.result.quality, event.result.parried)

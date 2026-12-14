@@ -95,6 +95,19 @@ func ensure_action_systems() -> bool:
 	return true
 
 
+## WP-2.10: announce current HP/MP/STA on CombatBus.resource_changed so a HUD created after
+## this actor can show full bars before the first change. Returns false if systems are not ready.
+func publish_resources() -> bool:
+	if not ensure_action_systems():
+		return false
+	var bus := find_combat_bus()
+	if bus == null:
+		return false
+	for key in [&"hp", &"mp", &"sta"]:
+		bus.resource_changed.emit(actor_id, key, resources.current(key), resources.maximum(key))
+	return true
+
+
 func start_action(action_id: StringName) -> bool:
 	if not ensure_action_systems():
 		return false

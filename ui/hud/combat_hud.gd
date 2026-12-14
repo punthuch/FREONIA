@@ -1,0 +1,250 @@
+## WP-2.10 combat HUD. Reads CombatBus only (docs/11): HP/STA bars from resource_changed, four
+## loadout slots (locked ones show a lock) from loadout_slot_unlocked, a combo trail from the
+## player's action windups, and the combo name from combo_triggered. Static data (loadout@1
+## default unlocks, action families, combo label keys) comes from data/defs. No game logic here.
+class_name CombatHud
+extends CanvasLayer
+
+const LOADOUT_PATH := "res://data/defs/loadout/warrior_loadout.json"
+const ACTIONS_DIR := "res://data/defs/actions"
+const COMBOS_DIR := "res://data/defs/combos"
+const TRAIL_LENGTH := 4
+const TRAIL_FADE_SEC := 1.5
+const COMBO_SHOW_SEC := 1.4
+const FAMILY_LABELS := {&"atk_a": "A", &"atk_b": "B", &"atk_c": "C", &"atk_d": "D"}
+
+@export var actor_id: StringName = &"player"
+@export var loadout_path: String = LOADOUT_PATH
+
+var _bars := {}            # res -> {"bar": ProgressBar, "label": Label, "key": String}
+var _slots := {}           # slot index -> {"panel": PanelContainer, "label": Label}
+var _unlocked := {}        # slot index -> true
+var _families := {}        # action id -> family
+var _combo_labels := {}    # combo id -> label key
+var _trail: Array[StringName] = []
+var _trail_age: float = 0.0
+var _trail_box: HBoxContainer
+var _combo_label: Label
+var _combo_left: float = 0.0
+
+
+func _ready() -> void:
+	layer = 10
+	_load_static_data()
+	_build()
+	var bus := _bus()
+	if bus == null:
+		push_error("CombatHud: CombatBus autoload missing")
+		return
+	bus.resource_changed.connect(_on_resource_changed)
+	bus.loadout_slot_unlocked.connect(_on_slot_unlocked)
+	bus.action_phase_changed.connect(_on_action_phase_changed)
+	bus.combo_triggered.connect(_on_combo_triggered)
+
+
+func _process(delta: float) -> void:
+	if not _trail.is_empty():
+		_trail_age += delta
+		if _trail_age >= TRAIL_FADE_SEC:
+			_trail.clear()
+			_refresh_trail()
+	if _combo_left > 0.0:
+		_combo_left -= delta
+		_combo_label.modulate.a = clampf(_combo_left / 0.4, 0.0, 1.0)
+		if _combo_left <= 0.0:
+			_combo_label.text = ""
+
+
+# --- read-only accessors for tests and other UI ---
+
+func bar_value(res: StringName) -> Vector2i:
+	if not _bars.has(res):
+		return Vector2i(-1, -1)
+	var bar: ProgressBar = _bars[res].bar
+	return Vector2i(int(bar.value), int(bar.max_value))
+
+func is_slot_unlocked(index: int) -> bool:
+	return _unlocked.has(index)
+
+func slot_count() -> int:
+	return _slots.size()
+
+func trail() -> Array[StringName]:
+	return _trail.duplicate()
+
+func combo_text() -> String:
+	return _combo_label.text if _combo_label != null else ""
+
+
+# --- bus handlers ---
+
+func _on_resource_changed(actor: StringName, res: StringName, current: int, maximum: int) -> void:
+	if actor != actor_id or not _bars.has(res):
+		return
+	var row: Dictionary = _bars[res]
+	var bar: ProgressBar = row.bar
+	bar.max_value = maxi(1, maximum)
+	bar.value = current
+	(row.label as Label).text = "%s %d/%d" % [tr(row.key), current, maximum]
+
+
+func _on_slot_unlocked(slot_index: int) -> void:
+	if not _slots.has(slot_index):
+		return
+	_unlocked[slot_index] = true
+	_refresh_slot(slot_index)
+
+
+func _on_action_phase_changed(actor: StringName, action_id: StringName, phase: StringName) -> void:
+	if actor != actor_id or phase != &"windup" or not _families.has(action_id):
+		return
+	var family: StringName = _families[action_id]
+	if not FAMILY_LABELS.has(family):
+		return
+	_trail.append(family)
+	while _trail.size() > TRAIL_LENGTH:
+		_trail.pop_front()
+	_trail_age = 0.0
+	_refresh_trail()
+
+
+func _on_combo_triggered(actor: StringName, combo_id: StringName) -> void:
+	if actor != actor_id:
+		return
+	_combo_label.text = tr(_combo_labels.get(combo_id, String(combo_id)))
+	_combo_label.modulate.a = 1.0
+	_combo_left = COMBO_SHOW_SEC
+	_trail_age = 0.0
+
+
+# --- building ---
+
+func _build() -> void:
+	var root := MarginContainer.new()
+	root.name = "HudRoot"
+	root.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	root.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	root.add_theme_constant_override("margin_left", 16)
+	root.add_theme_constant_override("margin_bottom", 16)
+	add_child(root)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 6)
+	root.add_child(column)
+
+	_combo_label = Label.new()
+	_combo_label.name = "ComboName"
+	_combo_label.add_theme_font_size_override("font_size", 28)
+	_combo_label.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	column.add_child(_combo_label)
+
+	_trail_box = HBoxContainer.new()
+	_trail_box.name = "ComboTrail"
+	_trail_box.custom_minimum_size = Vector2(0, 28)
+	column.add_child(_trail_box)
+
+	for res in [&"hp", &"sta"]:
+		column.add_child(_make_bar(res, "HUD_HP" if res == &"hp" else "HUD_STA",
+			Color(0.85, 0.2, 0.2) if res == &"hp" else Color(0.95, 0.75, 0.2)))
+
+	var slots := HBoxContainer.new()
+	slots.name = "Slots"
+	slots.add_theme_constant_override("separation", 6)
+	column.add_child(slots)
+	for index in _slot_indices():
+		var panel := PanelContainer.new()
+		panel.name = "Slot%d" % index
+		panel.custom_minimum_size = Vector2(56, 56)
+		var label := Label.new()
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		panel.add_child(label)
+		slots.add_child(panel)
+		_slots[index] = {"panel": panel, "label": label}
+		_refresh_slot(index)
+
+
+func _make_bar(res: StringName, key: String, color: Color) -> Control:
+	var box := VBoxContainer.new()
+	box.name = "Bar_%s" % res
+	var label := Label.new()
+	label.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	label.text = tr(key)
+	box.add_child(label)
+	var bar := ProgressBar.new()
+	bar.custom_minimum_size = Vector2(240, 14)
+	bar.show_percentage = false
+	bar.max_value = 1
+	bar.value = 0
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = color
+	bar.add_theme_stylebox_override("fill", fill)
+	box.add_child(bar)
+	_bars[res] = {"bar": bar, "label": label, "key": key}
+	return box
+
+
+func _refresh_slot(index: int) -> void:
+	var row: Dictionary = _slots[index]
+	var open := _unlocked.has(index)
+	(row.label as Label).text = str(index) if open else "%d\n%s" % [index, tr("HUD_SLOT_LOCKED")]
+	(row.panel as PanelContainer).modulate = Color.WHITE if open else Color(0.5, 0.5, 0.5)
+
+
+func _refresh_trail() -> void:
+	for child in _trail_box.get_children():
+		_trail_box.remove_child(child)
+		child.queue_free()
+	for family in _trail:
+		var chip := Label.new()
+		chip.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+		chip.text = FAMILY_LABELS[family]
+		chip.add_theme_font_size_override("font_size", 22)
+		_trail_box.add_child(chip)
+
+
+# --- static data ---
+
+var _slot_rows: Array = []
+
+func _slot_indices() -> Array[int]:
+	var out: Array[int] = []
+	for slot in _slot_rows:
+		out.append(int(slot.get("index", 0)))
+	out.sort()
+	return out
+
+
+func _load_static_data() -> void:
+	var loadout: Variant = _read_json(loadout_path)
+	if loadout is Dictionary and loadout.get("slots") is Array:
+		_slot_rows = loadout.slots
+		for slot in _slot_rows:
+			if slot is Dictionary and slot.get("unlock") == "default":
+				_unlocked[int(slot.index)] = true
+	for row in _read_dir(ACTIONS_DIR):
+		if row.has("id") and row.has("family"):
+			_families[StringName(row.id)] = StringName(row.family)
+	for row in _read_dir(COMBOS_DIR):
+		if row.has("id") and row.has("label_key"):
+			_combo_labels[StringName(row.id)] = String(row.label_key)
+
+
+func _read_dir(path: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for file in DirAccess.get_files_at(path):
+		if file.ends_with(".json"):
+			var row: Variant = _read_json(path.path_join(file))
+			if row is Dictionary:
+				out.append(row)
+	return out
+
+
+func _read_json(path: String) -> Variant:
+	if not FileAccess.file_exists(path):
+		return null
+	return JSON.parse_string(FileAccess.get_file_as_string(path))
+
+
+func _bus() -> Node:
+	return get_tree().root.get_node_or_null("CombatBus") if is_inside_tree() else null

@@ -107,6 +107,9 @@ func _on_attack_phase_changed(actor_id: StringName, action_id: StringName, phase
 	if action_id == _dodge_id:
 		return
 	if action_id == _action_id:
+		if phase == &"idle":
+			# A finisher that whiffs must not tag the next jab (LEAD follow-up on #18).
+			_pending_resolve_skill = &""
 		if phase == &"windup" and _pending_combo_family != &"":
 			_notify_combo_family(_pending_combo_family)
 			_pending_combo_family = &""
@@ -119,9 +122,13 @@ func _notify_combo_family(family: StringName) -> void:
 		click_move.notify_manual_family(family)
 
 
-func _on_combo_finished(_combo_id: StringName, result_skill: StringName) -> void:
+func _on_combo_finished(combo_id: StringName, result_skill: StringName) -> void:
 	if result_skill != &"":
 		_pending_resolve_skill = result_skill
+	# WP-2.10: relay to CombatBus so the HUD (and class resources) hear combos.
+	var bus := combat_actor.find_combat_bus() if combat_actor != null else null
+	if bus != null:
+		bus.combo_triggered.emit(combat_actor.actor_id, combo_id)
 
 
 func _on_hit_hurtbox(hurtbox: Area3D) -> void:
