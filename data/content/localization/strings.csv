@@ -59,3 +59,7 @@ REACTION_MAGMA,เพลิงปฐพี,Magma
 REACTION_STEAM_VEIL,ม่านไอน้ำ,Steam Veil
 REACTION_SANDSTORM,พายุทราย,Sandstorm
 REACTION_PURIFY,ชำระอาถรรพ์,Purify
+RES_HUNTER_INSTINCT,สัญชาตญาณพราน,Hunter Instinct
+RES_SORCERER_MYSTIC,พลังมนตรา,Mystic Charge
+RES_SAGE_ESSENCE,พลังปราณ,Life Essence
+RES_ARTISAN_MECHANICAL,พลังกลไก,Mechanical Energy

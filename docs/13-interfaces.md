@@ -152,12 +152,56 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   duration_sec = data), remove, cleanse([ids or tags]), set_immune(id_or_tag), tick(delta) → whole 60 Hz step()s,
 //   can_move/can_act/can_use_skills/is_feared, modifier(key), signals applied/expired/removed/dot_tick(id, amount, source).
 
+// data/defs/class_resources/<id>.json  (class_resource@1, WP-4.1, draft numbers) — Hunter/Sorcerer/Sage/Artisan.
+// The Warrior's จิตนักรบ is FightingSpirit (WP-4.C, res "fspirit") and has its own rules file.
+{"schema":"class_resource@1","id":"sage_essence","res":"essence","class_id":"class_sage","label_key":"RES_SAGE_ESSENCE",
+ "maximum":100,"initial":0,"hz":60,"gain":{"parry":5},"regen":{"per_sec":10,"still_only":true,"still_delay_sec":1}}
+// res ids: instinct | mystic | essence | mechanical (never hp/mp/sta/fspirit). All numbers are non-negative integers.
+// gain keys (missing = 0, unknown = invalid): hit, critical (quality critical/weak_point/perfect replaces hit), break
+//   (+ on broke_poise), element_hit (+ once if any result component is non-neutral), struck (owner hit for damage > 0),
+//   parry (owner parried), combo, reaction (owner of ReactionDetector.reaction_triggered).
+// decay {delay_sec, per_sec}: drains after delay_sec without combat involvement. regen {per_sec, still_only,
+//   still_delay_sec}: refills; still_only needs set_moving(false) for still_delay_sec, and being struck restarts it.
+//   decay and regen are never both > 0.
+// core/resources/class_resource.gd ClassResource (one per actor): setup(actor, row) -> bool (once), on_combat_event(event)
+//   (once per event instance), on_combo_triggered(actor, combo), on_reaction(reaction), on_actor_died(actor), revive()
+//   (back to initial), set_moving(bool), spend(int) -> bool, advance(delta sec) → whole 60 Hz ticks. Reads current,
+//   maximum, res_id, class_id. signal resource_changed(actor_id, res, current, maximum): relay to CombatBus.
+
+// data/defs/skill_trees/tree_<class>.json  (skill_tree@1, WP-4.2; working IDs only until docs/06 Q-15 items 3-5)
+{"schema":"skill_tree@1","id":"tree_hunter","class_id":"class_hunter","spec_tier":4,
+ "branches":[{"id":"wilds","masteries":["traps","taming"]}],
+ "nodes":[{"id":"hunter_track_mark","branch":"wilds","tier":2,"kind":"active","mastery":"traps",
+   "requires":{"class_level":5,"mastery":10,"nodes":["hunter_snare_trap"]},"note":"dev description"}]}
+// tier 1..6; tier t opens at progression rank index t-1 (rank_novice = T1). kind active|passive|trait_hook.
+// mastery must be one of its branch's masteries. requires.nodes: same branch, strictly lower tier. Optional
+// "skill" = a skill@1 id once numbers exist; "label_key" is added only when the owner names the skill.
+// core/classes/skill_tree.gd SkillTree: tree_error(row, ranks) -> "" | reason; setup(row, ranks) once; check(node,
+//   state) -> ok|unknown_node|rank|class_level|mastery|prerequisite with state {"rank","class_level","masteries":{id:lv}};
+//   is_unlocked, unlocked(state) (file order), branch_tier(branch, state), specialization_branches(state) (tier >= spec_tier).
+//   No skill points: like the Warrior's skill@1.requires, a node is available as soon as its requirements are met.
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
  "ai":{"aggro_range":8,"attack_range":2.5,"telegraph":0.4},"resist":{"pierce":0.1},"drops":"loot_soldier_basic"}
 // ai.mobile (bool, default true): false = never chases (e.g. training dummy). ai.attacks_enabled (bool, default true):
 // false = perceives and faces the target but never telegraphs or attacks. Both approved by LEAD 2026-12-13 (WP-2.9).
+// WP-4.B optional "boss" block on enemy@1 (EnemyBrain ignores it):
+// "boss":{"phases":[{"id":"p1","hp_at_or_below":1.0,"actions":["a1","a2"],"telegraph":0.6},
+//                   {"id":"p2","hp_at_or_below":0.6,"actions":["a3"],"telegraph":0.5,"damage_pct":0.1}],
+//         "transition_sec":2,"enrage":{"after_sec":240,"damage_pct":0.5,"telegraph_scale":0.75},
+//         "world":{"respawn_min_sec":3600,"respawn_max_sec":5400,"announce_key":"BOSS_SPAWN_ANNOUNCE"}}
+// phases: first at 1.0, thresholds strictly descending in (0,1]; damage_pct 0..5; enrage and world optional.
+// core/ai/boss_director.gd BossDirector: boss_error(row), setup(row, action_hz) once, on_health(hp, max) -> phase changed
+//   (forward only, deepest reached), advance(delta, engaged) (enrage counts engaged time, paused in transitions),
+//   transitioning() (scene: no attacks, poise immune), actions()/telegraph() → EnemyBrain.set_actions(ids, sec),
+//   damage_multiplier()/apply_to(ctx) → CombatContext.attacker_damage_mult, reset() on leash.
+//   Signals phase_changed(boss_id, phase_id, index), transition_ended(boss_id, phase_id), enraged(boss_id).
+// EnemyBrain.set_actions(ids: Array, telegraph_sec: float) -> bool (WP-4.B, additive): a running telegraph keeps its action.
+// core/ai/world_boss_spawner.gd WorldBossSpawner (อสูรเจ้าถิ่น, offline): setup(row, hz, rng, first_spawn_sec = 0),
+//   advance(delta), on_killed() → next spawn at a seeded whole second in [min, max], seconds_left(), alive,
+//   signal spawned(boss_id, announce_key). The P5 server owns this schedule.
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",

@@ -1,0 +1,5 @@
+{"schema":"class_resource@1","id":"sage_essence","res":"essence","class_id":"class_sage","label_key":"RES_SAGE_ESSENCE",
+ "note":"Draft. Refilled by meditation: standing still regenerates after a short delay; being hit interrupts it.",
+ "maximum":100,"initial":0,"hz":60,
+ "gain":{"parry":5},
+ "regen":{"per_sec":10,"still_only":true,"still_delay_sec":1}}
