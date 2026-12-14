@@ -15,6 +15,7 @@ const ClassResourceBinderScript := preload("res://game/combat_nodes/class_resour
 ## FightingSpirit is not on main yet). F6 cycles through them during a playtest.
 @export var player_class_resource: String = ""
 const CLASS_RESOURCE_CYCLE: Array[String] = ["", "hunter_instinct", "sorcerer_mystic", "sage_essence", "artisan_mechanical"]
+const SkillTreePanelScript := preload("res://ui/menus/skill_tree_panel.gd")
 const CombatHudScript := preload("res://ui/hud/combat_hud.gd")
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 const InputRouterScript := preload("res://game/input/input_router.gd")
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_ensure_hud()
 	_ensure_quest_director()
 	_ensure_class_resource()
+	_ensure_skill_tree_panel()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -142,6 +144,18 @@ func _ensure_teacher() -> void:
 	npc.add_child(mesh)
 	add_child(npc)
 	npc.global_position = TEACHER_POSITION
+
+
+func _ensure_skill_tree_panel() -> void:
+	if get_node_or_null("MenuLayer") != null:
+		return
+	var layer := CanvasLayer.new()
+	layer.name = "MenuLayer"
+	layer.layer = 30
+	add_child(layer)
+	var panel := SkillTreePanelScript.new()
+	panel.position = Vector2(40, 40)
+	layer.add_child(panel)
 
 
 func _ensure_class_resource() -> void:
