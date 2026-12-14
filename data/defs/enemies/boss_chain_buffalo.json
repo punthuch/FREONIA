@@ -1,0 +1,17 @@
+{"schema":"enemy@1","id":"boss_chain_buffalo","label_key":"ENEMY_BOSS_CHAIN_BUFFALO","level":8,
+ "attributes":{"PWR":30,"END":30,"SPD":12},"weapon":"beast_horn",
+ "actions":["buffalo_horn_toss","buffalo_stomp","buffalo_charge","buffalo_chain_whip"],
+ "ai":{"aggro_range":12,"attack_range":3,"telegraph":0.7},"resist":{"impact":0.1},
+ "boss":{
+  "phases":[
+   {"id":"p1_bound","hp_at_or_below":1.0,"actions":["buffalo_horn_toss","buffalo_stomp"],"telegraph":0.7},
+   {"id":"p2_rampage","hp_at_or_below":0.6,"actions":["buffalo_horn_toss","buffalo_stomp","buffalo_charge"],"telegraph":0.6,"damage_pct":0.1},
+   {"id":"p3_last_chain","hp_at_or_below":0.3,"actions":["buffalo_charge","buffalo_chain_whip","buffalo_stomp"],"telegraph":0.5,"damage_pct":0.2}],
+  "transition_sec":2.5,
+  "enrage":{"after_sec":300,"damage_pct":0.5,"telegraph_scale":0.75},
+  "hp_scale":12,
+  "chains":[
+   {"id":"chain_left_horn","phase":"p1_bound","hp_pct":0.06,"label_key":"BOSS_CHAIN_LEFT_HORN"},
+   {"id":"chain_right_horn","phase":"p2_rampage","hp_pct":0.06,"label_key":"BOSS_CHAIN_RIGHT_HORN"},
+   {"id":"chain_neck","phase":"p3_last_chain","hp_pct":0.08,"label_key":"BOSS_CHAIN_NECK"}],
+  "on_defeat":"freed","freed_key":"BOSS_CHAIN_BUFFALO_FREED"}}

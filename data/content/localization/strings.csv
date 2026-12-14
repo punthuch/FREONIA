@@ -72,3 +72,8 @@ COMBO_MONKEY_SKY,วานรทะลวงฟ้า,Monkey Sky
 COMBO_TIGER_POUNCE,พยัคฆ์ตะครุบ,Tiger Pounce
 COMBO_NAGA_TAIL,หางนาคา,Naga Tail
 COMBO_ELEPHANT_QUAKE,คชสารสะเทือน,Elephant Quake
+ENEMY_BOSS_CHAIN_BUFFALO,ควายป่าคลั่งโซ่,Chain-Maddened Wild Buffalo
+BOSS_CHAIN_LEFT_HORN,โซ่เขาซ้าย,Left horn chain
+BOSS_CHAIN_RIGHT_HORN,โซ่เขาขวา,Right horn chain
+BOSS_CHAIN_NECK,โซ่คอ,Neck chain
+BOSS_CHAIN_BUFFALO_FREED,โซ่ขาดแล้ว ควายป่ากลับคืนสู่ทุ่ง,The chains are broken. The buffalo returns to the fields.

@@ -202,6 +202,15 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // core/ai/world_boss_spawner.gd WorldBossSpawner (อสูรเจ้าถิ่น, offline): setup(row, hz, rng, first_spawn_sec = 0),
 //   advance(delta), on_killed() → next spawn at a seeded whole second in [min, max], seconds_left(), alive,
 //   signal spawned(boss_id, announce_key). The P5 server owns this schedule.
+// WP-V.2 (LEAD, docs/17 D-1/D-2) optional keys in the boss block, read by the scene (WP-V.3); BossDirector ignores them:
+// "hp_scale": 12            -> boss max HP = derived HP x hp_scale (1..50). Bosses need long fights; derived HP alone is ~370.
+// "chains":[{"id":"chain_left_horn","phase":"p1_bound","hp_pct":0.06,"label_key":"BOSS_CHAIN_LEFT_HORN"}, ...]
+//   one chain per phase, hp_pct of boss max HP (0..0.5]. A chain is its own hurtbox target, active only in its phase.
+//   While the current phase's chain stands, boss HP cannot drop below the next phase's threshold (the last chain:
+//   below 1 HP). Breaking it plays a chain-break beat, lets HP pass, and counts as a poise break on the boss.
+// "on_defeat":"freed", "freed_key":"BOSS_..._FREED" -> at 0 HP the boss is not killed: it plays the freed sequence
+//   (no death animation, no corpse, no loot drop from the body) and the scene raises the region's freed state (WP-V.9).
+// Content: data/defs/enemies/boss_chain_buffalo.json (ควายป่าคลั่งโซ่), actions buffalo_*, weapon beast_horn.
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",
