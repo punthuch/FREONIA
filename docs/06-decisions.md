@@ -80,3 +80,10 @@ Q-16 (open, P4, WP-4.1): Class resources for Hunter, Sorcerer, Sage and Artisan 
 - **พลังปราณ (`essence`):** meditation. It refills 10 per second while standing still after 1 s, and being hit restarts that delay. +5 per parry. It does not drain.
 - **พลังกลไก (`mechanical`):** refills 3 per second at all times, +1 per hit, +5 on a poise break.
 - Owner to confirm the identity of each resource; skill costs in these resources come with the skill trees.
+
+Q-17 (open, P4, WP-4.2): Skill trees for Hunter, Sorcerer, Sage and Artisan are data (data/defs/skill_trees/) using the accepted proposal's working English IDs. Draft choices for the owner:
+- **No skill points.** A node unlocks when rank, class level, its mastery level and its prerequisite nodes are met, the same way the shipped Warrior skills work.
+- **Tier requirements:** tier t needs rank index t-1 (T1 ศิษย์ใหม่ to T6 ปรมาจารย์), class level 1/5/15/30/50/70 and mastery 0/10/25/45/65/85.
+- **Prerequisites:** each node needs the highest earlier node of the same mastery in its branch.
+- **Specialization:** a branch at tier 4 or higher is deep enough for a docs/01 title; which title it grants is not decided.
+- **Left out until Q-15 items 3 to 5 are answered:** secret-art capstones (ศรนาคา, the fire capstone, โอสถคืนชีพ, หุ่นพยนต์พิทักษ์), Thai skill names, hybrid nodes and skill@1 numbers. No T6 nodes exist yet.

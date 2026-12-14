@@ -168,6 +168,19 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   (back to initial), set_moving(bool), spend(int) -> bool, advance(delta sec) → whole 60 Hz ticks. Reads current,
 //   maximum, res_id, class_id. signal resource_changed(actor_id, res, current, maximum): relay to CombatBus.
 
+// data/defs/skill_trees/tree_<class>.json  (skill_tree@1, WP-4.2; working IDs only until docs/06 Q-15 items 3-5)
+{"schema":"skill_tree@1","id":"tree_hunter","class_id":"class_hunter","spec_tier":4,
+ "branches":[{"id":"wilds","masteries":["traps","taming"]}],
+ "nodes":[{"id":"hunter_track_mark","branch":"wilds","tier":2,"kind":"active","mastery":"traps",
+   "requires":{"class_level":5,"mastery":10,"nodes":["hunter_snare_trap"]},"note":"dev description"}]}
+// tier 1..6; tier t opens at progression rank index t-1 (rank_novice = T1). kind active|passive|trait_hook.
+// mastery must be one of its branch's masteries. requires.nodes: same branch, strictly lower tier. Optional
+// "skill" = a skill@1 id once numbers exist; "label_key" is added only when the owner names the skill.
+// core/classes/skill_tree.gd SkillTree: tree_error(row, ranks) -> "" | reason; setup(row, ranks) once; check(node,
+//   state) -> ok|unknown_node|rank|class_level|mastery|prerequisite with state {"rank","class_level","masteries":{id:lv}};
+//   is_unlocked, unlocked(state) (file order), branch_tier(branch, state), specialization_branches(state) (tier >= spec_tier).
+//   No skill points: like the Warrior's skill@1.requires, a node is available as soon as its requirements are met.
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],

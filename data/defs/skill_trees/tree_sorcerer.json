@@ -1,0 +1,22 @@
+{"schema":"skill_tree@1","id":"tree_sorcerer","class_id":"class_sorcerer",
+ "note":"Working IDs only (docs/06 Q-15). No Thai skill names, no secret arts, no skill@1 numbers yet. Requirement numbers are drafts.",
+ "spec_tier":4,
+ "branches":[{"id":"elements","masteries":["elements"]},{"id":"talismans","masteries":["talismans"]},{"id":"spirits","masteries":["summoning","dark_arts"]}],
+ "nodes":[
+  {"id":"sorcerer_element_bolt","branch":"elements","tier":1,"kind":"active","mastery":"elements","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Bolt; choose earth, water, fire or wind at cast (feeds WP-4.R)."},
+  {"id":"sorcerer_lingering_aura","branch":"elements","tier":2,"kind":"passive","mastery":"elements","requires":{"class_level":5,"mastery":10,"nodes":["sorcerer_element_bolt"]},"note":"Your element auras last longer."},
+  {"id":"sorcerer_element_field","branch":"elements","tier":3,"kind":"active","mastery":"elements","requires":{"class_level":15,"mastery":25,"nodes":["sorcerer_lingering_aura"]},"note":"Area element field."},
+  {"id":"sorcerer_detonate","branch":"elements","tier":4,"kind":"active","mastery":"elements","requires":{"class_level":30,"mastery":45,"nodes":["sorcerer_element_field"]},"note":"Triggers a reaction on purpose (respects the per-target cooldown)."},
+  {"id":"sorcerer_element_storm","branch":"elements","tier":5,"kind":"active","mastery":"elements","requires":{"class_level":50,"mastery":65,"nodes":["sorcerer_detonate"]},"note":"2-4 s channelled element storm (docs/03 advanced spell)."},
+  {"id":"sorcerer_ground_glyph","branch":"talismans","tier":1,"kind":"active","mastery":"talismans","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Glyph that makes a slow zone."},
+  {"id":"sorcerer_weapon_talisman","branch":"talismans","tier":2,"kind":"active","mastery":"talismans","requires":{"class_level":5,"mastery":10,"nodes":["sorcerer_ground_glyph"]},"note":"Temporary element enchant on an ally's weapon (Q-05)."},
+  {"id":"sorcerer_seal_glyph","branch":"talismans","tier":3,"kind":"active","mastery":"talismans","requires":{"class_level":15,"mastery":25,"nodes":["sorcerer_weapon_talisman"]},"note":"Glyph that applies seal."},
+  {"id":"sorcerer_ward_talisman","branch":"talismans","tier":4,"kind":"active","mastery":"talismans","requires":{"class_level":30,"mastery":45,"nodes":["sorcerer_seal_glyph"]},"note":"Small barrier."},
+  {"id":"sorcerer_glyph_circle","branch":"talismans","tier":5,"kind":"active","mastery":"talismans","requires":{"class_level":50,"mastery":65,"nodes":["sorcerer_ward_talisman"]},"note":"Combines two glyphs."},
+  {"id":"sorcerer_minor_spirit","branch":"spirits","tier":1,"kind":"active","mastery":"summoning","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Summon a minor spirit (spiritual damage)."},
+  {"id":"sorcerer_curse","branch":"spirits","tier":2,"kind":"active","mastery":"dark_arts","requires":{"class_level":5,"mastery":10,"nodes":["sorcerer_minor_spirit"]},"note":"Applies curse."},
+  {"id":"sorcerer_object_possession","branch":"spirits","tier":3,"kind":"active","mastery":"summoning","requires":{"class_level":15,"mastery":25,"nodes":["sorcerer_minor_spirit"]},"note":"Spirit possesses an object."},
+  {"id":"sorcerer_fear","branch":"spirits","tier":4,"kind":"active","mastery":"dark_arts","requires":{"class_level":30,"mastery":45,"nodes":["sorcerer_curse"]},"note":"Applies fear."},
+  {"id":"sorcerer_animate_phayon","branch":"spirits","tier":5,"kind":"active","mastery":"summoning","requires":{"class_level":50,"mastery":65,"nodes":["sorcerer_object_possession"]},"note":"Animate a hun phayon (Q-02; full power only via hybrid)."},
+  {"id":"sorcerer_trait_seeker","branch":"elements","tier":2,"kind":"trait_hook","mastery":"elements","requires":{"class_level":5,"mastery":10,"nodes":["sorcerer_element_bolt"]},"note":"Feeds the earned trait ผู้ใฝ่วิชา (docs/01)."}
+ ]}
