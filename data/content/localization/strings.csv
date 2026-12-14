@@ -272,3 +272,85 @@ UI_SLOT_ACC_2,เครื่องประดับ 2,Accessory 2
 UI_SLOT_YANT,ยันต์,Yant
 UI_SLOT_EFFECT,เอฟเฟกต์,Effect
 UI_SLOT_WEAPON,อาวุธ,Weapon
+ITEM_WARRIOR_10_MONGKHON,มงคลนักมวยฝึกหัด,Trainee Boxer Mongkhon
+ITEM_WARRIOR_10_BACK,ย่ามนักมวยฝึกหัด,Trainee Boxer Satchel
+ITEM_WARRIOR_10_PRAJIAD,ประเจียดนักมวยฝึกหัด,Trainee Boxer Prajiad
+ITEM_WARRIOR_10_GLOVES,ถุงมือนักมวยฝึกหัด,Trainee Boxer Gloves
+ITEM_WARRIOR_10_WRIST,กำไลข้อมือนักมวยฝึกหัด,Trainee Boxer Wrist Bangle
+ITEM_WARRIOR_10_ANKLE,กำไลข้อเท้านักมวยฝึกหัด,Trainee Boxer Ankle Bangle
+ITEM_WARRIOR_10_AMULET,ตะกรุดนักมวยฝึกหัด,Trainee Boxer Takrud
+ITEM_WARRIOR_20_MONGKHON,มงคลนักสู้พเนจร,Wandering Fighter Mongkhon
+ITEM_WARRIOR_20_BACK,ย่ามนักสู้พเนจร,Wandering Fighter Satchel
+ITEM_WARRIOR_20_PRAJIAD,ประเจียดนักสู้พเนจร,Wandering Fighter Prajiad
+ITEM_WARRIOR_20_GLOVES,ถุงมือนักสู้พเนจร,Wandering Fighter Gloves
+ITEM_WARRIOR_20_WRIST,กำไลข้อมือนักสู้พเนจร,Wandering Fighter Wrist Bangle
+ITEM_WARRIOR_20_ANKLE,กำไลข้อเท้านักสู้พเนจร,Wandering Fighter Ankle Bangle
+ITEM_WARRIOR_20_AMULET,ตะกรุดนักสู้พเนจร,Wandering Fighter Takrud
+ITEM_WARRIOR_30_MONGKHON,มงคลนักรบสำนัก,School Warrior Mongkhon
+ITEM_WARRIOR_30_BACK,ย่ามนักรบสำนัก,School Warrior Satchel
+ITEM_WARRIOR_30_PRAJIAD,ประเจียดนักรบสำนัก,School Warrior Prajiad
+ITEM_WARRIOR_30_GLOVES,ถุงมือนักรบสำนัก,School Warrior Gloves
+ITEM_WARRIOR_30_WRIST,กำไลข้อมือนักรบสำนัก,School Warrior Wrist Bangle
+ITEM_WARRIOR_30_ANKLE,กำไลข้อเท้านักรบสำนัก,School Warrior Ankle Bangle
+ITEM_WARRIOR_30_AMULET,ตะกรุดนักรบสำนัก,School Warrior Takrud
+ITEM_WARRIOR_40_MONGKHON,มงคลนักรบอาสา,Volunteer Warrior Mongkhon
+ITEM_WARRIOR_40_BACK,ย่ามนักรบอาสา,Volunteer Warrior Satchel
+ITEM_WARRIOR_40_PRAJIAD,ประเจียดนักรบอาสา,Volunteer Warrior Prajiad
+ITEM_WARRIOR_40_GLOVES,ถุงมือนักรบอาสา,Volunteer Warrior Gloves
+ITEM_WARRIOR_40_WRIST,กำไลข้อมือนักรบอาสา,Volunteer Warrior Wrist Bangle
+ITEM_WARRIOR_40_ANKLE,กำไลข้อเท้านักรบอาสา,Volunteer Warrior Ankle Bangle
+ITEM_WARRIOR_40_AMULET,ตะกรุดนักรบอาสา,Volunteer Warrior Takrud
+ITEM_WARRIOR_50_MONGKHON,มงคลนักรบชำนาญศึก,Seasoned Warrior Mongkhon
+ITEM_WARRIOR_50_BACK,ย่ามนักรบชำนาญศึก,Seasoned Warrior Satchel
+ITEM_WARRIOR_50_PRAJIAD,ประเจียดนักรบชำนาญศึก,Seasoned Warrior Prajiad
+ITEM_WARRIOR_50_GLOVES,ถุงมือนักรบชำนาญศึก,Seasoned Warrior Gloves
+ITEM_WARRIOR_50_WRIST,กำไลข้อมือนักรบชำนาญศึก,Seasoned Warrior Wrist Bangle
+ITEM_WARRIOR_50_ANKLE,กำไลข้อเท้านักรบชำนาญศึก,Seasoned Warrior Ankle Bangle
+ITEM_WARRIOR_50_AMULET,ตะกรุดนักรบชำนาญศึก,Seasoned Warrior Takrud
+ITEM_WARRIOR_60_MONGKHON,มงคลองครักษ์,Royal Guard Mongkhon
+ITEM_WARRIOR_60_BACK,ย่ามองครักษ์,Royal Guard Satchel
+ITEM_WARRIOR_60_PRAJIAD,ประเจียดองครักษ์,Royal Guard Prajiad
+ITEM_WARRIOR_60_GLOVES,ถุงมือองครักษ์,Royal Guard Gloves
+ITEM_WARRIOR_60_WRIST,กำไลข้อมือองครักษ์,Royal Guard Wrist Bangle
+ITEM_WARRIOR_60_ANKLE,กำไลข้อเท้าองครักษ์,Royal Guard Ankle Bangle
+ITEM_WARRIOR_60_AMULET,ตะกรุดองครักษ์,Royal Guard Takrud
+ITEM_WARRIOR_70_MONGKHON,มงคลนายกอง,Captain Mongkhon
+ITEM_WARRIOR_70_BACK,ย่ามนายกอง,Captain Satchel
+ITEM_WARRIOR_70_PRAJIAD,ประเจียดนายกอง,Captain Prajiad
+ITEM_WARRIOR_70_GLOVES,ถุงมือนายกอง,Captain Gloves
+ITEM_WARRIOR_70_WRIST,กำไลข้อมือนายกอง,Captain Wrist Bangle
+ITEM_WARRIOR_70_ANKLE,กำไลข้อเท้านายกอง,Captain Ankle Bangle
+ITEM_WARRIOR_70_AMULET,ตะกรุดนายกอง,Captain Takrud
+ITEM_WARRIOR_80_MONGKHON,มงคลขุนศึก,War Lord Mongkhon
+ITEM_WARRIOR_80_BACK,ย่ามขุนศึก,War Lord Satchel
+ITEM_WARRIOR_80_PRAJIAD,ประเจียดขุนศึก,War Lord Prajiad
+ITEM_WARRIOR_80_GLOVES,ถุงมือขุนศึก,War Lord Gloves
+ITEM_WARRIOR_80_WRIST,กำไลข้อมือขุนศึก,War Lord Wrist Bangle
+ITEM_WARRIOR_80_ANKLE,กำไลข้อเท้าขุนศึก,War Lord Ankle Bangle
+ITEM_WARRIOR_80_AMULET,ตะกรุดขุนศึก,War Lord Takrud
+ITEM_WARRIOR_90_MONGKHON,มงคลมหาขุนศึก,Grand War Lord Mongkhon
+ITEM_WARRIOR_90_BACK,ย่ามมหาขุนศึก,Grand War Lord Satchel
+ITEM_WARRIOR_90_PRAJIAD,ประเจียดมหาขุนศึก,Grand War Lord Prajiad
+ITEM_WARRIOR_90_GLOVES,ถุงมือมหาขุนศึก,Grand War Lord Gloves
+ITEM_WARRIOR_90_WRIST,กำไลข้อมือมหาขุนศึก,Grand War Lord Wrist Bangle
+ITEM_WARRIOR_90_ANKLE,กำไลข้อเท้ามหาขุนศึก,Grand War Lord Ankle Bangle
+ITEM_WARRIOR_90_AMULET,ตะกรุดมหาขุนศึก,Grand War Lord Takrud
+ITEM_WARRIOR_100_MONGKHON,มงคลนักรบแห่งอิสรภาพ,Warrior of the Unbound Mongkhon
+ITEM_WARRIOR_100_BACK,ย่ามนักรบแห่งอิสรภาพ,Warrior of the Unbound Satchel
+ITEM_WARRIOR_100_PRAJIAD,ประเจียดนักรบแห่งอิสรภาพ,Warrior of the Unbound Prajiad
+ITEM_WARRIOR_100_GLOVES,ถุงมือนักรบแห่งอิสรภาพ,Warrior of the Unbound Gloves
+ITEM_WARRIOR_100_WRIST,กำไลข้อมือนักรบแห่งอิสรภาพ,Warrior of the Unbound Wrist Bangle
+ITEM_WARRIOR_100_ANKLE,กำไลข้อเท้านักรบแห่งอิสรภาพ,Warrior of the Unbound Ankle Bangle
+ITEM_WARRIOR_100_AMULET,ตะกรุดนักรบแห่งอิสรภาพ,Warrior of the Unbound Takrud
+ITEM_SHIELD_ROUND,โล่กลม,Round Shield
+ITEM_KHEN,เขน,Khen Shield
+ITEM_DAGGER_SHORT,ดาบสั้น,Short Sword
+ITEM_TORCH,คบเพลิง,Torch
+UI_SLOT_MONGKHON,มงคล,Mongkhon
+UI_SLOT_BACK,ย่าม/ซองลูกธนู,Back
+UI_SLOT_PRAJIAD,ประเจียด,Prajiad
+UI_SLOT_GLOVES,ถุงมือ/ผ้าพันมือ,Gloves
+UI_SLOT_WRIST,กำไลข้อมือ,Wrist
+UI_SLOT_ANKLE,กำไลข้อเท้า,Ankle
+UI_SLOT_AMULET,ตะกรุด/เครื่องราง,Amulet
+UI_SLOT_OFFHAND,มือรอง,Off-hand

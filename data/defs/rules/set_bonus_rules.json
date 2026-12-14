@@ -1,0 +1,18 @@
+{
+ "schema": "set_bonus@1",
+ "note": "WP-A.2c drafts. Real pieces of one tier look; only the look with the most pieces counts.",
+ "thresholds": {
+  "2": {
+   "END": 1
+  },
+  "4": {
+   "END": 2,
+   "PWR": 1
+  },
+  "6": {
+   "END": 3,
+   "PWR": 2,
+   "MND": 1
+  }
+ }
+}

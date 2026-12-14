@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"staff","label_key":"ITEM_STAFF","kind":"equipment","slot":"hands","weapon":"staff","stack":1,"armor":0,"modifiers":{"PWR":1,"DEX":1}}
+{"schema":"item@1","id":"staff","label_key":"ITEM_STAFF","kind":"equipment","slot":"hands","weapon":"staff","stack":1,"armor":0,"modifiers":{"PWR":1,"DEX":1},"two_handed":true}
