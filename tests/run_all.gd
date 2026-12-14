@@ -26,7 +26,9 @@ func _initialize() -> void:
 	for suite in suites:
 		# Each suite owns its SceneTree and may call quit().
 		var output: Array = []
-		var args := PackedStringArray(["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", suite])
+		# --fixed-fps 60: every frame is one 60 Hz physics tick, run as fast as the CPU allows,
+		# so long soaks (WP-2.9: 18,000 ticks) finish in seconds and timing is deterministic.
+		var args := PackedStringArray(["--headless", "--fixed-fps", "60", "--path", ProjectSettings.globalize_path("res://"), "--script", suite])
 		var status := OS.execute(OS.get_executable_path(), args, output, true)
 		var log_text := "".join(output)
 		print(suite, " exit ", status, "\n", log_text.strip_edges())

@@ -12,7 +12,9 @@ const COMBAT_RULES_PATH := "res://data/defs/rules/combat_rules.json"
 @export var move_speed: float = 3.5
 @export var turn_rate: float = 720.0
 @export var target_group: StringName = &"player_target"
-@export var test_rng_seed: int = 1
+## Seed for this enemy's brain RNG (WP-2.8.1 rule). 0 = derive from enemy_id and node name, so
+## each enemy gets its own stream. Tests may pin a non-zero seed.
+@export var rng_seed: int = 0
 @export var test_disable_ai: bool = false
 
 @onready var combat_actor: CombatActor = $CombatActor
@@ -31,6 +33,7 @@ var _telegraphing: bool = false
 var _base_mesh_color: Color = Color(0.75, 0.35, 0.3, 1.0)
 var _target: Node3D
 var _last_state: StringName = &"idle"
+var _brain_seed: int = 0
 
 
 func _ready() -> void:
@@ -76,6 +79,11 @@ func _physics_process(delta: float) -> void:
 	) as Dictionary
 	_apply_decision(decision, delta)
 	move_and_slide()
+
+
+## The seed the brain RNG was given (seeded once in _ready).
+func get_brain_seed() -> int:
+	return _brain_seed
 
 
 func get_brain_state() -> StringName:
@@ -170,7 +178,8 @@ func _load_and_bind_enemy() -> bool:
 		return false
 	_cache_action_hitboxes(def)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = test_rng_seed if test_rng_seed != 0 else int(hash(enemy_id))
+	_brain_seed = rng_seed if rng_seed != 0 else int(hash("%s:%s:brain" % [enemy_id, name]))
+	rng.seed = _brain_seed
 	brain = EnemyBrainScript.new()
 	if not bool(brain.call("setup", def, _rules, rng)):
 		return false
