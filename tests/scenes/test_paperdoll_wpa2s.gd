@@ -56,7 +56,12 @@ func _run() -> void:
 	_check(ev.set_piece(&"cape", &"warrior_10") and doll.sprite(&"e", &"cape", "cape_1") == null, "missing cape file draws nothing")
 	_check(ev.set_piece(&"cape", &"warrior_100") and doll.sprite(&"s", &"cape", "cape_2") != null, "cape 100 drawn")
 	_check(ev.set_piece(&"top", &"warrior_10") and doll.sprite(&"s", &"top", "chest").texture != null, "swap top tier")
-	_check(not ev.set_piece(&"head_1", &"warrior_10") and not ev.set_piece(&"top", &"warrior_55"), "unknown slot or look refused")
+	_check(not ev.set_piece(&"head_1", &"warrior_10") and not ev.set_piece(&"top", &"mystic_10") and not ev.set_piece(&"top", &"warrior"), "unknown slot or look refused")
+	# Tiers without art show the nearest drawn tier at or below (else the lowest above), never the old piece.
+	_check(ev.art_look(&"warrior_55") == &"warrior_10" and ev.art_look(&"warrior_100") == &"warrior_100" and ev.art_look(&"warrior_5") == &"warrior_10", "art tier fallback")
+	ev.set_piece(&"top", &"warrior_100")
+	_check(ev.set_piece(&"top", &"warrior_40") and ev.get_piece(&"top") == &"warrior_10", "tier 40 shows tier 10 art, not the previous 100")
+	ev.set_piece(&"top", &"warrior_10")
 	_check(ev.set_piece(&"top", &"") and doll.sprite(&"s", &"top", "chest") == null, "empty top")
 	_check(ev.set_weapon(&"sword_single") and doll.sprite(&"s", &"weapon", "hand_r") != null, "weapon")
 	_check(ev.set_weapon(&"hand_wraps_basic") and doll.sprite(&"s", &"weapon", "hand_r") == null and ev.get_weapon() == &"hand_wraps_basic", "a weapon without art clears the sword")

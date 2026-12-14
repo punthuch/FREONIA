@@ -40,10 +40,39 @@ func list_appearance(_key: StringName) -> Array[StringName]:
 	return []
 
 
+## Tier looks without art yet (e.g. warrior_20 while only 10, 50 and 100 are drawn) show the nearest
+## drawn tier at or below it (else the lowest above), so a piece never stays on the previous tier.
+## QA-admin-sandbox finding 1. Returns &"" when nothing of that family is drawn.
+func art_look(look: StringName) -> StringName:
+	var d := _doll()
+	if look == &"" or d.looks().has(look):
+		return look
+	var at := String(look).rfind("_")
+	if at < 0 or not String(look).substr(at + 1).is_valid_int():
+		return &""
+	var family := String(look).substr(0, at + 1)
+	var tier := String(look).substr(at + 1).to_int()
+	var below := -1
+	var above := -1
+	for l in d.looks():
+		var s := String(l)
+		if not s.begins_with(family) or not s.substr(family.length()).is_valid_int():
+			continue
+		var t := s.substr(family.length()).to_int()
+		if t <= tier and t > below:
+			below = t
+		elif t > tier and (above < 0 or t < above):
+			above = t
+	var pick := below if below >= 0 else above
+	return StringName(family + str(pick)) if pick >= 0 else &""
+
+
 func set_piece(slot: StringName, look: StringName) -> bool:
 	var d := _doll()
-	if not d.piece_slots().has(slot) or (look != &"" and not d.looks().has(look)):
+	var drawn := art_look(look)
+	if not d.piece_slots().has(slot) or (look != &"" and drawn == &""):
 		return false
+	look = drawn
 	if d.piece(slot) == look:
 		return true
 	d.set_piece(slot, look)
@@ -56,7 +85,7 @@ func get_piece(slot: StringName) -> StringName:
 
 
 func set_outfit(look: StringName) -> bool:
-	if look != &"" and not list_looks().has(look):
+	if look != &"" and art_look(look) == &"":
 		return false
 	for slot in list_slots():
 		set_piece(slot, look)

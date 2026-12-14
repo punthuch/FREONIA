@@ -95,30 +95,51 @@ func set_guard(on: bool) -> void:
 	player.set("test_guard_held", true if on else null)
 
 
-## Plays a combo's attack sequence: each step is sent once the previous attack is recovering
-## (inside the input buffer), like a player pressing on time. Returns true when every step started.
+## Plays a combo's attack sequence like a player pressing on time: each press is sent once the previous
+## attack is recovering (again each frame until that attack winds up, as a buffered press counts only then). Returns
+## true when the game reports the combo itself (CombatBus combo_triggered), false on a stall.
 func play_combo(combo_id: String) -> bool:
 	if not combos.has(combo_id):
 		return false
 	var seq: Array = combos[combo_id].sequence
 	var a := actor(player)
-	for i in seq.size():
-		var family := StringName(seq[i])
-		var started := false
+	var windups := [0]
+	var triggered := [false]
+	var on_phase := func(_id: StringName, _action: StringName, phase: StringName) -> void:
+		if phase == &"windup":
+			windups[0] += 1
+	var bus := get_node_or_null("/root/CombatBus")
+	var on_combo := func(_actor: StringName, id: StringName) -> void:
+		if String(id) == combo_id:
+			triggered[0] = true
+	a.action_phase_changed.connect(on_phase)
+	if bus != null and bus.has_signal("combo_triggered"):
+		bus.combo_triggered.connect(on_combo)
+	var ok := true
+	for family in seq:
+		var before: int = windups[0]
 		for _t in 180:
+			if windups[0] > before:
+				break
+			# Press again each frame until it takes (early recovery may refuse a press; a late one buffers).
 			if a.get_current_action_id() == &"" or a.get_action_phase() in [&"idle", &"recovery"]:
-				if attack(family):
-					started = true
-					break
+				attack(StringName(family))
 			await get_tree().physics_frame
-		if not started:
-			return false
-		# Wait until this attack reaches recovery before the next press.
+		if windups[0] == before:
+			ok = false
+			break
 		for _t in 180:
 			if a.get_action_phase() == &"recovery":
 				break
 			await get_tree().physics_frame
-	return true
+	for _t in 30:
+		if triggered[0]:
+			break
+		await get_tree().physics_frame
+	a.action_phase_changed.disconnect(on_phase)
+	if bus != null and bus.combo_triggered.is_connected(on_combo):
+		bus.combo_triggered.disconnect(on_combo)
+	return ok and triggered[0]
 
 
 func spawn_soldier() -> Node3D:
