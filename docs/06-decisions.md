@@ -49,7 +49,7 @@ Q-10 (open, P3): Mirror TTK cannot isolate weapon power. Level 100 PWR dealt 163
 
 Q-11 (closed, LEAD 2026-12-14, WP-3.10): Attacker buffs are never applied after barrier. Contract: `CombatContext.attacker_damage_mult: float = 1.0` is multiplied with the other multipliers before ADR-003 rounding and before barrier; a non-finite or negative value makes the context invalid. Wai khru uses it through `WaiKhru.apply_to(ctx)`.
 
-Q-12 (open, P4, WP-4.E): docs/03's arrow "earth→water→fire→wind→earth" is implemented as "is strong against the next one": earth beats water, water beats fire, fire beats wind, wind beats earth. Same element (not neutral) gives 0.85. Neutral on either side gives 1. Elements in neither the cycle nor the same mutual pair (e.g. fire against divine) give 1. Owner to confirm the direction; it is data (combat_rules.elements.cycle) and can be reversed without code changes.
+Q-12 (closed, owner 2026-12-14, WP-4.E): The owner approved the direction below as implemented. docs/03's arrow "earth→water→fire→wind→earth" is implemented as "is strong against the next one": earth beats water, water beats fire, fire beats wind, wind beats earth. Same element (not neutral) gives 0.85. Neutral on either side gives 1. Elements in neither the cycle nor the same mutual pair (e.g. fire against divine) give 1. It is data (combat_rules.elements.cycle) and can still be reversed without code changes.
 
 Q-13 (open, P4, WP-4.R): Reaction rules as implemented (draft):
 - **Aura:** a target keeps one aura, the last non-neutral element that landed on it, for 6 s. A hit of the same element refreshes it.
@@ -69,4 +69,14 @@ Q-14 (open, P4, WP-4.S): Status rules as implemented (draft):
 - **DoT:** DoT amounts are flat numbers. Who applies them, and whether armor applies, is left to the scene. Proposed: DoT ignores armor and barrier-first is TBD.
 - **Placeholders:** Thai labels (เผาไหม้, เลือดออก, พิษ, เชื่องช้า, เสียหลัก, มึนงง, หวาดกลัว, คำสาป, ผนึก, ตรึง, เกราะแตก, อ่อนแรง) and all numbers are placeholders for owner review.
 
-Q-15 (open, WP-4.0): Class tree proposal for Hunter, Sorcerer, Sage and Artisan is in docs/proposals/4.0-class-trees.md (PROPOSAL, not binding). Owner to answer the questions in its section 7 before any data or code.
+Q-15 (partly closed, owner 2026-12-14, WP-4.0): The owner approved the class tree proposal in docs/proposals/4.0-class-trees.md. Section 7 answers:
+- **1 (approved):** three mastery branches per class, ranks open tiers T1–T6, and the 4-slot loadout that mirrors warrior_loadout.
+- **2 (approved):** the Q-02 to Q-05 split as written (hun phayon: Artisan builds, Sorcerer animates; Hunter field remedies, Sage potions; Artisan owns cannons; Sorcerer temporary enchants, Artisan permanent devices).
+- **3 to 5 (still open):** which secret art ships per class in P4, who writes Thai skill names, and whether firearms and cannons share one mastery. Until the owner answers, data uses the proposal's working English IDs only, with no Thai skill names and no secret-art data, and firearm/cannon stay two separate masteries.
+
+Q-16 (open, P4, WP-4.1): Class resources for Hunter, Sorcerer, Sage and Artisan (draft numbers, data/defs/class_resources/). The Warrior's จิตนักรบ stays in Codex's FightingSpirit (WP-4.C).
+- **สัญชาตญาณพราน (`instinct`):** +2 per hit, +6 per critical, weak-point or perfect hit, +4 on a poise break. It drains 8 per second after 6 s without combat.
+- **พลังมนตรา (`mystic`):** +1 per hit, +4 if the hit has a non-neutral element, +15 when you own a triggered reaction. It drains 5 per second after 8 s.
+- **พลังปราณ (`essence`):** meditation. It refills 10 per second while standing still after 1 s, and being hit restarts that delay. +5 per parry. It does not drain.
+- **พลังกลไก (`mechanical`):** refills 3 per second at all times, +1 per hit, +5 on a poise break.
+- Owner to confirm the identity of each resource; skill costs in these resources come with the skill trees.

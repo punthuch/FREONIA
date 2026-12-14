@@ -1,0 +1,5 @@
+{"schema":"class_resource@1","id":"artisan_mechanical","res":"mechanical","class_id":"class_artisan","label_key":"RES_ARTISAN_MECHANICAL",
+ "note":"Draft. Devices wind up over time; poise breaks add a burst.",
+ "maximum":100,"initial":0,"hz":60,
+ "gain":{"hit":1,"break":5},
+ "regen":{"per_sec":3,"still_only":false,"still_delay_sec":0}}

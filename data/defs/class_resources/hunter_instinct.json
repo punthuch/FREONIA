@@ -1,0 +1,5 @@
+{"schema":"class_resource@1","id":"hunter_instinct","res":"instinct","class_id":"class_hunter","label_key":"RES_HUNTER_INSTINCT",
+ "note":"Draft. Rewards precise hits on weak points; drains when the hunt goes quiet.",
+ "maximum":100,"initial":0,"hz":60,
+ "gain":{"hit":2,"critical":6,"break":4},
+ "decay":{"delay_sec":6,"per_sec":8}}

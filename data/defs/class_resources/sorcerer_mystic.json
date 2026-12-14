@@ -1,0 +1,5 @@
+{"schema":"class_resource@1","id":"sorcerer_mystic","res":"mystic","class_id":"class_sorcerer","label_key":"RES_SORCERER_MYSTIC",
+ "note":"Draft. Charged by elemental hits and by triggering reactions (WP-4.R); fades slowly out of combat.",
+ "maximum":100,"initial":0,"hz":60,
+ "gain":{"hit":1,"element_hit":4,"reaction":15},
+ "decay":{"delay_sec":8,"per_sec":5}}
