@@ -187,6 +187,21 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
  "ai":{"aggro_range":8,"attack_range":2.5,"telegraph":0.4},"resist":{"pierce":0.1},"drops":"loot_soldier_basic"}
 // ai.mobile (bool, default true): false = never chases (e.g. training dummy). ai.attacks_enabled (bool, default true):
 // false = perceives and faces the target but never telegraphs or attacks. Both approved by LEAD 2026-12-13 (WP-2.9).
+// WP-4.B optional "boss" block on enemy@1 (EnemyBrain ignores it):
+// "boss":{"phases":[{"id":"p1","hp_at_or_below":1.0,"actions":["a1","a2"],"telegraph":0.6},
+//                   {"id":"p2","hp_at_or_below":0.6,"actions":["a3"],"telegraph":0.5,"damage_pct":0.1}],
+//         "transition_sec":2,"enrage":{"after_sec":240,"damage_pct":0.5,"telegraph_scale":0.75},
+//         "world":{"respawn_min_sec":3600,"respawn_max_sec":5400,"announce_key":"BOSS_SPAWN_ANNOUNCE"}}
+// phases: first at 1.0, thresholds strictly descending in (0,1]; damage_pct 0..5; enrage and world optional.
+// core/ai/boss_director.gd BossDirector: boss_error(row), setup(row, action_hz) once, on_health(hp, max) -> phase changed
+//   (forward only, deepest reached), advance(delta, engaged) (enrage counts engaged time, paused in transitions),
+//   transitioning() (scene: no attacks, poise immune), actions()/telegraph() → EnemyBrain.set_actions(ids, sec),
+//   damage_multiplier()/apply_to(ctx) → CombatContext.attacker_damage_mult, reset() on leash.
+//   Signals phase_changed(boss_id, phase_id, index), transition_ended(boss_id, phase_id), enraged(boss_id).
+// EnemyBrain.set_actions(ids: Array, telegraph_sec: float) -> bool (WP-4.B, additive): a running telegraph keeps its action.
+// core/ai/world_boss_spawner.gd WorldBossSpawner (อสูรเจ้าถิ่น, offline): setup(row, hz, rng, first_spawn_sec = 0),
+//   advance(delta), on_killed() → next spawn at a seeded whole second in [min, max], seconds_left(), alive,
+//   signal spawned(boss_id, announce_key). The P5 server owns this schedule.
 
 // data/content/quests/warrior_first_lesson.json
 {"schema":"quest@1","id":"warrior_first_lesson","giver":"npc_teacher_warrior",
