@@ -58,7 +58,10 @@ func _run() -> void:
 	_check(ev.set_piece(&"top", &"warrior_10") and doll.sprite(&"s", &"top", "chest").texture != null, "swap top tier")
 	_check(not ev.set_piece(&"head_1", &"warrior_10") and not ev.set_piece(&"top", &"warrior_55"), "unknown slot or look refused")
 	_check(ev.set_piece(&"top", &"") and doll.sprite(&"s", &"top", "chest") == null, "empty top")
-	_check(ev.set_weapon(&"sword_single") and doll.sprite(&"s", &"weapon", "hand_r") != null and not ev.set_weapon(&"ngao"), "weapon")
+	_check(ev.set_weapon(&"sword_single") and doll.sprite(&"s", &"weapon", "hand_r") != null, "weapon")
+	_check(ev.set_weapon(&"hand_wraps_basic") and doll.sprite(&"s", &"weapon", "hand_r") == null and ev.get_weapon() == &"hand_wraps_basic", "a weapon without art clears the sword")
+	_check(ev.set_weapon(&"sword_single") and ev.set_weapon(&"") and doll.sprite(&"e", &"weapon", "hand_r") == null, "empty hand clears the sword")
+	_check(ev.set_weapon(&"sword_single"), "sword again")
 	_check(ev.set_outfit(&"warrior_100") and ev.get_outfit() == &"warrior_100", "outfit")
 	_check(events.has([&"top", &"warrior_100"]) and events.has([&"weapon", &"sword_single"]), "visuals_changed")
 	var hand_r: Node = doll.sprite(&"s", &"weapon", "hand_r").get_parent()
@@ -89,7 +92,35 @@ func _run() -> void:
 	player.seek(0.29, true)
 	await process_frame
 	var arm: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips/torso/chest/upper_arm_r")
-	_check(doll.clip == &"active" and arm.rotation > arm.rest.get_rotation() + 0.5, "punch extends the arm")
+	var hand: Bone2D = arm.get_node("forearm_r/hand_r")
+	_check(doll.clip == &"active" and arm.rotation < arm.rest.get_rotation() - 0.5, "punch swings the arm forward (negative rotation)")
+	var fist := hand.global_position
+	var shoulder := arm.global_position
+	_check(fist.x > shoulder.x + 30.0, "view e punches to screen-right")
+	_check(hand.position == hand.rest.origin, "the hand stays on the forearm")
+	player.play("windup")
+	player.seek(0.29, true)
+	await process_frame
+	_check(arm.rotation > arm.rest.get_rotation() + 0.3, "windup pulls the arm back")
+
+	# Hysteresis: the view holds until 8° past a sector edge.
+	_check(PaperDoll2D.sector_for(25.0) == 1 and PaperDoll2D.sector_for(25.0, 0) == 0 and PaperDoll2D.sector_for(31.0, 0) == 1, "sector hysteresis")
+	_check(PaperDoll2D.sector_for(-25.0, 0) == 0 and PaperDoll2D.sector_for(-31.0, 0) == 7 and PaperDoll2D.sector_for(200.0, 4) == 4, "hysteresis both ways")
+	player.play("idle")
+	model.camera_yaw_override = 0.0
+	model.rotation_degrees.y = 10
+	await process_frame
+	_check(doll.view == &"n", "start n")
+	for deg in [21, 24, 27, 29, 26, 23]:
+		model.rotation_degrees.y = deg
+		await process_frame
+		_check(doll.view == &"n", "no flicker at %d" % deg)
+	model.rotation_degrees.y = 32
+	await process_frame
+	_check(doll.view == &"ne" and doll.mirrored, "changes past the margin")
+	model.rotation_degrees.y = 18
+	await process_frame
+	_check(doll.view == &"ne", "and holds on the way back")
 	_check(model.sprite.texture == model.viewport.get_texture() and is_equal_approx(model.sprite.pixel_size, 1.0 / 256.0), "billboard shows the viewport")
 
 	model.queue_free()

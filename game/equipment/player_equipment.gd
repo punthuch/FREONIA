@@ -173,8 +173,7 @@ func _show(slot: StringName, value: StringName, signal_value: Variant = null) ->
 	var ev := visuals()
 	if ev != null:
 		if slot == &"hands":
-			if value != &"":
-				ev.call("set_weapon", value)
+			ev.call("set_weapon", value)
 		elif ev.has_method("set_piece"):
 			var target := visual_slot(slot)
 			if target != &"":

@@ -87,6 +87,12 @@ func _run() -> void:
 	_check(eq.equipped(&"top") == &"warrior_100_top" and eq.equipped(&"cape") == &"warrior_100_cape", "set 100 worn")
 	_check(eq.equipped(&"hands") == &"sword_single", "set keeps weapon")
 
+	# The weapon row has None: the sword comes off through I (visuals get set_weapon(&"")).
+	_check(panel.choose(&"hands", &"") and eq.equipped(&"hands") == &"", "remove the weapon")
+	if fake != null:
+		_check(fake.get_weapon() == &"", "visuals told the hand is empty")
+	_check(panel.choose(&"hands", &"hand_wraps_basic") and eq.equipped(&"hands") == &"hand_wraps_basic", "wraps back on")
+
 	# I toggles the panel.
 	var ev := InputEventAction.new()
 	ev.action = &"inventory"

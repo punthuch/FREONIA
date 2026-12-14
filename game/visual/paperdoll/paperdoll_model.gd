@@ -19,6 +19,8 @@ var viewport: SubViewport
 var sprite: Sprite3D
 var pivot: Node3D
 var _body: CharacterBody3D
+## Current direction sector 0..7 (-1 before the first frame); kept with hysteresis at the edges.
+var sector := -1
 ## Test hook: overrides the camera yaw in degrees (null = the active Camera3D).
 var camera_yaw_override: Variant = null
 
@@ -92,7 +94,8 @@ func _process(_delta: float) -> void:
 		cam_yaw = yaw_of(cam.global_basis)
 	else:
 		return
-	var pick := PaperDoll2D.view_for(yaw_of(global_basis) - cam_yaw)
+	sector = PaperDoll2D.sector_for(yaw_of(global_basis) - cam_yaw, sector)
+	var pick := PaperDoll2D.view_of_sector(sector)
 	if pick[0] != doll.view or pick[1] != doll.mirrored:
 		doll.set_view(pick[0], pick[1])
 	if _body != null:
