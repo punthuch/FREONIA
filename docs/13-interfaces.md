@@ -271,6 +271,10 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // exp_to_next(level) = max(1, round_away(base * level^exponent)); EXP is 0 at max level.
 // combat_rules.json extra keys: mastery_cap / mastery_xp_base / mastery_xp_per_level (WP-2.6),
 //   hit_stop_sec (WP-2.8, visual only; per-quality table planned for G2 tuning).
+//   parry_window_sec (WP-2.14, draft 0.15): a guard press opens this window; parryable hits get defense_state
+//   parry_window. guard_sta_per_block (WP-2.14, draft 10): STA each blocked hit costs while guard is held; with
+//   too little STA the guard drops and the hit lands with defense_state none. CombatActor.defense_state_for_hit()
+//   is the only place that picks the defender's defense_state.
 // Camera actions (WP-2.3): cam_rotate_left, cam_rotate_right, cam_rotate_drag, cam_zoom_in, cam_zoom_out (tap; hold D-pad ↓ = reset north), cam_reset_north.
 ```
 ตัวเลขทุกตัวเป็นร่าง ปรับได้โดยไม่แก้โค้ด

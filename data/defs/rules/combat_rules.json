@@ -27,5 +27,7 @@
     "other":1.0,
     "resist_min":-0.5,
     "resist_max":0.9
-  }
+  },
+  "parry_window_sec": 0.15,
+  "guard_sta_per_block": 10
 }
