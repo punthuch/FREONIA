@@ -123,6 +123,13 @@ func _run() -> void:
 	_check(doll.view == &"ne", "and holds on the way back")
 	_check(model.sprite.texture == model.viewport.get_texture() and is_equal_approx(model.sprite.pixel_size, 1.0 / 256.0), "billboard shows the viewport")
 
+	# Blob shadow: an ellipse on the ground under the feet. Dye shader reads COLOR once (no double texture).
+	var sh := model.shadow
+	_check(sh != null and sh.visible and (sh.mesh as PlaneMesh).size.x > (sh.mesh as PlaneMesh).size.y, "elliptical shadow")
+	_check(absf(sh.position.y) < 0.05 and sh.position.x == 0.0 and sh.position.z == 0.0, "shadow at the feet")
+	var code := (load("res://game/visual/paperdoll/paperdoll_dye.gdshader") as Shader).code
+	_check(code.find("vec4 c = COLOR;") >= 0 and code.find("texture(TEXTURE") < 0 and code.find("COLOR = c;") >= 0, "dye shader uses COLOR once")
+
 	model.queue_free()
 	await process_frame
 	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)

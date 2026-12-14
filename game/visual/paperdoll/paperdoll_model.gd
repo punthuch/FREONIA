@@ -18,6 +18,7 @@ var doll: PaperDoll2D
 var viewport: SubViewport
 var sprite: Sprite3D
 var pivot: Node3D
+var shadow: MeshInstance3D
 var _body: CharacterBody3D
 ## Current direction sector 0..7 (-1 before the first frame); kept with hysteresis at the edges.
 var sector := -1
@@ -47,6 +48,8 @@ func _init() -> void:
 	# Feet are at pixel (256, 480): the texture centre sits 224 px above them.
 	sprite.position = Vector3(0, (480.0 - 256.0) / 256.0, 0)
 	pivot.add_child(sprite)
+	shadow = _make_shadow()
+	add_child(shadow)
 	var player := AnimationPlayer.new()
 	player.name = "AnimationPlayer"
 	var lib := AnimationLibrary.new()
@@ -100,6 +103,34 @@ func _process(_delta: float) -> void:
 		doll.set_view(pick[0], pick[1])
 	if _body != null:
 		doll.speed = Vector2(_body.velocity.x, _body.velocity.z).length()
+
+
+## Soft elliptical blob shadow on the ground under the feet (draft size 0.7 × 0.4 m).
+static func _make_shadow() -> MeshInstance3D:
+	var grad := Gradient.new()
+	grad.set_color(0, Color(0, 0, 0, 0.45))
+	grad.set_color(1, Color(0, 0, 0, 0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_texture = tex
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(0.7, 0.4)
+	var m := MeshInstance3D.new()
+	m.name = "Shadow"
+	m.mesh = plane
+	m.material_override = mat
+	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	m.position = Vector3(0, 0.01, 0)
+	return m
 
 
 ## Yaw in degrees of a basis' forward (-Z), Godot convention (rotation.y).
