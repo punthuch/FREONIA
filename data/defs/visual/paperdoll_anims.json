@@ -1,0 +1,26 @@
+{
+ "schema": "paperdoll_anim@1",
+ "note": "WP-A.2s drafts: procedural pose amplitudes (degrees, pixels, seconds).",
+ "defaults": {
+  "leg_swing": 24,
+  "arm_swing": 18,
+  "bob": 6,
+  "windup_arm": 45,
+  "windup_twist": 6,
+  "punch_arm": 80,
+  "punch_reach": 18,
+  "hit_lean": 10,
+  "dodge_hop": 20,
+  "idle_period": 2.0,
+  "idle_breath": 2,
+  "cape_sway": 3,
+  "cape_speed": 4
+ },
+ "clips": {
+  "run": {
+   "leg_swing": 36,
+   "arm_swing": 28,
+   "bob": 10
+  }
+ }
+}

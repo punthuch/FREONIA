@@ -1,0 +1,98 @@
+## WP-A.2s: paper-doll renderer. View choice for 8 directions and camera yaw, pieces from files (missing =
+## nothing), dye mask, weapon, clips driven through the AnimationPlayer, and the WP-A.2c visuals API.
+extends SceneTree
+
+const Fixture = preload("res://tests/scenes/fixtures/paperdoll_fixture.gd")
+const ROOT := "user://wpa2s_art/warrior"
+const WEAPONS := "user://wpa2s_art/weapons"
+
+var failures := 0
+
+func _check(ok: bool, label: String) -> void:
+	if not ok:
+		failures += 1
+		print("FAIL ", label)
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+func _run() -> void:
+	# 8 sectors: 0 = facing away (n), 180 = facing the camera (s), +90 = screen-left (mirrored e).
+	var expect := {0: [&"n", false], 45: [&"ne", true], 90: [&"e", true], 135: [&"se", true], 180: [&"s", false],
+		225: [&"se", false], 270: [&"e", false], 315: [&"ne", false], -90: [&"e", false], 359: [&"n", false], 22: [&"n", false], 23: [&"ne", true]}
+	for deg in expect:
+		_check(PaperDoll2D.view_for(deg) == expect[deg], "view for %d" % deg)
+
+	Fixture.write(ROOT, WEAPONS)
+	var model := PaperDollModel.new()
+	model.art_root = ROOT
+	model.weapons_root = WEAPONS
+	root.add_child(model)
+	await process_frame
+	var doll := model.doll
+	var ev := model.get_node("EquipmentVisuals")
+	_check(doll.has_art() and doll.views().size() == 5, "5 drawn views loaded")
+	_check(Array(ev.list_slots()) == [&"top", &"bottom", &"cape"], "spike slots")
+	_check(Array(ev.list_looks()) == [&"warrior_10", &"warrior_100"] and Array(ev.list_weapons()) == [&"sword_single"], "looks and weapons from folders %s %s" % [ev.list_looks(), ev.list_weapons()])
+	_check(doll.sprite(&"s", &"body", "head") != null and doll.sprite(&"s", &"top", "chest") == null, "bare body")
+
+	# View follows facing relative to the camera yaw.
+	model.camera_yaw_override = 0.0
+	for deg in [0, 45, 90, 135, 180, 225, 270, 315]:
+		model.rotation_degrees.y = deg
+		await process_frame
+		var want: Array = PaperDoll2D.view_for(deg)
+		_check(doll.view == want[0] and doll.mirrored == want[1], "facing %d" % deg)
+	model.rotation_degrees.y = 180
+	model.camera_yaw_override = 90.0
+	await process_frame
+	_check(doll.view == &"e" and doll.mirrored, "camera turn changes the view")
+	_check(doll.get_node("Flip").scale.x == -1.0, "mirror flips the canvas")
+
+	# Pieces, missing files, weapon.
+	var events: Array = []
+	ev.visuals_changed.connect(func(slot: StringName, id: StringName) -> void: events.append([slot, id]))
+	_check(ev.set_piece(&"top", &"warrior_100") and doll.sprite(&"e", &"top", "chest") != null, "top 100 drawn")
+	_check(ev.set_piece(&"cape", &"warrior_10") and doll.sprite(&"e", &"cape", "cape_1") == null, "missing cape file draws nothing")
+	_check(ev.set_piece(&"cape", &"warrior_100") and doll.sprite(&"s", &"cape", "cape_2") != null, "cape 100 drawn")
+	_check(ev.set_piece(&"top", &"warrior_10") and doll.sprite(&"s", &"top", "chest").texture != null, "swap top tier")
+	_check(not ev.set_piece(&"head_1", &"warrior_10") and not ev.set_piece(&"top", &"warrior_55"), "unknown slot or look refused")
+	_check(ev.set_piece(&"top", &"") and doll.sprite(&"s", &"top", "chest") == null, "empty top")
+	_check(ev.set_weapon(&"sword_single") and doll.sprite(&"s", &"weapon", "hand_r") != null and not ev.set_weapon(&"ngao"), "weapon")
+	_check(ev.set_outfit(&"warrior_100") and ev.get_outfit() == &"warrior_100", "outfit")
+	_check(events.has([&"top", &"warrior_100"]) and events.has([&"weapon", &"sword_single"]), "visuals_changed")
+	var hand_r: Node = doll.sprite(&"s", &"weapon", "hand_r").get_parent()
+	_check(hand_r.name == "hand_r", "weapon rides hand_r")
+
+	# Dye: mask on top pieces; colour reaches the shader.
+	var top_chest := doll.sprite(&"s", &"top", "chest")
+	var mat := top_chest.material as ShaderMaterial
+	_check(mat.get_shader_parameter("has_mask") == true, "top has a dye mask")
+	_check(ev.set_dye(&"top", &"primary", Color(0.2, 0.6, 0.4)) and mat.get_shader_parameter("primary") == Color(0.2, 0.6, 0.4), "dye primary")
+	_check(not ev.set_dye(&"top", &"glow", Color.RED) and not ev.set_dye(&"head_1", &"primary", Color.RED), "bad dye refused")
+	var bottom_mat := doll.sprite(&"s", &"bottom", "hips").material as ShaderMaterial
+	_check(bottom_mat.get_shader_parameter("has_mask") == false, "bottom without a mask")
+
+	# Clips: the AnimationPlayer drives the doll and the pose moves bones.
+	var player := model.get_node("AnimationPlayer") as AnimationPlayer
+	for clip in ["idle", "walk", "run", "windup", "active", "recovery", "dodge", "hit"]:
+		_check(player.has_animation(clip), "clip " + clip)
+	model.camera_yaw_override = 0.0
+	model.rotation_degrees.y = 270
+	await process_frame
+	player.play("walk")
+	player.seek(0.2, true)
+	await process_frame
+	var thigh: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips/thigh_l")
+	_check(doll.clip == &"walk" and absf(thigh.rotation - thigh.rest.get_rotation()) > 0.1, "walk swings the legs")
+	player.play("active")
+	player.seek(0.29, true)
+	await process_frame
+	var arm: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips/torso/chest/upper_arm_r")
+	_check(doll.clip == &"active" and arm.rotation > arm.rest.get_rotation() + 0.5, "punch extends the arm")
+	_check(model.sprite.texture == model.viewport.get_texture() and is_equal_approx(model.sprite.pixel_size, 1.0 / 256.0), "billboard shows the viewport")
+
+	model.queue_free()
+	await process_frame
+	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)
+	quit(1 if failures else 0)

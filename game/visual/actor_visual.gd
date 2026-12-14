@@ -41,6 +41,25 @@ func _ready() -> void:
 			bus.combat_event.connect(_on_combat_event)
 	_play("idle")
 
+## WP-A.2s: swaps the shown model for the 2D paper doll (PaperDollModel) drawn from art_root.
+## False (nothing changes) when that folder has no rig. Call before the equipment is first shown.
+func use_paper_doll(art_root: String, weapons_root: String) -> bool:
+	if not FileAccess.file_exists(art_root.path_join("rig/s.json")):
+		return false
+	var doll := PaperDollModel.new()
+	doll.art_root = art_root
+	doll.weapons_root = weapons_root
+	doll.name = "Model"
+	if model != null:
+		remove_child(model)
+		model.queue_free()
+	model = doll
+	add_child(model)
+	_player = model.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	_action_clip = false
+	_play("idle")
+	return true
+
 ## WP-A.2b: the model's EquipmentVisuals node (Codex, Model/EquipmentVisuals), or null.
 func equipment_visuals() -> Node:
 	return model.get_node_or_null("EquipmentVisuals") if model != null else null
@@ -123,6 +142,9 @@ func _on_combat_event(event: Object) -> void:
 ## Telegraph flash for enemies: tints every mesh of the model.
 func set_highlight(on: bool) -> void:
 	if model == null:
+		return
+	if model.has_method("set_highlight"):
+		model.call("set_highlight", on)
 		return
 	if _overlay == null:
 		_overlay = StandardMaterial3D.new()

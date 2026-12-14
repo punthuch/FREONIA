@@ -1,0 +1,360 @@
+## WP-A.2s: the 2D paper doll (docs/wp/WP-A.2s-paper-doll-spike.md). One Skeleton2D rig per drawn view
+## (s, se, e, ne, n) built from <art_root>/rig/<view>.json; the other three directions mirror se, e, ne.
+## Every part PNG is a full 512×512 canvas drawn in place in the rest pose, so each Sprite2D sits on its
+## bone with offset = -joint. Pieces: body/<view>/<bone>.png and pieces/<look>/<slot>/<view>/<bone>.png
+## (+ _mask.png for dye). Weapon: weapons/<id>/<view>.png on hand_r. Missing files draw nothing.
+## Clips are procedural poses (idle, walk, run, windup, active, recovery, dodge, hit) from
+## data/defs/visual/paperdoll_anims.json; `clip` and `pose` are set by an AnimationPlayer track.
+class_name PaperDoll2D
+extends Node2D
+
+const VIEWS: Array[StringName] = [&"s", &"se", &"e", &"ne", &"n"]
+const CANVAS := 512
+const DYE_SHADER := preload("res://game/visual/paperdoll/paperdoll_dye.gdshader")
+const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
+const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
+const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape"]
+const CHANNELS: Array[StringName] = [&"primary", &"secondary", &"accent"]
+
+@export var art_root := "res://assets/paperdoll/warrior"
+@export var weapons_root := "res://assets/paperdoll/weapons"
+
+## Set by the AnimationPlayer (see PaperDollModel): current clip and its progress 0..1.
+var clip: StringName = &"idle"
+var pose: float = 0.0
+var speed: float = 0.0          # horizontal speed in m/s, for cloth sway
+var view: StringName = &"s"
+var mirrored := false
+
+var _rigs := {}                 # view -> {"root": Node2D, "bones": {name: Bone2D}, "rest": {name: Vector2 rot}}
+var _flip: Node2D
+var _layers := {}               # view -> {"<slot>:<bone>": z}
+var _anims := {}
+var _pieces := {}               # slot -> look
+var _weapon: StringName = &""
+var _dye := {}                  # slot -> {channel: Color}
+var _sprites := {}              # view -> {"<slot>:<bone>": Sprite2D}
+var _tex_cache := {}
+var _time := 0.0
+
+
+func _ready() -> void:
+	_flip = Node2D.new()
+	_flip.name = "Flip"
+	add_child(_flip)
+	_layers = _load_layers()
+	var a: Variant = _json(ANIMS_PATH)
+	_anims = a if a is Dictionary else {}
+	for v in VIEWS:
+		_build_view(v)
+	set_view(&"s", false)
+
+
+func has_art() -> bool:
+	return not _rigs.is_empty()
+
+
+func views() -> Array:
+	return _rigs.keys()
+
+
+# --- Building ---------------------------------------------------------------------------------------
+
+func _build_view(v: StringName) -> void:
+	var rig: Variant = _json("%s/rig/%s.json" % [art_root, v])
+	if not rig is Dictionary or rig.get("schema") != "paperdoll_rig@1" or not rig.get("bones") is Dictionary:
+		return
+	var root := Node2D.new()
+	root.name = "View_" + String(v)
+	root.visible = false
+	_flip.add_child(root)
+	var skel := Skeleton2D.new()
+	skel.name = "Skeleton"
+	root.add_child(skel)
+	var bones := {}
+	var joints := {}            # bone -> canvas position of its joint
+	var pending: Array = rig.bones.keys()
+	# Parents first (the file may list bones in any order).
+	var guard := 0
+	while not pending.is_empty() and guard < 1000:
+		guard += 1
+		var name: String = pending.pop_front()
+		var row: Dictionary = rig.bones[name]
+		var parent_name: String = row.get("parent", "root")
+		if parent_name != "root" and not bones.has(parent_name):
+			pending.push_back(name)
+			continue
+		var b := Bone2D.new()
+		b.name = name
+		b.set_autocalculate_length_and_angle(false)
+		b.set_length(16.0)
+		var at := Vector2(row.pos[0], row.pos[1])
+		joints[name] = at
+		var parent_at: Vector2 = joints.get(parent_name, Vector2.ZERO)
+		b.position = at - parent_at
+		(bones[parent_name] if bones.has(parent_name) else skel).add_child(b)
+		b.rest = b.transform
+		bones[name] = b
+	var sockets := {}
+	for s in rig.get("sockets", {}):
+		var row: Dictionary = rig.sockets[s]
+		if not bones.has(row.get("bone", "")):
+			continue
+		var m := Marker2D.new()
+		m.name = s
+		m.position = Vector2(row.pos[0], row.pos[1]) - joints[row.bone]
+		m.rotation_degrees = float(row.get("rot_deg", 0.0))
+		bones[row.bone].add_child(m)
+		sockets[s] = m
+	_rigs[v] = {"root": root, "bones": bones, "joints": joints, "sockets": sockets}
+	_sprites[v] = {}
+	for bone in bones:
+		_sprite(v, &"body", bone, "%s/body/%s/%s" % [art_root, v, bone])
+	_refresh_view(v)
+
+
+func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -> void:
+	var key := "%s:%s" % [slot, bone]
+	var rig: Dictionary = _rigs[v]
+	var spr: Sprite2D = _sprites[v].get(key)
+	var tex := _texture(base_path + ".png")
+	if tex == null:
+		if spr != null:
+			spr.texture = null
+			spr.visible = false
+		return
+	if spr == null:
+		spr = Sprite2D.new()
+		spr.name = key.replace(":", "__")
+		spr.centered = false
+		spr.offset = -rig.joints[bone]
+		spr.z_as_relative = false
+		spr.z_index = int(_layers.get(v, {}).get(key, 0))
+		var mat := ShaderMaterial.new()
+		mat.shader = DYE_SHADER
+		spr.material = mat
+		rig.bones[bone].add_child(spr)
+		_sprites[v][key] = spr
+	spr.texture = tex
+	spr.visible = true
+	var mask := _texture(base_path + "_mask.png")
+	var m := spr.material as ShaderMaterial
+	m.set_shader_parameter("has_mask", mask != null)
+	m.set_shader_parameter("mask_tex", mask)
+	_apply_dye(slot, spr)
+
+
+func _apply_dye(slot: StringName, spr: Sprite2D) -> void:
+	var m := spr.material as ShaderMaterial
+	var dye: Dictionary = _dye.get(slot, {})
+	for ch in CHANNELS:
+		m.set_shader_parameter(String(ch), dye.get(ch, Color(0, 0, 0, 0)))
+
+
+## Re-attaches every piece and the weapon for one view after a change.
+func _refresh_view(v: StringName) -> void:
+	if not _rigs.has(v):
+		return
+	var bones: Dictionary = _rigs[v].bones
+	for slot in PIECE_SLOTS:
+		var look: StringName = _pieces.get(slot, &"")
+		for bone in bones:
+			if look == &"":
+				_sprite(v, slot, bone, "")
+			else:
+				_sprite(v, slot, bone, "%s/pieces/%s/%s/%s/%s" % [art_root, look, slot, v, bone])
+	if bones.has("hand_r"):
+		_sprite(v, &"weapon", "hand_r", "" if _weapon == &"" else "%s/%s/%s" % [weapons_root, _weapon, v])
+
+
+func _texture(path: String) -> Texture2D:
+	if path.is_empty() or path == ".png" or path == "_mask.png":
+		return null
+	if _tex_cache.has(path):
+		return _tex_cache[path]
+	var tex: Texture2D = null
+	if ResourceLoader.exists(path):
+		tex = load(path) as Texture2D
+	elif FileAccess.file_exists(path):
+		var img := Image.load_from_file(path)
+		if img != null:
+			tex = ImageTexture.create_from_image(img)
+	_tex_cache[path] = tex
+	return tex
+
+
+func _load_layers() -> Dictionary:
+	var out := {}
+	var data: Variant = _json(LAYERS_PATH)
+	if not data is Dictionary or not data.get("views") is Dictionary:
+		return out
+	for v in data.views:
+		var z := {}
+		var list: Array = data.views[v]
+		for i in list.size():
+			z[String(list[i])] = i - list.size()
+		out[StringName(v)] = z
+	return out
+
+
+static func _json(path: String) -> Variant:
+	return JSON.parse_string(FileAccess.get_file_as_string(path)) if FileAccess.file_exists(path) else null
+
+
+# --- Wardrobe ---------------------------------------------------------------------------------------
+
+## Piece slots this renderer draws.
+func piece_slots() -> Array[StringName]:
+	return PIECE_SLOTS.duplicate()
+
+
+## Look ids that have at least one piece folder.
+func looks() -> Array[StringName]:
+	var out: Array[StringName] = []
+	var dir := "%s/pieces" % art_root
+	if DirAccess.dir_exists_absolute(dir):
+		for d in DirAccess.get_directories_at(dir):
+			out.append(StringName(d))
+	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a).naturalnocasecmp_to(String(b)) < 0)
+	return out
+
+
+func weapons() -> Array[StringName]:
+	var out: Array[StringName] = []
+	if DirAccess.dir_exists_absolute(weapons_root):
+		for d in DirAccess.get_directories_at(weapons_root):
+			out.append(StringName(d))
+	out.sort()
+	return out
+
+
+func set_piece(slot: StringName, look: StringName) -> void:
+	_pieces[slot] = look
+	for v in _rigs:
+		_refresh_view(v)
+
+
+func piece(slot: StringName) -> StringName:
+	return _pieces.get(slot, &"")
+
+
+func set_weapon(id: StringName) -> void:
+	_weapon = id
+	for v in _rigs:
+		_refresh_view(v)
+
+
+func weapon() -> StringName:
+	return _weapon
+
+
+func set_dye(slot: StringName, channel: StringName, color: Color) -> void:
+	if not _dye.has(slot):
+		_dye[slot] = {}
+	_dye[slot][channel] = color
+	for v in _sprites:
+		for key in _sprites[v]:
+			if String(key).begins_with(String(slot) + ":"):
+				_apply_dye(slot, _sprites[v][key])
+
+
+## The sprite drawing <slot>:<bone> in a view (tests), or null.
+func sprite(v: StringName, slot: StringName, bone: String) -> Sprite2D:
+	var s: Sprite2D = _sprites.get(v, {}).get("%s:%s" % [slot, bone])
+	return s if s != null and s.visible and s.texture != null else null
+
+
+# --- View -------------------------------------------------------------------------------------------
+
+## Shows one drawn view, mirrored or not.
+func set_view(v: StringName, mirror: bool) -> void:
+	if not _rigs.has(v):
+		return
+	view = v
+	mirrored = mirror
+	for k in _rigs:
+		_rigs[k].root.visible = k == v
+	_flip.position = Vector2(CANVAS, 0) if mirror else Vector2.ZERO
+	_flip.scale = Vector2(-1, 1) if mirror else Vector2.ONE
+
+
+## 8 directions from the facing relative to the camera. rel_deg = facing yaw − camera yaw (Godot yaw,
+## counter-clockwise seen from above). 0 = facing away (n), 180 = facing the camera (s); +90 faces screen-left.
+static func view_for(rel_deg: float) -> Array:
+	var sector := int(round(wrapf(rel_deg, 0.0, 360.0) / 45.0)) % 8
+	return [[&"n", false], [&"ne", true], [&"e", true], [&"se", true], [&"s", false], [&"se", false], [&"e", false], [&"ne", false]][sector]
+
+
+# --- Pose ---------------------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	_time += delta
+	if not _rigs.has(view):
+		return
+	var bones: Dictionary = _rigs[view].bones
+	for b in bones.values():
+		(b as Bone2D).transform = (b as Bone2D).rest
+	_pose(bones)
+
+
+func _p(key: String, fallback: float) -> float:
+	var c: Dictionary = _anims.get("clips", {}).get(String(clip), {})
+	return float(c.get(key, _anims.get("defaults", {}).get(key, fallback)))
+
+
+func _rot(bones: Dictionary, bone: String, deg: float) -> void:
+	if bones.has(bone):
+		bones[bone].rotation += deg_to_rad(deg)
+
+
+func _move(bones: Dictionary, bone: String, by: Vector2) -> void:
+	if bones.has(bone):
+		bones[bone].position += by
+
+
+func _pose(bones: Dictionary) -> void:
+	var side := view != &"s" and view != &"n"
+	var t := pose * TAU
+	match clip:
+		&"walk", &"run":
+			var swing := _p("leg_swing", 24.0)
+			var arm := _p("arm_swing", 18.0)
+			var bob := _p("bob", 6.0)
+			var s := sin(t)
+			_move(bones, "hips", Vector2(0, -absf(s) * bob))
+			if side:
+				_rot(bones, "thigh_l", s * swing)
+				_rot(bones, "thigh_r", -s * swing)
+				_rot(bones, "shin_l", maxf(0.0, -s) * swing)
+				_rot(bones, "shin_r", maxf(0.0, s) * swing)
+				_rot(bones, "upper_arm_l", -s * arm)
+				_rot(bones, "upper_arm_r", s * arm)
+			else:
+				_move(bones, "thigh_l", Vector2(0, -maxf(0.0, s) * bob * 1.5))
+				_move(bones, "thigh_r", Vector2(0, -maxf(0.0, -s) * bob * 1.5))
+				_rot(bones, "upper_arm_l", s * arm * 0.4)
+				_rot(bones, "upper_arm_r", s * arm * 0.4)
+		&"windup":
+			_rot(bones, "upper_arm_r", -_p("windup_arm", 45.0) * pose)
+			_rot(bones, "torso", -_p("windup_twist", 6.0) * pose)
+		&"active":
+			var k := minf(1.0, pose * 3.0)
+			_rot(bones, "upper_arm_r", lerpf(-_p("windup_arm", 45.0), _p("punch_arm", 80.0), k))
+			_rot(bones, "forearm_r", lerpf(-40.0, 0.0, k))
+			_move(bones, "hand_r", Vector2(_p("punch_reach", 18.0) * k, 0) if side else Vector2(0, -_p("punch_reach", 18.0) * k * 0.5))
+			_rot(bones, "torso", _p("windup_twist", 6.0) * k)
+		&"recovery":
+			_rot(bones, "upper_arm_r", _p("punch_arm", 80.0) * (1.0 - pose))
+		&"hit":
+			_rot(bones, "torso", -_p("hit_lean", 10.0) * sin(pose * PI))
+			_rot(bones, "head", -_p("hit_lean", 10.0) * 0.5 * sin(pose * PI))
+		&"dodge":
+			_move(bones, "hips", Vector2(0, -_p("dodge_hop", 20.0) * sin(pose * PI)))
+		_:
+			var b := sin(_time * TAU / _p("idle_period", 2.0))
+			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
+	# Cloth lags the body: the cape swings back with speed and keeps a little sway.
+	var sway := sin(_time * 3.0) * _p("cape_sway", 3.0) + clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
+	_rot(bones, "cape_root", sway * 0.3 * (1.0 if side else 0.0))
+	_rot(bones, "cape_1", sway * 0.6)
+	_rot(bones, "cape_2", sway)
