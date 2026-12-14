@@ -1,14 +1,42 @@
 {
-  "schema":"accessibility@1",
-  "locales":["th","en"],
-  "text_scales":[1.0,1.25,1.5],
-  "base_font_size":16,
-  "toggle_actions":["guard","sprint","wai_khru"],
-  "reduced_shake_scale":0.0,
-  "defaults":{
-    "locale":"th",
-    "text_scale":0,
-    "reduce_screen_shake":false,
-    "hold_to_toggle":{"guard":false,"sprint":true,"wai_khru":false}
-  }
+  "schema": "accessibility@1",
+  "locales": [
+    "th",
+    "en"
+  ],
+  "text_scales": [
+    1.0,
+    1.25,
+    1.5
+  ],
+  "base_font_size": 16,
+  "toggle_actions": [
+    "guard",
+    "sprint",
+    "wai_khru"
+  ],
+  "reduced_shake_scale": 0.0,
+  "defaults": {
+    "locale": "th",
+    "text_scale": 0,
+    "reduce_screen_shake": false,
+    "hold_to_toggle": {
+      "guard": false,
+      "sprint": true,
+      "wai_khru": false
+    },
+    "reduce_flash": false,
+    "slow_motion": true,
+    "cut_in": true,
+    "volume": {
+      "Music": 0.8,
+      "SFX": 1.0,
+      "Voice": 1.0
+    }
+  },
+  "volume_buses": [
+    "Music",
+    "SFX",
+    "Voice"
+  ]
 }

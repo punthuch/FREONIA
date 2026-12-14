@@ -28,6 +28,7 @@ func _ready() -> void:
 	data = row if row is Dictionary else {}
 	_audio = AudioStreamPlayer.new()
 	_audio.name = "Sfx"
+	_audio.bus = &"SFX"
 	add_child(_audio)
 	var bus := get_node_or_null("/root/CombatBus")
 	if bus == null:
@@ -219,7 +220,8 @@ func play_sfx(path: String) -> void:
 	if path == "" or not ResourceLoader.exists(path):
 		return
 	_audio.stream = load(path)
-	_audio.play()
+	if AudioServer.get_driver_name() != "Dummy":
+		_audio.play()
 
 
 func _process(delta: float) -> void:

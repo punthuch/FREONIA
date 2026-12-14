@@ -15,6 +15,11 @@ var locale: String = "th"
 var text_scale_index: int = 0
 var reduce_screen_shake: bool = false
 var toggles: Dictionary = {}          # action id (String) -> bool
+## C-02: effect comfort options and bus volumes (0..1 linear, applied to AudioServer buses).
+var reduce_flash: bool = false
+var slow_motion: bool = true
+var cut_in: bool = true
+var volumes: Dictionary = {}          # bus name -> 0..1
 var hold_toggle := HoldToggle.new()
 var save_path: String = USER_PATH
 var _theme := Theme.new()
@@ -56,6 +61,13 @@ func reset_to_defaults() -> void:
 	locale = d.locale
 	text_scale_index = int(d.text_scale)
 	reduce_screen_shake = d.reduce_screen_shake
+	reduce_flash = bool(d.get("reduce_flash", false))
+	slow_motion = bool(d.get("slow_motion", true))
+	cut_in = bool(d.get("cut_in", true))
+	volumes.clear()
+	var vol: Dictionary = d.get("volume", {})
+	for bus in volume_buses():
+		volumes[bus] = clampf(float(vol.get(bus, 1.0)), 0.0, 1.0)
 	toggles.clear()
 	for action in defs.toggle_actions: _set_toggle_mode(action, d.hold_to_toggle.get(action, false))
 
@@ -85,6 +97,37 @@ func set_reduce_screen_shake(value: bool) -> void:
 	reduce_screen_shake = value
 	changed.emit(&"reduce_screen_shake")
 
+func volume_buses() -> Array: return defs.get("volume_buses", [])
+
+func volume(bus: String) -> float: return float(volumes.get(bus, 1.0))
+
+## Sets a bus volume (0..1) and applies it at once. False for an unknown bus.
+func set_volume(bus: String, value: float) -> bool:
+	if not bus in volume_buses() or not is_finite(value): return false
+	volumes[bus] = clampf(value, 0.0, 1.0)
+	_apply_volume(bus)
+	changed.emit(&"volume")
+	return true
+
+func _apply_volume(bus: String) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index < 0: return
+	var v := volume(bus)
+	AudioServer.set_bus_mute(index, v <= 0.001)
+	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(v, 0.001)))
+
+func set_reduce_flash(value: bool) -> void:
+	reduce_flash = value
+	changed.emit(&"reduce_flash")
+
+func set_slow_motion(value: bool) -> void:
+	slow_motion = value
+	changed.emit(&"slow_motion")
+
+func set_cut_in(value: bool) -> void:
+	cut_in = value
+	changed.emit(&"cut_in")
+
 func set_hold_to_toggle(action: String, value: bool) -> bool:
 	if not action in toggle_actions(): return false
 	_set_toggle_mode(action, value)
@@ -101,6 +144,7 @@ func _set_toggle_mode(action: String, value: bool) -> void:
 func apply() -> void:
 	Localization.set_locale(locale, locales())
 	_apply_theme()
+	for bus in volume_buses(): _apply_volume(bus)
 
 ## The root window theme carries the default font size, so every Control follows text size.
 func theme() -> Theme: return _theme
@@ -120,6 +164,10 @@ func save_user() -> bool:
 	cfg.set_value("accessibility", "text_scale", text_scale_index)
 	cfg.set_value("accessibility", "reduce_screen_shake", reduce_screen_shake)
 	for action in toggle_actions(): cfg.set_value("hold_to_toggle", action, is_toggle(action))
+	cfg.set_value("effects", "reduce_flash", reduce_flash)
+	cfg.set_value("effects", "slow_motion", slow_motion)
+	cfg.set_value("effects", "cut_in", cut_in)
+	for bus in volume_buses(): cfg.set_value("volume", bus, volume(bus))
 	return cfg.save(save_path) == OK
 
 ## Loads the player's file; any missing or invalid entry keeps its default. Returns false if no file.
@@ -135,4 +183,10 @@ func load_user() -> bool:
 	for action in toggle_actions():
 		var v: Variant = cfg.get_value("hold_to_toggle", action, is_toggle(action))
 		if v is bool: _set_toggle_mode(action, v)
+	for key in ["reduce_flash", "slow_motion", "cut_in"]:
+		var e: Variant = cfg.get_value("effects", key, get(key))
+		if e is bool: set(key, e)
+	for bus in volume_buses():
+		var b: Variant = cfg.get_value("volume", bus, volume(bus))
+		if (b is float or b is int) and is_finite(b): volumes[bus] = clampf(float(b), 0.0, 1.0)
 	return true

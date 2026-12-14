@@ -1,0 +1,49 @@
+{
+ "schema": "skill_fx@1",
+ "id": "muay_elephant_quake",
+ "tier": "medium",
+ "note": "Combo finisher: banner, short zoom, ground ring.",
+ "on": {
+  "combo": [
+   {
+    "type": "name_banner",
+    "key": "COMBO_ELEPHANT_QUAKE",
+    "sec": 1.0,
+    "color": "#ffcf5a"
+   },
+   {
+    "type": "camera_zoom",
+    "fov_delta": -4,
+    "in_sec": 0.06,
+    "hold_sec": 0.18,
+    "out_sec": 0.25
+   },
+   {
+    "type": "ring",
+    "color": "#c8102e",
+    "radius": 2.2,
+    "sec": 0.35
+   },
+   {
+    "type": "burst",
+    "color": "#ffcf5a",
+    "count": 24,
+    "speed": [
+     3,
+     6
+    ],
+    "life": 0.4,
+    "size": 0.06
+   },
+   {
+    "type": "sfx",
+    "sound": "impact_heavy",
+    "volume_db": -3
+   },
+   {
+    "type": "camera_shake",
+    "strength": 0.08
+   }
+  ]
+ }
+}

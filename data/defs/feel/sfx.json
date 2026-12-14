@@ -1,0 +1,14 @@
+{"schema":"sfx@1",
+ "note":"C-02: sound ids used by skill_fx cues and Juice. Every file must have a row in assets/audio/AUDIO_MANIFEST.md (CC0 or owner). Missing files are skipped, never fatal.",
+ "bus":"SFX",
+ "max_distance":30.0,
+ "sounds":{
+  "hit_punch":"res://assets/audio/sfx/hit_punch.wav",
+  "hit_sword":"res://assets/audio/sfx/hit_sword.wav",
+  "whoosh":"res://assets/audio/sfx/whoosh.wav",
+  "impact_heavy":"res://assets/audio/sfx/impact_heavy.wav",
+  "ching":"res://assets/audio/sfx/ching.wav",
+  "gong":"res://assets/audio/sfx/gong.wav"},
+ "hit_by_weapon":{"muay":"hit_punch","sword_single":"hit_sword","sword_dual":"hit_sword","sword_two_handed":"hit_sword","spear":"hit_sword"},
+ "heavy_qualities":["critical","weak_point","perfect"],
+ "pitch_jitter":0.08}

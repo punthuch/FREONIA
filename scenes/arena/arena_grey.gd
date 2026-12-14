@@ -126,6 +126,13 @@ func _ensure_juice() -> void:
 	juice.camera = camera
 	juice.hit_stop = hit_stop
 	add_child(juice)
+	if get_node_or_null("SkillFx") == null:
+		# C-02: skill, combo and burst presentation + positional hit sounds.
+		var fx := SkillFxPlayer.new()
+		fx.name = "SkillFx"
+		fx.camera = camera
+		fx.juice = juice
+		add_child(fx)
 
 
 func _ensure_debug_overlay() -> void:

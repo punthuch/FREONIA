@@ -1,0 +1,38 @@
+{
+ "schema": "skill_fx@1",
+ "id": "muay_elbow_strike",
+ "tier": "light",
+ "note": "Basic attack family: quick and readable.",
+ "on": {
+  "windup": [
+   {
+    "type": "sfx",
+    "sound": "whoosh",
+    "volume_db": -8
+   }
+  ],
+  "active": [
+   {
+    "type": "trail",
+    "color": "#c8102e",
+    "width": 0.18,
+    "radius": 0.9,
+    "arc_deg": 100,
+    "sec": 0.18
+   }
+  ],
+  "hit": [
+   {
+    "type": "burst",
+    "color": "#c8102e",
+    "count": 10,
+    "speed": [
+     2,
+     4
+    ],
+    "life": 0.25,
+    "size": 0.05
+   }
+  ]
+ }
+}
