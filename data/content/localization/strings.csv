@@ -482,3 +482,23 @@ ADMIN_REACTIONS,ปฏิกิริยาธาตุ,Reactions
 ADMIN_STATUSES,สถานะ,Statuses
 ADMIN_CLIP_TALK,พูดคุย,Talk
 ADMIN_CLIP_FALL,ล้มลง,Fall
+FLOW_GAME_TITLE,ผู้ไร้พันธนาการ,The Legend of the Unbound
+FLOW_START,เริ่มเกม,Start
+FLOW_LANGUAGE,ภาษา,Language
+FLOW_QUIT,ออกจากเกม,Quit
+FLOW_CONTINUE,ไปต่อ,Continue
+FLOW_STAND_IN,ฉากนี้ยังไม่ได้สร้าง,This scene is not built yet
+FLOW_MENU,เมนูหลัก,Main menu
+FLOW_INTRO,บทนำ,Intro
+FLOW_INTRO_BODY,(ร่าง) บทนำหนังใหญ่จะอยู่ตรงนี้,(Stand-in) The shadow-puppet intro goes here
+FLOW_VILLAGE,หมู่บ้าน,Village
+FLOW_VILLAGE_BODY,(ร่าง) หมู่บ้านและตลาดจะอยู่ตรงนี้,(Stand-in) The village and market go here
+FLOW_CAMP,ค่ายมวย,Boxing camp
+FLOW_FIELD,ทุ่งนา,Rice field
+FLOW_FIELD_BODY,(ร่าง) ทุ่งนาและศัตรูจะอยู่ตรงนี้,(Stand-in) The field and its enemies go here
+FLOW_BOSS,บอส,Boss
+FLOW_BOSS_BODY,(ร่าง) การต่อสู้กับบอสจะอยู่ตรงนี้,(Stand-in) The boss fight goes here
+FLOW_ENDING,ตอนจบ,Ending
+FLOW_ENDING_BODY,(ร่าง) ฉากจบจะอยู่ตรงนี้,(Stand-in) The ending goes here
+FLOW_CREDITS,เครดิต,Credits
+FLOW_CREDITS_BODY,(ร่าง) รายชื่อผู้สร้างจะอยู่ตรงนี้,(Stand-in) The credits go here

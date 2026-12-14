@@ -12,3 +12,7 @@ func _ready() -> void:
 	print("The Legend of the Unbound — boot")
 	print("Godot version: ", version_str)
 	print("Engine.get_version_info(): ", info)
+	# WP-V.1: start the showcase flow at the title menu.
+	var flow := get_node_or_null("/root/SceneFlow")
+	if flow != null:
+		flow.call_deferred("go_to", &"menu")
