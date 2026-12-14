@@ -1,0 +1,1 @@
+{"schema":"item@1","id":"food_mango_sticky_rice","label_key":"ITEM_FOOD_MANGO_STICKY_RICE","kind":"consumable","stack":10,"effect":{"heal_hp":30,"apply_status":"buff_well_fed_sweet"}}

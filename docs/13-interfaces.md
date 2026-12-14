@@ -249,6 +249,12 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 {"schema":"item@1","id":"potion_heal_small","label_key":"ITEM_POTION_HEAL_SMALL","kind":"consumable","stack":20,"effect":{"heal_hp":50}}
 // equipment: stack 1, slot in ["hands"] (P3), weapon id, armor int >= 0, modifiers {ATTR: int} applied as
 //   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
+// WP-V.13 (additive): consumable effect = {"heal_hp": int > 0} and/or {"apply_status": status@1 id}, no other keys.
+//   Inventory.use(item_id, resources, effects = null): apply_status needs the actor's EffectManager; food can be
+//   eaten at full HP for its buff (heal skipped); nothing is spent unless the heal or the status works.
+//   Buffs are status@1 rows in data/defs/buffs/ (tags include "buff"); the scene sets up EffectManager with
+//   statuses/ + buffs/ rows. data/defs/statuses/ stays the 12 combat statuses (ReactionDetector).
+// data/defs/items/food_mango_sticky_rice.json  {"effect":{"heal_hp":30,"apply_status":"buff_well_fed_sweet"}}
 // data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)
 
 // data/defs/effects/wai_khru.json  (waikru@1, WP-3.10, approved by LEAD 2026-12-14)
