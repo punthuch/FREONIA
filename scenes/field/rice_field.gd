@@ -77,15 +77,10 @@ func _on_actor_died(actor_id: StringName) -> void:
 	defeats += 1
 	_refresh_goal()
 	enemy_defeated.emit(actor_id, defeats)
-	var node: Node = entry.node
-	get_tree().create_timer(float(layout.get("remove_after_sec", 1.2)), false).timeout.connect(
-		func() -> void:
-			if is_instance_valid(node):
-				node.queue_free())
-	get_tree().create_timer(float(layout.get("respawn_sec", 6.0)), false).timeout.connect(
-		func() -> void:
-			if is_inside_tree():
-				spawn(entry.spawn))
+	# Bound methods, not lambdas: the timers belong to the SceneTree and may fire after this field
+	# (and the enemy) are gone; a bound callable on a freed object is dropped quietly (V.17 bug bash).
+	get_tree().create_timer(float(layout.get("remove_after_sec", 1.2)), false).timeout.connect(_remove_body.bind(weakref(entry.node)))
+	get_tree().create_timer(float(layout.get("respawn_sec", 6.0)), false).timeout.connect(_respawn.bind(entry.spawn))
 	if not _done and defeats >= int(layout.get("goal_defeats", 6)):
 		_done = true
 		var bus := get_node_or_null("/root/CombatBus")
@@ -100,3 +95,14 @@ func _refresh_goal() -> void:
 
 func _vec(v: Variant) -> Vector3:
 	return Vector3(float(v[0]), float(v[1]), float(v[2])) if v is Array and v.size() >= 3 else Vector3.ZERO
+
+
+func _remove_body(ref: WeakRef) -> void:
+	var node := ref.get_ref() as Node
+	if node != null:
+		node.queue_free()
+
+
+func _respawn(spawn_index: int) -> void:
+	if is_inside_tree():
+		spawn(spawn_index)

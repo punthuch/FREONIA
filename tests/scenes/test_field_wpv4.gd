@@ -75,6 +75,14 @@ func _run() -> void:
 	_check(field.defeats >= 15, "defeats keep coming (%d)" % field.defeats)
 	_check(flags.count(&"cleared_rice_field") == 1, "exit flag once (%d)" % flags.count(&"cleared_rice_field"))
 	_check(field.enemies.size() >= 2, "field stays populated (%d)" % field.enemies.size())
+
+	# V.17: a defeat right before leaving the field leaves timers behind; they must fire quietly
+	# (run_all fails on any engine ERROR, such as a lambda whose captured enemy was freed).
+	var any_id: StringName = field.enemies.keys()[0]
+	field.enemies[any_id].node.combat_actor.receive_damage(100000)
+	field.queue_free()
+	await create_timer(7.0, true, false, true).timeout
+	_check(true, "timers after leaving the field")
 	print("Field tests ", "passed" if failures == 0 else "FAILED: %d" % failures)
 	quit(1 if failures else 0)
 
