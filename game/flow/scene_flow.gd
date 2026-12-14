@@ -9,7 +9,7 @@
 ## C-04: the last checkpoint is also written to a save file (save_now: on checkpoint entry, on level
 ## up, on window close), so the title menu can Continue. Values are stored with var_to_str (ints stay
 ## ints) and written to a temp file first, then renamed over the old save, so a crash mid-write never
-## leaves a broken save. The player's growth is refreshed into the save on every save_now.
+## leaves a broken save. The player's growth and clothes are refreshed into the save on every save_now.
 extends Node
 
 signal step_changed(step_id: StringName)
@@ -17,6 +17,9 @@ signal retry_offered
 
 const FLOW_PATH := "res://data/defs/flow/m1_flow.json"
 const SAVE_SCHEMA := "m1_save@1"
+## State that is always current in the save, not only as it was at the checkpoint (C-04 growth,
+## C-06 owned and worn clothes).
+const LIVE_SAVE_KEYS := ["growth", "player_equipment"]
 
 var steps: Array = []          # step rows in order
 var current: StringName = &""
@@ -169,11 +172,12 @@ func save_now() -> bool:
 		return false
 	var state := checkpoint_state.duplicate(true)
 	for n in _providers():
-		if String(n.checkpoint_key()) == "growth":
+		var key := String(n.checkpoint_key())
+		if key in LIVE_SAVE_KEYS:
 			var g: Variant = n.checkpoint_save()
 			if g is Dictionary and not g.is_empty():
-				state["growth"] = g
-				checkpoint_state["growth"] = g.duplicate(true)
+				state[key] = g
+				checkpoint_state[key] = g.duplicate(true)
 	var text := var_to_str({"schema": SAVE_SCHEMA, "step": String(checkpoint_step), "carry": state})
 	var tmp := save_path + ".tmp"
 	var f := FileAccess.open(tmp, FileAccess.WRITE)
@@ -286,7 +290,8 @@ func _build_retry_panel() -> void:
 func _on_flag(flag: StringName, value: Variant) -> void:
 	var row := step(current)
 	if not row.is_empty() and row.get("exit_flag", "") == String(flag) and value and not busy:
-		next()
+		# Deferred: every other listener of this flag (e.g. a reward) runs in the scene first.
+		next.call_deferred()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

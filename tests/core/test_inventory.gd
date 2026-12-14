@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 240 and capacity == 20, "data: 5 hand items, 4 off-hand items, 230 warrior pieces, 1 potion; capacity 20")
+	check(rows.size() == 244 and capacity == 20, "data: 6 hand items, 4 off-hand items, 230 warrior pieces, 3 C-06 M1 clothes, 1 potion; capacity 20")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()

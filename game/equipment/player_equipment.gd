@@ -12,6 +12,8 @@ const ITEMS_DIR := "res://data/defs/items"
 const RULES_PATH := "res://data/defs/rules/inventory_rules.json"
 const WARDROBE_RULES := "res://data/defs/rules/wardrobe_rules.json"
 const SET_BONUS_RULES := "res://data/defs/rules/set_bonus_rules.json"
+## C-06: clothes earned in play (item_rewards@1); they start outside the bag.
+const REWARDS_PATH := "res://data/defs/rules/item_rewards.json"
 ## Every gear piece slot of core Inventory (WP-A.2c: 23), i.e. all but the main and off hand.
 const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"mongkhon", &"face_1", &"face_2", &"neck", &"back", &"cape",
 	&"top", &"arms", &"prajiad", &"gloves", &"wrist", &"bottom", &"belt", &"shins", &"knees", &"ankle", &"feet",
@@ -25,6 +27,9 @@ const DEFAULT_WEAPON := &"hand_wraps_basic"
 
 ## slot is a gear slot, &"hands", or a cosmetic slot; value is the item id (gear, hands) or look id (cosmetic).
 signal equipment_changed(slot: StringName, value: StringName)
+signal item_granted(item_id: StringName)
+## What the player owns changed (an item granted, or a carried / saved bag loaded).
+signal owned_changed
 
 var inventory: Inventory
 ## WP-A.2c: fashion, hide, dye, appearance and saved outfits (looks only; stats stay with the real gear).
@@ -34,6 +39,7 @@ var _order: Array[StringName] = []
 var _sets: Array[StringName] = []      # look ids in tier order, e.g. warrior_10 … warrior_100
 var _shown := {}          # slot -> what the visuals were last told
 var cosmetics := {&"hair": &"", &"effect": &""}
+var reward_items := {}    # item id -> true: earned in play, not in the starting bag
 
 
 func _ready() -> void:
@@ -54,12 +60,18 @@ func _ready() -> void:
 	if not inventory.setup(list, maxi(capacity, list.size())):
 		push_error("PlayerEquipment: inventory setup failed")
 		return
+	var rw: Variant = JSON.parse_string(FileAccess.get_file_as_string(REWARDS_PATH)) if FileAccess.file_exists(REWARDS_PATH) else null
+	if rw is Dictionary and rw.get("rewards") is Array:
+		for r in rw.rewards:
+			if r is Dictionary and r.get("item") is String:
+				reward_items[StringName(r.item)] = true
 	for row in list:
 		rows[StringName(row.id)] = row
 		if row.kind != "equipment":
 			continue
 		_order.append(StringName(row.id))
-		inventory.add(StringName(row.id))
+		if not reward_items.has(StringName(row.id)):
+			inventory.add(StringName(row.id))
 		if row.has("look") and not _sets.has(StringName(row.look)):
 			_sets.append(StringName(row.look))
 	_sets.sort_custom(func(a: StringName, b: StringName) -> bool: return _tier(a) < _tier(b))
@@ -91,6 +103,7 @@ func checkpoint_load(state: Dictionary) -> bool:
 		for slot in cosmetics:
 			cosmetics[slot] = StringName(state.cosmetics.get(slot, cosmetics[slot]))
 	_apply_visuals()
+	owned_changed.emit()
 	return true
 
 
@@ -103,11 +116,30 @@ static func _tier(look: StringName) -> int:
 	return String(look).get_slice("_", String(look).get_slice_count("_") - 1).to_int()
 
 
-## Item ids for a slot (a gear slot or &"hands"), gear by tier.
+## True when the item is in the bag or worn.
+func owns(item_id: StringName) -> bool:
+	if inventory == null or not rows.has(item_id):
+		return false
+	return inventory.count(item_id) > 0 or inventory.equipped(String(rows[item_id].get("slot", ""))) == item_id
+
+
+## C-06: gives an earned item once (into the bag) and wears it so it shows at once. False when the
+## item is unknown or already owned.
+func grant(item_id: StringName, wear := true) -> bool:
+	if inventory == null or not rows.has(item_id) or owns(item_id) or not inventory.add(item_id):
+		return false
+	if wear and rows[item_id].kind == "equipment":
+		equip(item_id)
+	item_granted.emit(item_id)
+	owned_changed.emit()
+	return true
+
+
+## Item ids for a slot (a gear slot or &"hands") that the player owns, gear by tier.
 func items_for(slot: StringName) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in _order:
-		if StringName(rows[id].slot) == slot:
+		if StringName(rows[id].slot) == slot and owns(id):
 			out.append(id)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool:
 		return _tier(StringName(rows[a].get("look", "x_0"))) < _tier(StringName(rows[b].get("look", "x_0"))))
