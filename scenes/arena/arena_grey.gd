@@ -56,6 +56,7 @@ func _ready() -> void:
 	_ensure_skill_tree_panel()
 	_ensure_equipment()
 	_ensure_paper_dolls()
+	_ensure_juice()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -112,6 +113,17 @@ func _ensure_anim_bridges_and_hit_stop() -> void:
 			bridge.name = "ActionAnimBridge"
 			host.add_child(bridge)
 		hit_stop.register_bridge(bridge)
+
+
+## WP-V.11: hit-stop by quality, parry slow motion, shake, squash, sparks and chain shards.
+func _ensure_juice() -> void:
+	if get_node_or_null("Juice") != null:
+		return
+	var juice := Juice.new()
+	juice.name = "Juice"
+	juice.camera = camera
+	juice.hit_stop = hit_stop
+	add_child(juice)
 
 
 func _ensure_debug_overlay() -> void:

@@ -255,7 +255,16 @@ func _effects() -> void:
 	var fired := sb.fx.fired.size()
 	if fired < buttons.size():
 		issue("only %d effects logged for %d buttons" % [fired, buttons.size()])
+	# Quiet the room so only the buttons' effects are measured (combat hits add their own sparks/shake).
+	var held := []
+	for e in sb.arena.get_tree().get_nodes_in_group(&"enemy"):
+		if "test_disable_ai" in e and not e.test_disable_ai:
+			e.test_disable_ai = true
+			held.append(e)
 	await _frames(60 * 11)
+	for e in held:
+		if is_instance_valid(e):
+			e.test_disable_ai = false
 	var after := sb.fx.get_child_count()
 	var markers := sb.dummy.find_children("Status_*", "", true, false).size()
 	note("effect nodes before %d, 11 s after %d; status markers left %d" % [before, after, markers])
