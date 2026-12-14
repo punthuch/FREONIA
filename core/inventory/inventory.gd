@@ -1,5 +1,5 @@
 ## Minimal inventory + equipment (WP-3.6 core half). item@1 defs: equipment (slot, armor, attribute
-## modifiers) or consumable (effect.heal_hp). Equipped items leave the bag; their modifiers go to
+## modifiers) or consumable (effect.heal_hp and/or effect.apply_status, WP-V.13 food buffs). Equipped items leave the bag; their modifiers go to
 ## CharacterAttributes.set_modifier("equip:<slot>", ...) and their armor to equipment_armor(),
 ## which the caller adds to derived armor for CombatContext.defender_armor (docs/13).
 class_name Inventory
@@ -46,13 +46,22 @@ func remove(item_id: StringName, amount: int = 1) -> bool:
 	changed.emit()
 	return true
 
-## Uses one consumable on `resources` (ActorResources). Nothing is spent if the effect fails
-## (dead actor, or already at full HP).
-func use(item_id: StringName, resources: ActorResources) -> bool:
+## Uses one consumable on `resources` (ActorResources). Nothing is spent if no part of the effect
+## works (dead actor, already at full HP with nothing else to give, or the status is refused).
+## WP-V.13: effect.apply_status needs `effects` (the actor's EffectManager); food can be eaten at full HP
+## for its buff, and its heal part is then skipped.
+func use(item_id: StringName, resources: ActorResources, effects: RefCounted = null) -> bool:
 	if count(item_id) < 1 or resources == null or _defs[item_id].kind != "consumable": return false
-	var heal := int(_defs[item_id].effect.heal_hp)
-	if resources.dead or resources.current(&"hp") >= resources.maximum(&"hp"): return false
-	if not resources.heal(heal): return false
+	if resources.dead: return false
+	var effect: Dictionary = _defs[item_id].effect
+	var status: StringName = StringName(effect.get("apply_status", ""))
+	if status != &"" and (effects == null or not effects.has_method("apply")): return false
+	var heal := int(effect.get("heal_hp", 0))
+	var can_heal := heal > 0 and resources.current(&"hp") < resources.maximum(&"hp")
+	var worked := false
+	if status != &"": worked = effects.apply(status, StringName("item:" + item_id))
+	if can_heal and resources.heal(heal): worked = true
+	if not worked: return false
 	return remove(item_id)
 
 ## Equips from the bag; a previously equipped item goes back to the bag (fails if it cannot).
@@ -129,7 +138,8 @@ func _modifiers(item_id: StringName) -> Dictionary:
 	return out
 
 ## item@1 (new, WP-3.6): equipment needs slot in SLOTS, weapon id, armor >= 0, integer attribute
-## modifiers; consumable needs effect.heal_hp > 0. stack >= 1 (equipment stack 1).
+## modifiers; consumable needs effect with heal_hp > 0 (integer) and/or apply_status (status@1 id), and no
+## other keys (WP-V.13). stack >= 1 (equipment stack 1).
 static func valid_def(row: Variant) -> bool:
 	if not row is Dictionary or row.get("schema") != "item@1": return false
 	if not row.get("id") is String or row.id.is_empty() or not row.get("label_key") is String: return false
@@ -147,7 +157,12 @@ static func valid_def(row: Variant) -> bool:
 			return true
 		"consumable":
 			var effect: Variant = row.get("effect")
-			if not effect is Dictionary or effect.size() != 1: return false
-			var heal: Variant = effect.get("heal_hp")
-			return WeaponDef.numeric(heal) and heal > 0 and floor(heal) == heal
+			if not effect is Dictionary or effect.is_empty(): return false
+			for key in effect:
+				if not key in ["heal_hp", "apply_status"]: return false
+			if effect.has("heal_hp"):
+				var heal: Variant = effect.heal_hp
+				if not WeaponDef.numeric(heal) or heal <= 0 or floor(heal) != heal: return false
+			if effect.has("apply_status") and (not effect.apply_status is String or effect.apply_status.is_empty()): return false
+			return true
 	return false

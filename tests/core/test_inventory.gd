@@ -7,6 +7,7 @@ const Stats = preload("res://core/attributes/derived_stats.gd")
 const BASIC := &"hand_wraps_basic"
 const STRONG := &"hand_wraps_reinforced"
 const POTION := &"potion_heal_small"
+const FOOD := &"food_mango_sticky_rice"
 
 var failures := 0
 var events := Bus.new()
@@ -23,12 +24,44 @@ func bag() -> Inventory:
 	check(inv.setup(rows, capacity), "setup")
 	return inv
 
+## WP-V.13: food heals and applies a buff status through the actor's EffectManager.
+func _test_food(attrs: RefCounted) -> void:
+	var status_rows: Array = []
+	for dir in ["res://data/defs/statuses", "res://data/defs/buffs"]:
+		for file in DirAccess.get_files_at(dir):
+			if file.ends_with(".json"): status_rows.append(JSON.parse_string(FileAccess.get_file_as_string(dir.path_join(file))))
+	var status_rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/status_rules.json"))
+	var fx := EffectManager.new()
+	check(fx.setup(status_rows, status_rules, &"p"), "effects setup with food buff")
+	var res := ActorResources.new()
+	check(res.setup(&"p", Stats.calculate(attrs.snapshot()), {"regen_per_sec":{"hp":0,"mp":0,"sta":0},
+		"resource_step":0.1, "sta_regen_delay":1.0}, events), "food resources")
+	var inv := bag()
+	check(inv.add(FOOD, 3), "food stacks")
+	check(not inv.use(FOOD, res) and inv.count(FOOD) == 3, "no EffectManager: refused, nothing spent")
+	check(inv.use(FOOD, res, fx) and inv.count(FOOD) == 2, "full HP: eaten for the buff")
+	check(fx.modifier(&"heal_received_pct") > 0.0 and fx.modifier(&"move_speed_pct") > 0.0, "buff modifiers active")
+	var full := res.current(&"hp")
+	res.take_damage(50)
+	check(inv.use(FOOD, res, fx) and res.current(&"hp") == full - 50 + 30 and inv.count(FOOD) == 1, "heals 30 and refreshes buff")
+	fx.set_immune(&"food")
+	res.take_damage(1)
+	check(inv.use(FOOD, res, fx) and inv.count(FOOD) == 0, "buff refused but heal works: still eaten")
+	inv.add(FOOD)
+	res.take_damage(100000)
+	check(not inv.use(FOOD, res, fx) and inv.count(FOOD) == 1, "dead: not eaten")
+	var bad := {"schema":"item@1","id":"x","label_key":"X","kind":"consumable","stack":1}
+	for effect in [{}, {"heal_hp":0}, {"apply_status":""}, {"apply_status":5}, {"heal_hp":10,"mana":5}, {"heal_hp":1.5}]:
+		check(not Inventory.valid_def(bad.merged({"effect": effect})), "reject effect %s" % effect)
+	for effect in [{"heal_hp":10}, {"apply_status":"slow"}, {"heal_hp":10,"apply_status":"slow"}]:
+		check(Inventory.valid_def(bad.merged({"effect": effect})), "accept effect %s" % effect)
+
 func _initialize() -> void:
 	for file in DirAccess.get_files_at("res://data/defs/items"):
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 3 and capacity == 20, "data: 2 wraps + 1 potion, capacity 20")
+	check(rows.size() == 4 and capacity == 20, "data: 2 wraps + 1 potion + 1 food (WP-V.13), capacity 20")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -64,6 +97,7 @@ func _initialize() -> void:
 	res.take_damage(1000)
 	check(not inv.use(POTION, res) and inv.count(POTION) == 1, "dead: not used")
 	check(not inv.use(BASIC, res), "wraps are not consumable")
+	_test_food(attrs)
 
 	# Save / atomic load re-applies equipment.
 	inv.equip(BASIC, attrs)

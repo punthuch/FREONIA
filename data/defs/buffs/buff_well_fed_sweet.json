@@ -1,0 +1,1 @@
+{"schema": "status@1", "id": "buff_well_fed_sweet", "label_key": "STATUS_WELL_FED_SWEET", "duration_sec": 300, "max_stacks": 1, "refresh": "refresh", "tags": ["buff", "food"], "modifiers": {"heal_received_pct": 0.2, "move_speed_pct": 0.05}}
