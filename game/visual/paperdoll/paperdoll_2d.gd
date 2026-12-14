@@ -407,6 +407,22 @@ func _process(delta: float) -> void:
 		(b as Bone2D).transform = (b as Bone2D).rest
 	_advance_stride(delta)
 	_pose(bones)
+	for suffix in ["_l", "_r"]:
+		_fit_link("thigh" + suffix, bones.get("shin" + suffix))
+		_fit_link("shin" + suffix, bones.get("foot" + suffix))
+
+
+# The projected stride changes the distance between joints. Match both
+# painted layers to the new endpoint without scaling the child bones.
+func _fit_link(link: String, end: Bone2D) -> void:
+	if end == null or is_zero_approx(end.rest.origin.y):
+		return
+	var fit := Transform2D.IDENTITY
+	fit.y += (end.position - end.rest.origin) / end.rest.origin.y
+	for slot in [&"body", &"bottom"]:
+		var layer := sprite(view, slot, link)
+		if layer:
+			layer.transform = fit
 
 
 func _p(key: String, fallback: float) -> float:
