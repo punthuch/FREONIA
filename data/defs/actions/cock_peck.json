@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"cock_peck","family":"atk_a","weapon":"beak_spur",
+ "windup":0.25,"active":0.10,"recovery":0.30,
+ "cancel_into":[],"tags":["attack"],
+ "cost":{},"poise_damage":6,"hitbox":{"shape":"box","size":[0.6,0.8,1.2],"offset":[0,0.5,0.8]}}

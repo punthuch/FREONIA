@@ -1,0 +1,3 @@
+{"schema":"enemy@1","id":"field_ghost","label_key":"ENEMY_FIELD_GHOST","level":3,
+ "attributes":{"INS":10,"FOC":9,"END":12,"SPD":8},"weapon":"ghost_touch","actions":["ghost_swipe","ghost_wail"],
+ "ai":{"aggro_range":9,"attack_range":2.0,"telegraph":0.6},"resist":{"pierce":0.2,"spiritual":0.3}}

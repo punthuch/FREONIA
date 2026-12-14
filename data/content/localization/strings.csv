@@ -509,3 +509,6 @@ BOSS_CHAIN_LEFT_HORN,โซ่เขาซ้าย,Left horn chain
 BOSS_CHAIN_RIGHT_HORN,โซ่เขาขวา,Right horn chain
 BOSS_CHAIN_NECK,โซ่คอ,Neck chain
 BOSS_CHAIN_BUFFALO_FREED,โซ่ขาดแล้ว ควายป่ากลับคืนสู่ทุ่ง,The chains are broken. The buffalo returns to the fields.
+ENEMY_WILD_COCK,ไก่ชนป่า,Wild fighting cock
+ENEMY_FIELD_GHOST,ผีหัวไร่ปลายนา,Field-edge ghost
+FLOW_FIELD_GOAL,ปราบศัตรูในทุ่ง %d/%d,Defeat field foes %d/%d
