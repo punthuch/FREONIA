@@ -13,8 +13,26 @@ opens a PR or publishes. Codex: `codex/WP-A.2b-equip-visuals`. Claude: `claude/W
 - `assets/models/a2/equip/equipment_visuals.gd`, `class_name EquipmentVisuals`, a Node at `Model/EquipmentVisuals` in
   `assets/models/a2/warrior.tscn` (confirmed by Codex and the owner 2026-12-14). The owner's second reference
   ("Freonia 2D Warrior System Infographic.png") asks for a paper doll: every slot can show any tier (mix and match).
-  - `set_piece(slot: StringName, tier_id: StringName) -> bool`. The slot is one of `hair, head, top, arms, belt, bottom, legs, cape, effect`,
-    where head means the head accessory. tier_id is `warrior_10` … `warrior_100`, and `&""` means no piece in that slot.
+  - `set_piece(slot: StringName, tier_id: StringName) -> bool`. Slots follow the owner's list of 2026-12-14:
+    | slot | wear |
+    |---|---|
+    | hair | hairstyle (look only) |
+    | head_1, head_2 | two head layers: hat or helm, and a head ornament |
+    | face_1, face_2 | two face pieces: mask, and mouth cloth |
+    | neck | necklace, scarf or shoulder sash |
+    | top | shirt or body armor |
+    | arms | arm armor |
+    | bottom | pants |
+    | cape | cape |
+    | belt | waist sash |
+    | feet | shoes |
+    | shins | shin guards |
+    | knees | knee guards |
+    | acc_1, acc_2 | other ornaments (draft: two) |
+    | yant | ยันต์, boosts magic (draft: MND) |
+    | effect | aura (look only) |
+
+    tier_id is `warrior_10` … `warrior_100`, and `&""` means no piece in that slot.
   - `set_outfit(tier_id) -> bool`: every slot shows that tier.
   - `set_weapon(id) -> bool`: one of `hand_wraps_basic, hand_wraps_reinforced, staff, sword_single, ngao`.
   - Unknown ids return false and change nothing. `get_outfit()`, `get_weapon()`.
@@ -26,10 +44,10 @@ opens a PR or publishes. Codex: `codex/WP-A.2b-equip-visuals`. Claude: `claude/W
 - The budget is unchanged: at most 3k tris for any combination, flat colours, origin at the feet, -Z forward, and named meshes.
 
 ## 2. Claude: arena picker and inventory link (done locally on `claude/WP-A.2b-equip-picker`)
-- Core: `Inventory.SLOTS` = `hands, head, top, arms, belt, bottom, legs, cape`. The weapon is `hands`.
+- Core: `Inventory.SLOTS` = `hands` (the weapon) plus every slot above except hair and effect.
   - Only hands items carry `weapon`.
   - The optional `look` field is the visual id (for example `warrior_30`).
-- Data: 70 gear items `warrior_<lv>_<slot>` (all stats are drafts: armor by tier, END on tops), plus the weapons `staff`,
+- Data: 160 gear items `warrior_<lv>_<slot>` (16 slots × 10 tiers) (all stats are drafts: armor by tier, END on tops), plus the weapons `staff`,
   `sword_single` and `ngao`, next to the existing hand wraps. Thai names use the owner's tier titles.
 - `PlayerEquipment` (child of Player) owns the Inventory and decides what the warrior wears.
   - Equipping goes through core (stats and armor), then `set_piece(slot, look)` and `set_weapon(id)`.

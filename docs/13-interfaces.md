@@ -247,7 +247,7 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 // data/defs/items/*.json  (item@1, WP-3.6, approved by LEAD 2026-12-13)
 {"schema":"item@1","id":"hand_wraps_basic","label_key":"ITEM_HAND_WRAPS_BASIC","kind":"equipment","slot":"hands","weapon":"muay","stack":1,"armor":1,"modifiers":{"PWR":1}}
 {"schema":"item@1","id":"potion_heal_small","label_key":"ITEM_POTION_HEAL_SMALL","kind":"consumable","stack":20,"effect":{"heal_hp":50}}
-// equipment: stack 1, slot in ["hands","head","top","arms","belt","bottom","legs","cape"] (WP-A.2b); only hands items have a weapon id;
+// equipment: stack 1, slot in ["hands","head_1","head_2","face_1","face_2","neck","top","arms","bottom","cape","belt","feet","shins","knees","acc_1","acc_2","yant"] (WP-A.2b); only hands items have a weapon id;
 //   optional "look" = visual id for the model (e.g. "warrior_30", EquipmentVisuals.set_piece(slot, look)); armor int >= 0, modifiers {ATTR: int} applied as
 //   CharacterAttributes modifier "equip:<slot>". consumable: effect {"heal_hp": int > 0}, stack >= 1.
 // data/defs/rules/inventory_rules.json: {"schema":"inventory_rules@1","capacity":20}  (distinct stacks, draft)

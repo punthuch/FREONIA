@@ -7,7 +7,7 @@ extends RefCounted
 
 const ATTR_IDS := ["PWR", "SPD", "END", "FOC", "MND", "KNO", "DEX", "INS"]
 ## hands = weapon; the rest are warrior gear pieces that mix and match (WP-A.2b, owner paper-doll reference).
-const SLOTS := ["hands", "head", "top", "arms", "belt", "bottom", "legs", "cape"]
+const SLOTS := ["hands", "head_1", "head_2", "face_1", "face_2", "neck", "top", "arms", "bottom", "cape", "belt", "feet", "shins", "knees", "acc_1", "acc_2", "yant"]
 
 signal changed
 
@@ -102,6 +102,7 @@ func save_data() -> Dictionary:
 
 ## Atomic; re-applies equipment modifiers on `attrs` only after everything validated. No signals.
 func load_data(data: Dictionary, attrs: RefCounted) -> bool:
+	data = migrate_save(data)
 	if _defs.is_empty() or attrs == null or not data.get("bag") is Dictionary or not data.get("equipped") is Dictionary: return false
 	var bag := {}
 	for key in data.bag:
@@ -122,6 +123,33 @@ func load_data(data: Dictionary, attrs: RefCounted) -> bool:
 	_equipped = eq
 	for slot in _equipped: attrs.set_modifier("equip:" + slot, _modifiers(_equipped[slot]))
 	return true
+
+## WP-A.2c: saves from the WP-A.2b v1 picker used slots "head" and "legs" (items warrior_<lv>_head/_legs).
+## They become "head_1" and "shins". Returns a migrated copy; other data passes through unchanged.
+const MIGRATED_SLOTS := {"head": "head_1", "legs": "shins"}
+
+static func migrate_save(data: Dictionary) -> Dictionary:
+	var out := data.duplicate(true)
+	if out.get("bag") is Dictionary:
+		var bag := {}
+		for key in out.bag:
+			bag[_migrate_item(key)] = out.bag[key]
+		out.bag = bag
+	if out.get("equipped") is Dictionary:
+		var eq := {}
+		for slot in out.equipped:
+			var item: Variant = out.equipped[slot]
+			eq[MIGRATED_SLOTS.get(slot, slot) if slot is String else slot] = _migrate_item(item)
+		out.equipped = eq
+	return out
+
+static func _migrate_item(item: Variant) -> Variant:
+	if not item is String:
+		return item
+	for old in MIGRATED_SLOTS:
+		if item.begins_with("warrior_") and item.ends_with("_" + old):
+			return item.trim_suffix("_" + old) + "_" + MIGRATED_SLOTS[old]
+	return item
 
 func _modifiers(item_id: StringName) -> Dictionary:
 	var out := {}

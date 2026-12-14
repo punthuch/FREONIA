@@ -7,8 +7,9 @@ Owner: change clothes and weapons freely, paper-doll style (two owner reference 
 Inventory to the visuals. Spec: docs/wp/WP-A.2b-equipment-visuals.md.
 
 ## Changed files
-- core/inventory/inventory.gd: slots hands, head, top, arms, belt, bottom, legs, cape; weapon only on hands; optional look
-- data/defs/items: 70 warrior_<lv>_<slot> pieces, staff, sword_single, ngao (draft stats)
+- core/inventory/inventory.gd: hands + 16 gear slots (owner list: head_1/2, face_1/2, neck, top, arms, bottom, cape, belt,
+  feet, shins, knees, acc_1/2, yant); weapon only on hands; optional look
+- data/defs/items: 160 warrior_<lv>_<slot> pieces, staff, sword_single, ngao (draft stats)
 - data/content/localization/strings.csv: item, set, slot and picker labels (and the 3 missing ITEM_ keys for existing items)
 - game/equipment/player_equipment.gd (PlayerEquipment), ui/menus/equipment_panel.gd (EquipmentPanel, key I)
 - game/visual/actor_visual.gd: equipment_visuals(); scenes/arena/arena_grey.gd: _ensure_equipment()

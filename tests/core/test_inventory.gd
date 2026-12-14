@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 76 and capacity == 20, "data: 5 hand items, 70 warrior pieces, 1 potion; capacity 20")
+	check(rows.size() == 166 and capacity == 20, "data: 5 hand items, 160 warrior pieces, 1 potion; capacity 20")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -102,9 +102,19 @@ func _initialize() -> void:
 	var copy3 := bag()
 	check(copy3.load_data(JSON.parse_string(JSON.stringify(saved3)), attrs4) and copy3.equipped("top") == &"warrior_10_top", "gear saves")
 	for lv in range(10, 101, 10):
-		for slot in ["head", "top", "arms", "belt", "bottom", "legs", "cape"]:
+		for slot in ["head_1", "head_2", "face_1", "face_2", "neck", "top", "arms", "bottom", "cape", "belt", "feet", "shins", "knees", "acc_1", "acc_2", "yant"]:
 			var id := "warrior_%d_%s" % [lv, slot]
 			check(rows.any(func(r: Dictionary) -> bool: return r.id == id and r.slot == slot and r.look == "warrior_%d" % lv), "piece " + id)
+
+	# WP-A.2c: v1 saves (head/legs) migrate to head_1/shins.
+	var old_save := {"bag": {"warrior_30_head": 1, "potion_heal_small": 2}, "equipped": {"head": "warrior_50_head", "legs": "warrior_20_legs", "hands": "hand_wraps_basic"}}
+	var migrated := Inventory.migrate_save(old_save)
+	check(migrated.equipped == {"head_1": "warrior_50_head_1", "shins": "warrior_20_shins", "hands": "hand_wraps_basic"}, "migrate equipped")
+	check(migrated.bag.has("warrior_30_head_1") and migrated.bag.potion_heal_small == 2, "migrate bag")
+	check(old_save.equipped.has("head"), "migration does not change the input")
+	var attrs5 := Model.new()
+	var mig := bag()
+	check(mig.load_data(old_save, attrs5) and mig.equipped("head_1") == &"warrior_50_head_1" and mig.equipped("shins") == &"warrior_20_shins", "v1 save loads")
 
 	# Schema.
 	var base: Dictionary = rows.filter(func(r: Dictionary) -> bool: return r.id == "hand_wraps_basic")[0]

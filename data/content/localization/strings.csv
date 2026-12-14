@@ -81,95 +81,194 @@ ITEM_HAND_WRAPS_BASIC,ผ้าพันมือ,Hand Wraps
 ITEM_HAND_WRAPS_REINFORCED,ผ้าพันมือเสริมเชือก,Reinforced Hand Wraps
 ITEM_POTION_HEAL_SMALL,ยาฟื้นพลังขนาดเล็ก,Small Healing Potion
 ITEM_SET_WARRIOR_10,ชุดนักมวยฝึกหัด,Trainee Boxer Set
-ITEM_WARRIOR_10_HEAD,เครื่องประดับศีรษะนักมวยฝึกหัด,Trainee Boxer Head Accessory
-ITEM_WARRIOR_10_TOP,ลำตัวนักมวยฝึกหัด,Trainee Boxer Top
-ITEM_WARRIOR_10_ARMS,สนับแขนนักมวยฝึกหัด,Trainee Boxer Arm Guards
-ITEM_WARRIOR_10_BELT,ผ้าคาดเอวนักมวยฝึกหัด,Trainee Boxer Sash
-ITEM_WARRIOR_10_BOTTOM,กางเกงนักมวยฝึกหัด,Trainee Boxer Bottoms
-ITEM_WARRIOR_10_LEGS,สนับขานักมวยฝึกหัด,Trainee Boxer Leg Guards
-ITEM_WARRIOR_10_CAPE,ผ้าคลุมนักมวยฝึกหัด,Trainee Boxer Cape
 ITEM_SET_WARRIOR_20,ชุดนักสู้พเนจร,Wandering Fighter Set
-ITEM_WARRIOR_20_HEAD,เครื่องประดับศีรษะนักสู้พเนจร,Wandering Fighter Head Accessory
-ITEM_WARRIOR_20_TOP,ลำตัวนักสู้พเนจร,Wandering Fighter Top
-ITEM_WARRIOR_20_ARMS,สนับแขนนักสู้พเนจร,Wandering Fighter Arm Guards
-ITEM_WARRIOR_20_BELT,ผ้าคาดเอวนักสู้พเนจร,Wandering Fighter Sash
-ITEM_WARRIOR_20_BOTTOM,กางเกงนักสู้พเนจร,Wandering Fighter Bottoms
-ITEM_WARRIOR_20_LEGS,สนับขานักสู้พเนจร,Wandering Fighter Leg Guards
-ITEM_WARRIOR_20_CAPE,ผ้าคลุมนักสู้พเนจร,Wandering Fighter Cape
 ITEM_SET_WARRIOR_30,ชุดนักรบสำนัก,School Warrior Set
-ITEM_WARRIOR_30_HEAD,เครื่องประดับศีรษะนักรบสำนัก,School Warrior Head Accessory
-ITEM_WARRIOR_30_TOP,ลำตัวนักรบสำนัก,School Warrior Top
-ITEM_WARRIOR_30_ARMS,สนับแขนนักรบสำนัก,School Warrior Arm Guards
-ITEM_WARRIOR_30_BELT,ผ้าคาดเอวนักรบสำนัก,School Warrior Sash
-ITEM_WARRIOR_30_BOTTOM,กางเกงนักรบสำนัก,School Warrior Bottoms
-ITEM_WARRIOR_30_LEGS,สนับขานักรบสำนัก,School Warrior Leg Guards
-ITEM_WARRIOR_30_CAPE,ผ้าคลุมนักรบสำนัก,School Warrior Cape
 ITEM_SET_WARRIOR_40,ชุดนักรบอาสา,Volunteer Warrior Set
-ITEM_WARRIOR_40_HEAD,เครื่องประดับศีรษะนักรบอาสา,Volunteer Warrior Head Accessory
-ITEM_WARRIOR_40_TOP,ลำตัวนักรบอาสา,Volunteer Warrior Top
-ITEM_WARRIOR_40_ARMS,สนับแขนนักรบอาสา,Volunteer Warrior Arm Guards
-ITEM_WARRIOR_40_BELT,ผ้าคาดเอวนักรบอาสา,Volunteer Warrior Sash
-ITEM_WARRIOR_40_BOTTOM,กางเกงนักรบอาสา,Volunteer Warrior Bottoms
-ITEM_WARRIOR_40_LEGS,สนับขานักรบอาสา,Volunteer Warrior Leg Guards
-ITEM_WARRIOR_40_CAPE,ผ้าคลุมนักรบอาสา,Volunteer Warrior Cape
 ITEM_SET_WARRIOR_50,ชุดนักรบชำนาญศึก,Seasoned Warrior Set
-ITEM_WARRIOR_50_HEAD,เครื่องประดับศีรษะนักรบชำนาญศึก,Seasoned Warrior Head Accessory
-ITEM_WARRIOR_50_TOP,ลำตัวนักรบชำนาญศึก,Seasoned Warrior Top
-ITEM_WARRIOR_50_ARMS,สนับแขนนักรบชำนาญศึก,Seasoned Warrior Arm Guards
-ITEM_WARRIOR_50_BELT,ผ้าคาดเอวนักรบชำนาญศึก,Seasoned Warrior Sash
-ITEM_WARRIOR_50_BOTTOM,กางเกงนักรบชำนาญศึก,Seasoned Warrior Bottoms
-ITEM_WARRIOR_50_LEGS,สนับขานักรบชำนาญศึก,Seasoned Warrior Leg Guards
-ITEM_WARRIOR_50_CAPE,ผ้าคลุมนักรบชำนาญศึก,Seasoned Warrior Cape
 ITEM_SET_WARRIOR_60,ชุดองครักษ์,Royal Guard Set
-ITEM_WARRIOR_60_HEAD,เครื่องประดับศีรษะองครักษ์,Royal Guard Head Accessory
-ITEM_WARRIOR_60_TOP,ลำตัวองครักษ์,Royal Guard Top
-ITEM_WARRIOR_60_ARMS,สนับแขนองครักษ์,Royal Guard Arm Guards
-ITEM_WARRIOR_60_BELT,ผ้าคาดเอวองครักษ์,Royal Guard Sash
-ITEM_WARRIOR_60_BOTTOM,กางเกงองครักษ์,Royal Guard Bottoms
-ITEM_WARRIOR_60_LEGS,สนับขาองครักษ์,Royal Guard Leg Guards
-ITEM_WARRIOR_60_CAPE,ผ้าคลุมองครักษ์,Royal Guard Cape
 ITEM_SET_WARRIOR_70,ชุดนายกอง,Captain Set
-ITEM_WARRIOR_70_HEAD,เครื่องประดับศีรษะนายกอง,Captain Head Accessory
-ITEM_WARRIOR_70_TOP,ลำตัวนายกอง,Captain Top
-ITEM_WARRIOR_70_ARMS,สนับแขนนายกอง,Captain Arm Guards
-ITEM_WARRIOR_70_BELT,ผ้าคาดเอวนายกอง,Captain Sash
-ITEM_WARRIOR_70_BOTTOM,กางเกงนายกอง,Captain Bottoms
-ITEM_WARRIOR_70_LEGS,สนับขานายกอง,Captain Leg Guards
-ITEM_WARRIOR_70_CAPE,ผ้าคลุมนายกอง,Captain Cape
 ITEM_SET_WARRIOR_80,ชุดขุนศึก,War Lord Set
-ITEM_WARRIOR_80_HEAD,เครื่องประดับศีรษะขุนศึก,War Lord Head Accessory
-ITEM_WARRIOR_80_TOP,ลำตัวขุนศึก,War Lord Top
-ITEM_WARRIOR_80_ARMS,สนับแขนขุนศึก,War Lord Arm Guards
-ITEM_WARRIOR_80_BELT,ผ้าคาดเอวขุนศึก,War Lord Sash
-ITEM_WARRIOR_80_BOTTOM,กางเกงขุนศึก,War Lord Bottoms
-ITEM_WARRIOR_80_LEGS,สนับขาขุนศึก,War Lord Leg Guards
-ITEM_WARRIOR_80_CAPE,ผ้าคลุมขุนศึก,War Lord Cape
 ITEM_SET_WARRIOR_90,ชุดมหาขุนศึก,Grand War Lord Set
-ITEM_WARRIOR_90_HEAD,เครื่องประดับศีรษะมหาขุนศึก,Grand War Lord Head Accessory
-ITEM_WARRIOR_90_TOP,ลำตัวมหาขุนศึก,Grand War Lord Top
-ITEM_WARRIOR_90_ARMS,สนับแขนมหาขุนศึก,Grand War Lord Arm Guards
-ITEM_WARRIOR_90_BELT,ผ้าคาดเอวมหาขุนศึก,Grand War Lord Sash
-ITEM_WARRIOR_90_BOTTOM,กางเกงมหาขุนศึก,Grand War Lord Bottoms
-ITEM_WARRIOR_90_LEGS,สนับขามหาขุนศึก,Grand War Lord Leg Guards
-ITEM_WARRIOR_90_CAPE,ผ้าคลุมมหาขุนศึก,Grand War Lord Cape
 ITEM_SET_WARRIOR_100,ชุดนักรบแห่งอิสรภาพ,Warrior of the Unbound Set
-ITEM_WARRIOR_100_HEAD,เครื่องประดับศีรษะนักรบแห่งอิสรภาพ,Warrior of the Unbound Head Accessory
-ITEM_WARRIOR_100_TOP,ลำตัวนักรบแห่งอิสรภาพ,Warrior of the Unbound Top
-ITEM_WARRIOR_100_ARMS,สนับแขนนักรบแห่งอิสรภาพ,Warrior of the Unbound Arm Guards
-ITEM_WARRIOR_100_BELT,ผ้าคาดเอวนักรบแห่งอิสรภาพ,Warrior of the Unbound Sash
-ITEM_WARRIOR_100_BOTTOM,กางเกงนักรบแห่งอิสรภาพ,Warrior of the Unbound Bottoms
-ITEM_WARRIOR_100_LEGS,สนับขานักรบแห่งอิสรภาพ,Warrior of the Unbound Leg Guards
-ITEM_WARRIOR_100_CAPE,ผ้าคลุมนักรบแห่งอิสรภาพ,Warrior of the Unbound Cape
 UI_EQUIP_NONE,ไม่สวม,None
 UI_EQUIP_SET,ชุดทั้งตัว,Whole set
 UI_EQUIP_WEAR_SET,สวมทั้งชุด,Wear set
+ITEM_WARRIOR_10_HEAD_1,หมวกนักมวยฝึกหัด,Trainee Boxer Helm
+ITEM_WARRIOR_10_HEAD_2,เครื่องประดับศีรษะนักมวยฝึกหัด,Trainee Boxer Head Ornament
+ITEM_WARRIOR_10_FACE_1,หน้ากากนักมวยฝึกหัด,Trainee Boxer Mask
+ITEM_WARRIOR_10_FACE_2,ผ้าปิดปากนักมวยฝึกหัด,Trainee Boxer Mouth Cloth
+ITEM_WARRIOR_10_NECK,ผ้าพาดบ่านักมวยฝึกหัด,Trainee Boxer Neck Sash
+ITEM_WARRIOR_10_TOP,เกราะตัวนักมวยฝึกหัด,Trainee Boxer Body Armor
+ITEM_WARRIOR_10_ARMS,เกราะแขนนักมวยฝึกหัด,Trainee Boxer Arm Armor
+ITEM_WARRIOR_10_BOTTOM,กางเกงนักมวยฝึกหัด,Trainee Boxer Bottoms
+ITEM_WARRIOR_10_CAPE,ผ้าคลุมนักมวยฝึกหัด,Trainee Boxer Cape
+ITEM_WARRIOR_10_BELT,ผ้าคาดเอวนักมวยฝึกหัด,Trainee Boxer Sash
+ITEM_WARRIOR_10_FEET,รองเท้านักมวยฝึกหัด,Trainee Boxer Shoes
+ITEM_WARRIOR_10_SHINS,สนับแข้งนักมวยฝึกหัด,Trainee Boxer Shin Guards
+ITEM_WARRIOR_10_KNEES,สนับเข่านักมวยฝึกหัด,Trainee Boxer Knee Guards
+ITEM_WARRIOR_10_ACC_1,เครื่องประดับนักมวยฝึกหัด,Trainee Boxer Ornament
+ITEM_WARRIOR_10_ACC_2,กำไลนักมวยฝึกหัด,Trainee Boxer Bangle
+ITEM_WARRIOR_10_YANT,ยันต์นักมวยฝึกหัด,Trainee Boxer Yant
+ITEM_WARRIOR_20_HEAD_1,หมวกนักสู้พเนจร,Wandering Fighter Helm
+ITEM_WARRIOR_20_HEAD_2,เครื่องประดับศีรษะนักสู้พเนจร,Wandering Fighter Head Ornament
+ITEM_WARRIOR_20_FACE_1,หน้ากากนักสู้พเนจร,Wandering Fighter Mask
+ITEM_WARRIOR_20_FACE_2,ผ้าปิดปากนักสู้พเนจร,Wandering Fighter Mouth Cloth
+ITEM_WARRIOR_20_NECK,ผ้าพาดบ่านักสู้พเนจร,Wandering Fighter Neck Sash
+ITEM_WARRIOR_20_TOP,เกราะตัวนักสู้พเนจร,Wandering Fighter Body Armor
+ITEM_WARRIOR_20_ARMS,เกราะแขนนักสู้พเนจร,Wandering Fighter Arm Armor
+ITEM_WARRIOR_20_BOTTOM,กางเกงนักสู้พเนจร,Wandering Fighter Bottoms
+ITEM_WARRIOR_20_CAPE,ผ้าคลุมนักสู้พเนจร,Wandering Fighter Cape
+ITEM_WARRIOR_20_BELT,ผ้าคาดเอวนักสู้พเนจร,Wandering Fighter Sash
+ITEM_WARRIOR_20_FEET,รองเท้านักสู้พเนจร,Wandering Fighter Shoes
+ITEM_WARRIOR_20_SHINS,สนับแข้งนักสู้พเนจร,Wandering Fighter Shin Guards
+ITEM_WARRIOR_20_KNEES,สนับเข่านักสู้พเนจร,Wandering Fighter Knee Guards
+ITEM_WARRIOR_20_ACC_1,เครื่องประดับนักสู้พเนจร,Wandering Fighter Ornament
+ITEM_WARRIOR_20_ACC_2,กำไลนักสู้พเนจร,Wandering Fighter Bangle
+ITEM_WARRIOR_20_YANT,ยันต์นักสู้พเนจร,Wandering Fighter Yant
+ITEM_WARRIOR_30_HEAD_1,หมวกนักรบสำนัก,School Warrior Helm
+ITEM_WARRIOR_30_HEAD_2,เครื่องประดับศีรษะนักรบสำนัก,School Warrior Head Ornament
+ITEM_WARRIOR_30_FACE_1,หน้ากากนักรบสำนัก,School Warrior Mask
+ITEM_WARRIOR_30_FACE_2,ผ้าปิดปากนักรบสำนัก,School Warrior Mouth Cloth
+ITEM_WARRIOR_30_NECK,ผ้าพาดบ่านักรบสำนัก,School Warrior Neck Sash
+ITEM_WARRIOR_30_TOP,เกราะตัวนักรบสำนัก,School Warrior Body Armor
+ITEM_WARRIOR_30_ARMS,เกราะแขนนักรบสำนัก,School Warrior Arm Armor
+ITEM_WARRIOR_30_BOTTOM,กางเกงนักรบสำนัก,School Warrior Bottoms
+ITEM_WARRIOR_30_CAPE,ผ้าคลุมนักรบสำนัก,School Warrior Cape
+ITEM_WARRIOR_30_BELT,ผ้าคาดเอวนักรบสำนัก,School Warrior Sash
+ITEM_WARRIOR_30_FEET,รองเท้านักรบสำนัก,School Warrior Shoes
+ITEM_WARRIOR_30_SHINS,สนับแข้งนักรบสำนัก,School Warrior Shin Guards
+ITEM_WARRIOR_30_KNEES,สนับเข่านักรบสำนัก,School Warrior Knee Guards
+ITEM_WARRIOR_30_ACC_1,เครื่องประดับนักรบสำนัก,School Warrior Ornament
+ITEM_WARRIOR_30_ACC_2,กำไลนักรบสำนัก,School Warrior Bangle
+ITEM_WARRIOR_30_YANT,ยันต์นักรบสำนัก,School Warrior Yant
+ITEM_WARRIOR_40_HEAD_1,หมวกนักรบอาสา,Volunteer Warrior Helm
+ITEM_WARRIOR_40_HEAD_2,เครื่องประดับศีรษะนักรบอาสา,Volunteer Warrior Head Ornament
+ITEM_WARRIOR_40_FACE_1,หน้ากากนักรบอาสา,Volunteer Warrior Mask
+ITEM_WARRIOR_40_FACE_2,ผ้าปิดปากนักรบอาสา,Volunteer Warrior Mouth Cloth
+ITEM_WARRIOR_40_NECK,ผ้าพาดบ่านักรบอาสา,Volunteer Warrior Neck Sash
+ITEM_WARRIOR_40_TOP,เกราะตัวนักรบอาสา,Volunteer Warrior Body Armor
+ITEM_WARRIOR_40_ARMS,เกราะแขนนักรบอาสา,Volunteer Warrior Arm Armor
+ITEM_WARRIOR_40_BOTTOM,กางเกงนักรบอาสา,Volunteer Warrior Bottoms
+ITEM_WARRIOR_40_CAPE,ผ้าคลุมนักรบอาสา,Volunteer Warrior Cape
+ITEM_WARRIOR_40_BELT,ผ้าคาดเอวนักรบอาสา,Volunteer Warrior Sash
+ITEM_WARRIOR_40_FEET,รองเท้านักรบอาสา,Volunteer Warrior Shoes
+ITEM_WARRIOR_40_SHINS,สนับแข้งนักรบอาสา,Volunteer Warrior Shin Guards
+ITEM_WARRIOR_40_KNEES,สนับเข่านักรบอาสา,Volunteer Warrior Knee Guards
+ITEM_WARRIOR_40_ACC_1,เครื่องประดับนักรบอาสา,Volunteer Warrior Ornament
+ITEM_WARRIOR_40_ACC_2,กำไลนักรบอาสา,Volunteer Warrior Bangle
+ITEM_WARRIOR_40_YANT,ยันต์นักรบอาสา,Volunteer Warrior Yant
+ITEM_WARRIOR_50_HEAD_1,หมวกนักรบชำนาญศึก,Seasoned Warrior Helm
+ITEM_WARRIOR_50_HEAD_2,เครื่องประดับศีรษะนักรบชำนาญศึก,Seasoned Warrior Head Ornament
+ITEM_WARRIOR_50_FACE_1,หน้ากากนักรบชำนาญศึก,Seasoned Warrior Mask
+ITEM_WARRIOR_50_FACE_2,ผ้าปิดปากนักรบชำนาญศึก,Seasoned Warrior Mouth Cloth
+ITEM_WARRIOR_50_NECK,ผ้าพาดบ่านักรบชำนาญศึก,Seasoned Warrior Neck Sash
+ITEM_WARRIOR_50_TOP,เกราะตัวนักรบชำนาญศึก,Seasoned Warrior Body Armor
+ITEM_WARRIOR_50_ARMS,เกราะแขนนักรบชำนาญศึก,Seasoned Warrior Arm Armor
+ITEM_WARRIOR_50_BOTTOM,กางเกงนักรบชำนาญศึก,Seasoned Warrior Bottoms
+ITEM_WARRIOR_50_CAPE,ผ้าคลุมนักรบชำนาญศึก,Seasoned Warrior Cape
+ITEM_WARRIOR_50_BELT,ผ้าคาดเอวนักรบชำนาญศึก,Seasoned Warrior Sash
+ITEM_WARRIOR_50_FEET,รองเท้านักรบชำนาญศึก,Seasoned Warrior Shoes
+ITEM_WARRIOR_50_SHINS,สนับแข้งนักรบชำนาญศึก,Seasoned Warrior Shin Guards
+ITEM_WARRIOR_50_KNEES,สนับเข่านักรบชำนาญศึก,Seasoned Warrior Knee Guards
+ITEM_WARRIOR_50_ACC_1,เครื่องประดับนักรบชำนาญศึก,Seasoned Warrior Ornament
+ITEM_WARRIOR_50_ACC_2,กำไลนักรบชำนาญศึก,Seasoned Warrior Bangle
+ITEM_WARRIOR_50_YANT,ยันต์นักรบชำนาญศึก,Seasoned Warrior Yant
+ITEM_WARRIOR_60_HEAD_1,หมวกองครักษ์,Royal Guard Helm
+ITEM_WARRIOR_60_HEAD_2,เครื่องประดับศีรษะองครักษ์,Royal Guard Head Ornament
+ITEM_WARRIOR_60_FACE_1,หน้ากากองครักษ์,Royal Guard Mask
+ITEM_WARRIOR_60_FACE_2,ผ้าปิดปากองครักษ์,Royal Guard Mouth Cloth
+ITEM_WARRIOR_60_NECK,ผ้าพาดบ่าองครักษ์,Royal Guard Neck Sash
+ITEM_WARRIOR_60_TOP,เกราะตัวองครักษ์,Royal Guard Body Armor
+ITEM_WARRIOR_60_ARMS,เกราะแขนองครักษ์,Royal Guard Arm Armor
+ITEM_WARRIOR_60_BOTTOM,กางเกงองครักษ์,Royal Guard Bottoms
+ITEM_WARRIOR_60_CAPE,ผ้าคลุมองครักษ์,Royal Guard Cape
+ITEM_WARRIOR_60_BELT,ผ้าคาดเอวองครักษ์,Royal Guard Sash
+ITEM_WARRIOR_60_FEET,รองเท้าองครักษ์,Royal Guard Shoes
+ITEM_WARRIOR_60_SHINS,สนับแข้งองครักษ์,Royal Guard Shin Guards
+ITEM_WARRIOR_60_KNEES,สนับเข่าองครักษ์,Royal Guard Knee Guards
+ITEM_WARRIOR_60_ACC_1,เครื่องประดับองครักษ์,Royal Guard Ornament
+ITEM_WARRIOR_60_ACC_2,กำไลองครักษ์,Royal Guard Bangle
+ITEM_WARRIOR_60_YANT,ยันต์องครักษ์,Royal Guard Yant
+ITEM_WARRIOR_70_HEAD_1,หมวกนายกอง,Captain Helm
+ITEM_WARRIOR_70_HEAD_2,เครื่องประดับศีรษะนายกอง,Captain Head Ornament
+ITEM_WARRIOR_70_FACE_1,หน้ากากนายกอง,Captain Mask
+ITEM_WARRIOR_70_FACE_2,ผ้าปิดปากนายกอง,Captain Mouth Cloth
+ITEM_WARRIOR_70_NECK,ผ้าพาดบ่านายกอง,Captain Neck Sash
+ITEM_WARRIOR_70_TOP,เกราะตัวนายกอง,Captain Body Armor
+ITEM_WARRIOR_70_ARMS,เกราะแขนนายกอง,Captain Arm Armor
+ITEM_WARRIOR_70_BOTTOM,กางเกงนายกอง,Captain Bottoms
+ITEM_WARRIOR_70_CAPE,ผ้าคลุมนายกอง,Captain Cape
+ITEM_WARRIOR_70_BELT,ผ้าคาดเอวนายกอง,Captain Sash
+ITEM_WARRIOR_70_FEET,รองเท้านายกอง,Captain Shoes
+ITEM_WARRIOR_70_SHINS,สนับแข้งนายกอง,Captain Shin Guards
+ITEM_WARRIOR_70_KNEES,สนับเข่านายกอง,Captain Knee Guards
+ITEM_WARRIOR_70_ACC_1,เครื่องประดับนายกอง,Captain Ornament
+ITEM_WARRIOR_70_ACC_2,กำไลนายกอง,Captain Bangle
+ITEM_WARRIOR_70_YANT,ยันต์นายกอง,Captain Yant
+ITEM_WARRIOR_80_HEAD_1,หมวกขุนศึก,War Lord Helm
+ITEM_WARRIOR_80_HEAD_2,เครื่องประดับศีรษะขุนศึก,War Lord Head Ornament
+ITEM_WARRIOR_80_FACE_1,หน้ากากขุนศึก,War Lord Mask
+ITEM_WARRIOR_80_FACE_2,ผ้าปิดปากขุนศึก,War Lord Mouth Cloth
+ITEM_WARRIOR_80_NECK,ผ้าพาดบ่าขุนศึก,War Lord Neck Sash
+ITEM_WARRIOR_80_TOP,เกราะตัวขุนศึก,War Lord Body Armor
+ITEM_WARRIOR_80_ARMS,เกราะแขนขุนศึก,War Lord Arm Armor
+ITEM_WARRIOR_80_BOTTOM,กางเกงขุนศึก,War Lord Bottoms
+ITEM_WARRIOR_80_CAPE,ผ้าคลุมขุนศึก,War Lord Cape
+ITEM_WARRIOR_80_BELT,ผ้าคาดเอวขุนศึก,War Lord Sash
+ITEM_WARRIOR_80_FEET,รองเท้าขุนศึก,War Lord Shoes
+ITEM_WARRIOR_80_SHINS,สนับแข้งขุนศึก,War Lord Shin Guards
+ITEM_WARRIOR_80_KNEES,สนับเข่าขุนศึก,War Lord Knee Guards
+ITEM_WARRIOR_80_ACC_1,เครื่องประดับขุนศึก,War Lord Ornament
+ITEM_WARRIOR_80_ACC_2,กำไลขุนศึก,War Lord Bangle
+ITEM_WARRIOR_80_YANT,ยันต์ขุนศึก,War Lord Yant
+ITEM_WARRIOR_90_HEAD_1,หมวกมหาขุนศึก,Grand War Lord Helm
+ITEM_WARRIOR_90_HEAD_2,เครื่องประดับศีรษะมหาขุนศึก,Grand War Lord Head Ornament
+ITEM_WARRIOR_90_FACE_1,หน้ากากมหาขุนศึก,Grand War Lord Mask
+ITEM_WARRIOR_90_FACE_2,ผ้าปิดปากมหาขุนศึก,Grand War Lord Mouth Cloth
+ITEM_WARRIOR_90_NECK,ผ้าพาดบ่ามหาขุนศึก,Grand War Lord Neck Sash
+ITEM_WARRIOR_90_TOP,เกราะตัวมหาขุนศึก,Grand War Lord Body Armor
+ITEM_WARRIOR_90_ARMS,เกราะแขนมหาขุนศึก,Grand War Lord Arm Armor
+ITEM_WARRIOR_90_BOTTOM,กางเกงมหาขุนศึก,Grand War Lord Bottoms
+ITEM_WARRIOR_90_CAPE,ผ้าคลุมมหาขุนศึก,Grand War Lord Cape
+ITEM_WARRIOR_90_BELT,ผ้าคาดเอวมหาขุนศึก,Grand War Lord Sash
+ITEM_WARRIOR_90_FEET,รองเท้ามหาขุนศึก,Grand War Lord Shoes
+ITEM_WARRIOR_90_SHINS,สนับแข้งมหาขุนศึก,Grand War Lord Shin Guards
+ITEM_WARRIOR_90_KNEES,สนับเข่ามหาขุนศึก,Grand War Lord Knee Guards
+ITEM_WARRIOR_90_ACC_1,เครื่องประดับมหาขุนศึก,Grand War Lord Ornament
+ITEM_WARRIOR_90_ACC_2,กำไลมหาขุนศึก,Grand War Lord Bangle
+ITEM_WARRIOR_90_YANT,ยันต์มหาขุนศึก,Grand War Lord Yant
+ITEM_WARRIOR_100_HEAD_1,หมวกนักรบแห่งอิสรภาพ,Warrior of the Unbound Helm
+ITEM_WARRIOR_100_HEAD_2,เครื่องประดับศีรษะนักรบแห่งอิสรภาพ,Warrior of the Unbound Head Ornament
+ITEM_WARRIOR_100_FACE_1,หน้ากากนักรบแห่งอิสรภาพ,Warrior of the Unbound Mask
+ITEM_WARRIOR_100_FACE_2,ผ้าปิดปากนักรบแห่งอิสรภาพ,Warrior of the Unbound Mouth Cloth
+ITEM_WARRIOR_100_NECK,ผ้าพาดบ่านักรบแห่งอิสรภาพ,Warrior of the Unbound Neck Sash
+ITEM_WARRIOR_100_TOP,เกราะตัวนักรบแห่งอิสรภาพ,Warrior of the Unbound Body Armor
+ITEM_WARRIOR_100_ARMS,เกราะแขนนักรบแห่งอิสรภาพ,Warrior of the Unbound Arm Armor
+ITEM_WARRIOR_100_BOTTOM,กางเกงนักรบแห่งอิสรภาพ,Warrior of the Unbound Bottoms
+ITEM_WARRIOR_100_CAPE,ผ้าคลุมนักรบแห่งอิสรภาพ,Warrior of the Unbound Cape
+ITEM_WARRIOR_100_BELT,ผ้าคาดเอวนักรบแห่งอิสรภาพ,Warrior of the Unbound Sash
+ITEM_WARRIOR_100_FEET,รองเท้านักรบแห่งอิสรภาพ,Warrior of the Unbound Shoes
+ITEM_WARRIOR_100_SHINS,สนับแข้งนักรบแห่งอิสรภาพ,Warrior of the Unbound Shin Guards
+ITEM_WARRIOR_100_KNEES,สนับเข่านักรบแห่งอิสรภาพ,Warrior of the Unbound Knee Guards
+ITEM_WARRIOR_100_ACC_1,เครื่องประดับนักรบแห่งอิสรภาพ,Warrior of the Unbound Ornament
+ITEM_WARRIOR_100_ACC_2,กำไลนักรบแห่งอิสรภาพ,Warrior of the Unbound Bangle
+ITEM_WARRIOR_100_YANT,ยันต์นักรบแห่งอิสรภาพ,Warrior of the Unbound Yant
 UI_SLOT_HAIR,ทรงผม,Hair
-UI_SLOT_HEAD,เครื่องประดับศีรษะ,Head accessory
-UI_SLOT_TOP,ลำตัว,Top
-UI_SLOT_ARMS,สนับแขน/ถุงมือ,Arms
-UI_SLOT_BELT,ผ้าคาดเอว,Sash
+UI_SLOT_HEAD_1,หมวก,Helm
+UI_SLOT_HEAD_2,เครื่องประดับศีรษะ,Head ornament
+UI_SLOT_FACE_1,หน้ากาก,Mask
+UI_SLOT_FACE_2,ผ้าปิดปาก,Mouth cloth
+UI_SLOT_NECK,สร้อยคอ/ผ้าพันคอ/ผ้าพาดบ่า,Neck
+UI_SLOT_TOP,เสื้อ/เกราะตัว,Top
+UI_SLOT_ARMS,เกราะแขน,Arms
 UI_SLOT_BOTTOM,กางเกง,Bottoms
-UI_SLOT_LEGS,สนับขา/รองเท้า,Legs
 UI_SLOT_CAPE,ผ้าคลุม,Cape
+UI_SLOT_BELT,ผ้าคาดเอว,Sash
+UI_SLOT_FEET,รองเท้า,Shoes
+UI_SLOT_SHINS,สนับแข้ง,Shins
+UI_SLOT_KNEES,สนับเข่า,Knees
+UI_SLOT_ACC_1,เครื่องประดับ 1,Accessory 1
+UI_SLOT_ACC_2,เครื่องประดับ 2,Accessory 2
+UI_SLOT_YANT,ยันต์,Yant
 UI_SLOT_EFFECT,เอฟเฟกต์,Effect
 UI_SLOT_WEAPON,อาวุธ,Weapon

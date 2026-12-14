@@ -1,5 +1,6 @@
 ## WP-A.2b: the player's Inventory in the arena, linked to the warrior's look (paper doll).
-## Gear pieces (head, top, arms, belt, bottom, legs, cape) and the weapon are item@1 rows: equipping goes
+## Gear pieces (owner slot list 2026-12-14: two head, two face, neck, top, arms, bottom, cape, belt, feet,
+## shins, knees, two accessories, yant) and the weapon are item@1 rows: equipping goes
 ## through core Inventory (stats as "equip:<slot>" modifiers, armor), then the model's EquipmentVisuals shows
 ## it: gear → set_piece(slot, item.look), hands → set_weapon(item id). Hair and effect are looks only.
 ## Playtest: the bag starts with one of every equipment item, wearing the warrior_10 set and hand wraps.
@@ -8,7 +9,11 @@ extends Node
 
 const ITEMS_DIR := "res://data/defs/items"
 const RULES_PATH := "res://data/defs/rules/inventory_rules.json"
-const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"arms", &"belt", &"bottom", &"legs", &"cape"]
+const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"face_1", &"face_2", &"neck", &"top", &"arms", &"bottom",
+	&"cape", &"belt", &"feet", &"shins", &"knees", &"acc_1", &"acc_2", &"yant"]
+## Old (WP-A.2b v1) slot -> new slot, for saves and for v1 models (reverse lookup in visual_slot).
+const MIGRATED_SLOTS := {&"head": &"head_1", &"legs": &"shins"}
+const LEGACY_VISUAL_SLOTS := {&"head_1": &"head", &"shins": &"legs"}
 const COSMETIC_SLOTS: Array[StringName] = [&"hair", &"effect"]
 const DEFAULT_SET := &"warrior_10"
 const DEFAULT_WEAPON := &"hand_wraps_basic"
@@ -171,5 +176,21 @@ func _show(slot: StringName, value: StringName, signal_value: Variant = null) ->
 			if value != &"":
 				ev.call("set_weapon", value)
 		elif ev.has_method("set_piece"):
-			ev.call("set_piece", slot, value)
+			var target := visual_slot(slot)
+			if target != &"":
+				ev.call("set_piece", target, value)
 	equipment_changed.emit(slot, report)
+
+
+## WP-A.2c migration: the slot the model shows a game slot in. Models that only know the WP-A.2b v1 slots
+## (hair, head, top, arms, belt, bottom, legs, cape, effect) get head_1 as head and shins as legs; slots
+## they lack are skipped. &"" = not shown.
+func visual_slot(slot: StringName) -> StringName:
+	var ev := visuals()
+	if ev == null or not ev.has_method("list_slots"):
+		return slot
+	var known: Array = ev.call("list_slots")
+	if known.has(slot):
+		return slot
+	var legacy: StringName = LEGACY_VISUAL_SLOTS.get(slot, &"")
+	return legacy if known.has(legacy) else &""
