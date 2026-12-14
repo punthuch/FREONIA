@@ -37,6 +37,9 @@ func _ready() -> void:
 	var overlay := arena.get_node_or_null("CombatDebugOverlay")
 	if overlay != null:
 		overlay.set("_target", boss)
+	var look := RustLook.new()
+	look.setup(&"region_rice_plain")
+	add_child(look)
 	bar = BossBar.new()
 	bar.name = "BossBar"
 	add_child(bar)

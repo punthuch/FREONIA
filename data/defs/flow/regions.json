@@ -1,0 +1,8 @@
+{
+ "schema": "regions@1",
+ "note": "WP-V.9: each region starts in its rust state and is freed when its boss is freed (docs/17 §5). look: post-effect drafts for the rust (1) and freed (0) ends; seconds: how long the change takes on screen.",
+ "regions": {
+  "region_rice_plain": {"freed_by": "boss_chain_buffalo"}
+ },
+ "look": {"rust_saturation": 0.25, "rust_tint": [0.78, 0.8, 0.86], "freed_saturation": 1.15, "freed_tint": [1.06, 1.0, 0.86], "seconds": 3.0}
+}

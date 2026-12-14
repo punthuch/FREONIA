@@ -40,6 +40,9 @@ func _ready() -> void:
 	var bus := get_node_or_null("/root/CombatBus")
 	if bus != null:
 		bus.actor_died.connect(_on_actor_died)
+	var look := RustLook.new()
+	look.setup(&"region_rice_plain")
+	add_child(look)
 	var layer := CanvasLayer.new()
 	layer.name = "FieldHud"
 	add_child(layer)
