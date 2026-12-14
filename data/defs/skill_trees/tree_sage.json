@@ -1,0 +1,21 @@
+{"schema":"skill_tree@1","id":"tree_sage","class_id":"class_sage",
+ "note":"Working IDs only (docs/06 Q-15). No Thai skill names, no secret arts, no skill@1 numbers yet. Requirement numbers are drafts.",
+ "spec_tier":4,
+ "branches":[{"id":"healing","masteries":["healing","herbal_medicine"]},{"id":"mind","masteries":["mind_power"]},{"id":"ascetic","masteries":["ascetic_arts"]}],
+ "nodes":[
+  {"id":"sage_heal","branch":"healing","tier":1,"kind":"active","mastery":"healing","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Single-target heal."},
+  {"id":"sage_heal_over_time","branch":"healing","tier":2,"kind":"active","mastery":"healing","requires":{"class_level":5,"mastery":10,"nodes":["sage_heal"]},"note":"Heal over time."},
+  {"id":"sage_potion_brewing","branch":"healing","tier":2,"kind":"passive","mastery":"herbal_medicine","requires":{"class_level":5,"mastery":10,"nodes":["sage_heal"]},"note":"Potion brewing (Q-03)."},
+  {"id":"sage_area_heal","branch":"healing","tier":3,"kind":"active","mastery":"healing","requires":{"class_level":15,"mastery":25,"nodes":["sage_heal_over_time"]},"note":"Area heal."},
+  {"id":"sage_cleanse","branch":"healing","tier":4,"kind":"active","mastery":"healing","requires":{"class_level":30,"mastery":45,"nodes":["sage_area_heal"]},"note":"Removes curse and seal (EffectManager tags)."},
+  {"id":"sage_ally_barrier","branch":"mind","tier":1,"kind":"active","mastery":"mind_power","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Barrier on an ally."},
+  {"id":"sage_meditation","branch":"mind","tier":2,"kind":"active","mastery":"mind_power","requires":{"class_level":5,"mastery":10,"nodes":["sage_ally_barrier"]},"note":"Stand still to regenerate resource."},
+  {"id":"sage_dispel","branch":"mind","tier":3,"kind":"active","mastery":"mind_power","requires":{"class_level":15,"mastery":25,"nodes":["sage_meditation"]},"note":"Dispel an enemy buff."},
+  {"id":"sage_calm_aura","branch":"mind","tier":4,"kind":"passive","mastery":"mind_power","requires":{"class_level":30,"mastery":45,"nodes":["sage_dispel"]},"note":"Reduces fear duration nearby."},
+  {"id":"sage_party_barrier","branch":"mind","tier":5,"kind":"active","mastery":"mind_power","requires":{"class_level":50,"mastery":65,"nodes":["sage_calm_aura"]},"note":"Large party barrier, long cooldown."},
+  {"id":"sage_body_hardening","branch":"ascetic","tier":1,"kind":"active","mastery":"ascetic_arts","requires":{"class_level":1,"mastery":0,"nodes":[]},"note":"Poise buff."},
+  {"id":"sage_staff_beads_strikes","branch":"ascetic","tier":2,"kind":"active","mastery":"ascetic_arts","requires":{"class_level":5,"mastery":10,"nodes":["sage_body_hardening"]},"note":"Unarmed, staff and beads strikes."},
+  {"id":"sage_self_cleanse","branch":"ascetic","tier":3,"kind":"active","mastery":"ascetic_arts","requires":{"class_level":15,"mastery":25,"nodes":["sage_staff_beads_strikes"]},"note":"Self-cleanse."},
+  {"id":"sage_spirit_palm","branch":"ascetic","tier":4,"kind":"active","mastery":"ascetic_arts","requires":{"class_level":30,"mastery":45,"nodes":["sage_self_cleanse"]},"note":"Spiritual-damage palm."},
+  {"id":"sage_trait_steady_mind","branch":"mind","tier":2,"kind":"trait_hook","mastery":"mind_power","requires":{"class_level":5,"mastery":10,"nodes":["sage_ally_barrier"]},"note":"Feeds the earned trait จิตมั่นคง (docs/01)."}
+ ]}
