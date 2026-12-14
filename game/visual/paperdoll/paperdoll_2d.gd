@@ -2,7 +2,9 @@
 ## (s, se, e, ne, n) built from <art_root>/rig/<view>.json; the other three directions mirror se, e, ne.
 ## Every part PNG is a full 512×512 canvas drawn in place in the rest pose, so each Sprite2D sits on its
 ## bone with offset = -joint. Pieces: body/<view>/<bone>.png and pieces/<look>/<slot>/<view>/<bone>.png
-## (+ _mask.png for dye). Weapon: weapons/<id>/<view>.png on hand_r. Missing files draw nothing.
+## (+ _mask.png for dye). Weapon: weapons/<id>/<view>.png on hand_r. Mirrored views (sw, w, nw) use
+## weapons/<id>/<sw|w|nw>.png when present, drawn on the base view's canvas at hand_l before the flip, so
+## the sword stays in the same anatomical hand (WP-A.2s-r1). Missing files draw nothing.
 ## Clips are procedural poses (idle, walk, run, windup, active, recovery, dodge, hit) from
 ## data/defs/visual/paperdoll_anims.json; `clip` and `pose` are set by an AnimationPlayer track.
 class_name PaperDoll2D
@@ -14,6 +16,8 @@ const DYE_SHADER := preload("res://game/visual/paperdoll/paperdoll_dye.gdshader"
 const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
 const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
 const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape"]
+## Weapon art name for a base view seen mirrored (WP-A.2s-r1).
+const MIRROR_NAMES := {&"se": &"sw", &"e": &"w", &"ne": &"nw"}
 const CHANNELS: Array[StringName] = [&"primary", &"secondary", &"accent"]
 
 @export var art_root := "res://assets/paperdoll/warrior"
@@ -129,11 +133,23 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 		spr.name = key.replace(":", "__")
 		spr.centered = false
 		spr.z_as_relative = false
-		spr.z_index = int(_layers.get(v, {}).get(key, 0))
+		var z_list: Dictionary = _layers.get(v, {})
+		var below_hand := false
+		if not z_list.has(key) and key == "weapon:hand_l" and z_list.has("body:hand_l"):
+			# Not listed: same layer as the left hand, drawn just before it (as weapon:hand_r is before body:hand_r).
+			spr.z_index = int(z_list["body:hand_l"])
+			below_hand = true
+		else:
+			spr.z_index = int(z_list.get(key, 0))
 		var mat := ShaderMaterial.new()
 		mat.shader = DYE_SHADER
 		spr.material = mat
 		rig.bones[bone].add_child(spr)
+		if below_hand:
+			rig.bones[bone].move_child(spr, 0)
+			var hand: Sprite2D = _sprites[v].get("body:hand_l")
+			if hand != null:
+				rig.bones[bone].move_child(hand, 1)
 		_sprites[v][key] = spr
 	spr.texture = tex
 	# Trimmed part: its top-left on the canvas, relative to the bone's joint.
@@ -165,8 +181,27 @@ func _refresh_view(v: StringName) -> void:
 				_sprite(v, slot, bone, "")
 			else:
 				_sprite(v, slot, bone, "%s/pieces/%s/%s/%s/%s" % [art_root, look, slot, v, bone])
+	_refresh_weapon(v)
+
+
+## The sword on hand_r, or in a mirrored view with its own art, on hand_l (WP-A.2s-r1).
+func _refresh_weapon(v: StringName) -> void:
+	if not _rigs.has(v):
+		return
+	var bones: Dictionary = _rigs[v].bones
+	var left := weapon_hand(v, mirrored and v == view) == "hand_l"
+	if bones.has("hand_l"):
+		_sprite(v, &"weapon", "hand_l", "%s/%s/%s" % [weapons_root, _weapon, MIRROR_NAMES[v]] if left else "")
 	if bones.has("hand_r"):
-		_sprite(v, &"weapon", "hand_r", "" if _weapon == &"" else "%s/%s/%s" % [weapons_root, _weapon, v])
+		_sprite(v, &"weapon", "hand_r", "" if _weapon == &"" or left else "%s/%s/%s" % [weapons_root, _weapon, v])
+
+
+## Which bone holds the weapon for a view shown mirrored or not: hand_l only when mirrored art exists.
+func weapon_hand(v: StringName, mirror: bool) -> String:
+	if mirror and _weapon != &"" and MIRROR_NAMES.has(v) and _rigs.has(v) and _rigs[v].bones.has("hand_l"):
+		if _part("%s/%s/%s.png" % [weapons_root, _weapon, MIRROR_NAMES[v]]).tex != null:
+			return "hand_l"
+	return "hand_r"
 
 
 ## A part PNG trimmed to its drawn pixels: {"tex": Texture2D or null, "rect": Rect2i on the 512 canvas}.
@@ -294,8 +329,11 @@ func sprite(v: StringName, slot: StringName, bone: String) -> Sprite2D:
 func set_view(v: StringName, mirror: bool) -> void:
 	if not _rigs.has(v):
 		return
+	var changed := v != view or mirror != mirrored
 	view = v
 	mirrored = mirror
+	if changed:
+		_refresh_weapon(v)
 	for k in _rigs:
 		_rigs[k].root.visible = k == v
 	_flip.position = Vector2(CANVAS, 0) if mirror else Vector2.ZERO
@@ -358,6 +396,8 @@ func _move(bones: Dictionary, bone: String, by: Vector2) -> void:
 ## forward swing of the down-hanging arm is a negative rotation. Only bones rotate: the hand stays on the
 ## forearm. Front and back views use a smaller swing.
 func _punch(bones: Dictionary, side: bool) -> void:
+	# Strike with the arm that holds the weapon (hand_l in mirrored views with their own sword art).
+	var arm := "_l" if weapon_hand(view, mirrored) == "hand_l" else "_r"
 	var fwd := -1.0
 	var amp := 1.0 if side else 0.3
 	var back := _p("windup_arm", 45.0) * amp
@@ -366,17 +406,63 @@ func _punch(bones: Dictionary, side: bool) -> void:
 	var twist := _p("windup_twist", 6.0) * amp
 	match clip:
 		&"windup":
-			_rot(bones, "upper_arm_r", -fwd * back * pose)
-			_rot(bones, "forearm_r", fwd * bend * pose)
+			_rot(bones, "upper_arm" + arm, -fwd * back * pose)
+			_rot(bones, "forearm" + arm, fwd * bend * pose)
 			_rot(bones, "torso", -fwd * twist * pose)
 		&"active":
 			var k := minf(1.0, pose * 3.0)
-			_rot(bones, "upper_arm_r", lerpf(-fwd * back, fwd * reach, k))
-			_rot(bones, "forearm_r", lerpf(fwd * bend, 0.0, k))
+			_rot(bones, "upper_arm" + arm, lerpf(-fwd * back, fwd * reach, k))
+			_rot(bones, "forearm" + arm, lerpf(fwd * bend, 0.0, k))
 			_rot(bones, "torso", lerpf(-fwd * twist, fwd * twist, k))
 		&"recovery":
-			_rot(bones, "upper_arm_r", fwd * reach * (1.0 - pose))
+			_rot(bones, "upper_arm" + arm, fwd * reach * (1.0 - pose))
 			_rot(bones, "torso", fwd * twist * (1.0 - pose))
+
+
+## Dodge (WP-A.2s-r1): crouch, lean into the roll, bend the knees and raise both arms to cover, peaking
+## mid-dodge. dodge_lean / dodge_bend in degrees, dodge_crouch in pixels, dodge_arms in degrees. Side views
+## lean forward (screen-right before the mirror); front and back views crouch with knees apart instead.
+func _dodge(bones: Dictionary, side: bool) -> void:
+	var k := sin(pose * PI)
+	var lean := _p("dodge_lean", 26.0) * k
+	var crouch := _p("dodge_crouch", 24.0) * k
+	var bend := _p("dodge_bend", 40.0) * k
+	var arms := _p("dodge_arms", 60.0) * k
+	_move(bones, "hips", Vector2(0, crouch))
+	if side:
+		_rot(bones, "torso", lean)
+		_rot(bones, "head", -lean * 0.4)
+		for s in ["_l", "_r"]:
+			_rot(bones, "thigh" + s, -bend)
+			_rot(bones, "shin" + s, bend * 1.6)
+			_rot(bones, "foot" + s, -bend * 0.6)
+			_rot(bones, "upper_arm" + s, -arms)
+			_rot(bones, "forearm" + s, -arms * 0.8)
+	else:
+		_move(bones, "chest", Vector2(0, crouch * 0.15))
+		_rot(bones, "thigh_l", -bend * 0.35)
+		_rot(bones, "thigh_r", bend * 0.35)
+		_rot(bones, "shin_l", bend * 0.5)
+		_rot(bones, "shin_r", -bend * 0.5)
+		# Front/back: forearms come up in front of the face.
+		_rot(bones, "upper_arm_l", -arms * 0.5)
+		_rot(bones, "upper_arm_r", arms * 0.5)
+		_rot(bones, "forearm_l", arms * 1.2)
+		_rot(bones, "forearm_r", -arms * 1.2)
+	_plant_feet(bones)
+
+
+## Keeps the feet on the ground while the hips drop: lifts each thigh by how far its foot sank.
+func _plant_feet(bones: Dictionary) -> void:
+	var rig: Dictionary = _rigs[view]
+	var skel: Node2D = rig.root.get_node("Skeleton")
+	for s in ["_l", "_r"]:
+		var foot: Bone2D = bones.get("foot" + s)
+		var thigh: Bone2D = bones.get("thigh" + s)
+		if foot == null or thigh == null or not rig.joints.has("foot" + s):
+			continue
+		var sank: float = skel.to_local(foot.global_position).y - rig.joints["foot" + s].y
+		thigh.position.y -= sank
 
 
 func _pose(bones: Dictionary) -> void:
@@ -407,7 +493,7 @@ func _pose(bones: Dictionary) -> void:
 			_rot(bones, "torso", -_p("hit_lean", 10.0) * sin(pose * PI))
 			_rot(bones, "head", -_p("hit_lean", 10.0) * 0.5 * sin(pose * PI))
 		&"dodge":
-			_move(bones, "hips", Vector2(0, -_p("dodge_hop", 20.0) * sin(pose * PI)))
+			_dodge(bones, side)
 		_:
 			var b := sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))

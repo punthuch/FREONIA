@@ -1,6 +1,6 @@
 ## WP-A.2s test fixture: writes placeholder paper-doll art (rects per bone) to a folder, in the layout of
 ## docs/wp/WP-A.2s-paper-doll-spike.md. Tier warrior_10 has top and bottom; warrior_100 has top, bottom
-## and cape; top pieces have a dye mask (primary over the whole piece). Weapon sword_single.
+## and cape; top pieces have a dye mask (primary over the whole piece). Weapon sword_single (plus sw/w mirrored art at hand_l).
 extends RefCounted
 
 const BONES := {
@@ -38,6 +38,12 @@ static func write(root: String, weapons_root: String) -> void:
 		var img := Image.create(512, 512, false, Image.FORMAT_RGBA8)
 		img.fill_rect(Rect2i(210, 220, 8, 90), Color(0.8, 0.8, 0.85))
 		_save_png("%s/sword_single/%s.png" % [weapons_root, v], img)
+		# WP-A.2s-r1: mirrored-view sword at hand_l (pre-mirror canvas) for se -> sw and e -> w; ne has none.
+		var mirror_name: String = {"se": "sw", "e": "w"}.get(v, "")
+		if mirror_name != "":
+			var left := Image.create(512, 512, false, Image.FORMAT_RGBA8)
+			left.fill_rect(Rect2i(294, 220, 8, 90), Color(0.8, 0.8, 0.85))
+			_save_png("%s/sword_single/%s.png" % [weapons_root, mirror_name], left)
 
 static func _rect(path: String, bone: String, colour: Color, grow: int) -> void:
 	var row: Array = BONES[bone]

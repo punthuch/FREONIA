@@ -141,6 +141,57 @@ func _run() -> void:
 	var code := (load("res://game/visual/paperdoll/paperdoll_dye.gdshader") as Shader).code
 	_check(code.find("vec4 c = COLOR;") >= 0 and code.find("texture(TEXTURE") < 0 and code.find("COLOR = c;") >= 0, "dye shader uses COLOR once")
 
+	# WP-A.2s-r1: mirrored views with their own sword art hold it in hand_l (same anatomical hand), drawn
+	# just before the hand; a mirrored view without art keeps hand_r. The strike uses the sword arm.
+	player.play("idle")
+	ev.set_weapon(&"sword_single")
+	doll.set_view(&"se", true)
+	_check(doll.weapon_hand(&"se", true) == "hand_l" and doll.sprite(&"se", &"weapon", "hand_l") != null and doll.sprite(&"se", &"weapon", "hand_r") == null, "mirrored se: sword in hand_l")
+	var lw := doll.sprite(&"se", &"weapon", "hand_l")
+	var lh := doll.sprite(&"se", &"body", "hand_l")
+	_check(lw != null and lh != null and lw.z_index == lh.z_index and lw.get_index() < lh.get_index(), "left sword layered just under the left hand")
+	_check(lw != null and lw.offset == Vector2(294, 220) - Vector2(298, 300), "left sword placed from pre-mirror canvas coords")
+	doll.set_view(&"se", false)
+	_check(doll.sprite(&"se", &"weapon", "hand_r") != null and doll.sprite(&"se", &"weapon", "hand_l") == null, "unmirrored se: sword back in hand_r")
+	doll.set_view(&"ne", true)
+	_check(doll.weapon_hand(&"ne", true) == "hand_r" and doll.sprite(&"ne", &"weapon", "hand_r") != null, "mirrored ne without art keeps hand_r")
+	ev.set_weapon(&"")
+	doll.set_view(&"e", true)
+	_check(doll.sprite(&"e", &"weapon", "hand_l") == null and doll.sprite(&"e", &"weapon", "hand_r") == null, "no weapon: nothing in either hand")
+	ev.set_weapon(&"sword_single")
+	_check(doll.sprite(&"e", &"weapon", "hand_l") != null, "weapon change reaches the mirrored view")
+	model.camera_yaw_override = 0.0
+	model.rotation_degrees.y = 90
+	player.play("active")
+	player.seek(0.29, true)
+	await process_frame
+	var arm_l: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips/torso/chest/upper_arm_l")
+	var arm_r: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips/torso/chest/upper_arm_r")
+	_check(doll.view == &"e" and doll.mirrored and arm_l.rotation < arm_l.rest.get_rotation() - 0.5 and is_equal_approx(arm_r.rotation, arm_r.rest.get_rotation()), "mirrored strike with the sword arm")
+
+	# Dodge pose (WP-A.2s-r1): crouch, lean, bent knees, arms up; feet stay on the ground.
+	model.rotation_degrees.y = 270
+	player.play("dodge")
+	player.seek(player.current_animation_length * 0.5, true)
+	await process_frame
+	var hips: Bone2D = doll.get_node("Flip/View_e/Skeleton/hips")
+	var torso: Bone2D = hips.get_node("torso")
+	var th: Bone2D = hips.get_node("thigh_l")
+	var foot: Bone2D = th.get_node("shin_l/foot_l")
+	var skel: Node2D = doll.get_node("Flip/View_e/Skeleton")
+	var ua: Bone2D = torso.get_node("chest/upper_arm_r")
+	_check(doll.view == &"e" and absf(hips.position.y - hips.rest.origin.y - 24.0) < 0.5, "dodge crouches 24 px")
+	_check(absf(rad_to_deg(torso.rotation - torso.rest.get_rotation()) - 26.0) < 0.5, "dodge leans 26 degrees")
+	_check(absf(rad_to_deg(th.rotation - th.rest.get_rotation()) + 40.0) < 0.5, "dodge bends the knees 40 degrees")
+	_check(ua.rotation < ua.rest.get_rotation() - 0.7, "dodge raises the arms")
+	_check(absf(skel.to_local(foot.global_position).y - 446.0) < 0.5, "feet stay planted")
+	model.rotation_degrees.y = 180
+	await process_frame
+	var hips_s: Bone2D = doll.get_node("Flip/View_s/Skeleton/hips")
+	var foot_s: Bone2D = hips_s.get_node("thigh_r/shin_r/foot_r")
+	_check(doll.view == &"s" and hips_s.position.y > hips_s.rest.origin.y + 20.0 and absf(doll.get_node("Flip/View_s/Skeleton").to_local(foot_s.global_position).y - 446.0) < 0.5, "front dodge crouches with feet planted")
+	player.play("idle")
+
 	model.queue_free()
 	await process_frame
 	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)
