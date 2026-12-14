@@ -1,0 +1,105 @@
+## WP-A.2b SCENE: the arena picker equips gear pieces and weapons independently through the Inventory
+## and drives the model's EquipmentVisuals (a stand-in here with the agreed API until Codex's lands).
+extends SceneTree
+
+const ARENA_SCENE := preload("res://scenes/arena/arena_grey.tscn")
+
+var _failed := false
+
+
+class FakeVisuals extends Node:
+	var calls: Array = []
+	var pieces := {}
+	var weapon: StringName = &""
+	func set_piece(slot: StringName, id: StringName) -> bool:
+		calls.append([&"piece", slot, id])
+		pieces[slot] = id
+		return true
+	func set_weapon(id: StringName) -> bool:
+		calls.append([&"weapon", id])
+		weapon = id
+		return true
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	var arena := ARENA_SCENE.instantiate() as Node3D
+	# Stand-in visuals on the warrior model before the arena wires equipment.
+	var fake := FakeVisuals.new()
+	fake.name = "EquipmentVisuals"
+	root.add_child(arena)
+	var model := arena.get_node("Player/MeshInstance3D/Visual/Model")
+	if model.get_node_or_null("EquipmentVisuals") == null:
+		model.add_child(fake)
+	else:
+		fake = null
+	await process_frame
+	await physics_frame
+
+	var eq := arena.get_node_or_null("Player/PlayerEquipment") as PlayerEquipment
+	var panel := arena.get_node_or_null("MenuLayer/EquipmentPanel") as EquipmentPanel
+	_check(eq != null and panel != null, "equipment and picker in the arena")
+	if eq == null or panel == null:
+		_finish(arena)
+		return
+	var attrs: RefCounted = arena.get_node("Player/CombatActor").get("attributes")
+
+	# Defaults: the warrior_10 set and basic wraps.
+	for slot in PlayerEquipment.GEAR_SLOTS:
+		_check(eq.equipped(slot) == StringName("warrior_10_%s" % slot), "default " + String(slot))
+	_check(eq.equipped(&"hands") == &"hand_wraps_basic", "default weapon")
+	_check(eq.equipped(&"hair") == &"warrior_10", "default hair look")
+	if fake != null:
+		_check(fake.pieces.get(&"top") == &"warrior_10" and fake.weapon == &"hand_wraps_basic", "visuals got defaults")
+	_check(eq.set_ids().size() == 10 and eq.items_for(&"top").size() == 10 and eq.items_for(&"hands").size() == 5, "choices")
+
+	# Mix and match: a tier-50 top with a tier-90 cape and a sword.
+	var end_before: int = attrs.effective("END")
+	_check(panel.choose(&"top", &"warrior_50_top"), "pick top 50")
+	_check(panel.choose(&"cape", &"warrior_90_cape"), "pick cape 90")
+	_check(panel.choose(&"hands", &"sword_single"), "pick sword")
+	_check(eq.equipped(&"top") == &"warrior_50_top" and eq.equipped(&"cape") == &"warrior_90_cape", "mixed tiers worn")
+	_check(eq.equipped(&"legs") == &"warrior_10_legs", "other pieces stay")
+	_check(attrs.effective("END") == end_before + 2, "top 50 stats through Inventory")
+	if fake != null:
+		_check(fake.pieces.get(&"top") == &"warrior_50" and fake.pieces.get(&"cape") == &"warrior_90", "visuals per piece")
+		_check(fake.weapon == &"sword_single" and fake.pieces.get(&"legs") == &"warrior_10", "weapon independent of gear")
+	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")
+
+	# None empties a gear slot; cosmetics are looks only.
+	_check(panel.choose(&"cape", &""), "remove cape")
+	_check(eq.equipped(&"cape") == &"", "cape empty")
+	if fake != null:
+		_check(fake.pieces.get(&"cape") == &"", "visuals cape empty")
+	_check(panel.choose(&"effect", &"warrior_100") and eq.equipped(&"effect") == &"warrior_100", "effect look")
+	_check(not eq.set_cosmetic(&"effect", &"bogus") and not eq.equip(&"bogus"), "unknown ids refused")
+
+	# Whole set keeps the weapon.
+	_check(panel.wear_set_index(9), "wear set 100")
+	_check(eq.equipped(&"top") == &"warrior_100_top" and eq.equipped(&"cape") == &"warrior_100_cape", "set 100 worn")
+	_check(eq.equipped(&"hands") == &"sword_single", "set keeps weapon")
+
+	# I toggles the panel.
+	var ev := InputEventAction.new()
+	ev.action = &"inventory"
+	ev.pressed = true
+	var was := panel.visible
+	panel._unhandled_input(ev)
+	_check(panel.visible != was, "I toggles the picker")
+	_finish(arena)
+
+
+func _finish(arena: Node) -> void:
+	arena.queue_free()
+	await process_frame
+	print("WP-A.2b equip picker tests " + ("FAILED" if _failed else "passed"))
+	quit(1 if _failed else 0)
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_failed = true
+		print("FAIL ", what)

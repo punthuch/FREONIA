@@ -41,6 +41,10 @@ func _ready() -> void:
 			bus.combat_event.connect(_on_combat_event)
 	_play("idle")
 
+## WP-A.2b: the model's EquipmentVisuals node (Codex, Model/EquipmentVisuals), or null.
+func equipment_visuals() -> Node:
+	return model.get_node_or_null("EquipmentVisuals") if model != null else null
+
 func has_animations() -> bool:
 	return _player != null
 

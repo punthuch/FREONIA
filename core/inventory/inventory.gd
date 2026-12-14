@@ -6,7 +6,8 @@ class_name Inventory
 extends RefCounted
 
 const ATTR_IDS := ["PWR", "SPD", "END", "FOC", "MND", "KNO", "DEX", "INS"]
-const SLOTS := ["hands"]
+## hands = weapon; the rest are warrior gear pieces that mix and match (WP-A.2b, owner paper-doll reference).
+const SLOTS := ["hands", "head", "top", "arms", "belt", "bottom", "legs", "cape"]
 
 signal changed
 
@@ -137,7 +138,12 @@ static func valid_def(row: Variant) -> bool:
 	if not WeaponDef.numeric(stack) or stack < 1 or floor(stack) != stack: return false
 	match row.get("kind"):
 		"equipment":
-			if stack != 1 or not row.get("slot") in SLOTS or not row.get("weapon") is String: return false
+			if stack != 1 or not row.get("slot") in SLOTS: return false
+			# hands items name their weapon family; other slots carry no weapon (WP-A.2b).
+			if (row.slot == "hands") != row.has("weapon"): return false
+			if row.has("weapon") and (not row.weapon is String or row.weapon.is_empty()): return false
+			# Optional "look": the visual id the model shows for this item (e.g. a tier "warrior_30").
+			if row.has("look") and (not row.look is String or row.look.is_empty()): return false
 			var armor: Variant = row.get("armor", 0)
 			if not WeaponDef.numeric(armor) or armor < 0 or floor(armor) != armor: return false
 			var mods: Variant = row.get("modifiers", {})

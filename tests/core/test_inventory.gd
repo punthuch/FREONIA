@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 3 and capacity == 20, "data: 2 wraps + 1 potion, capacity 20")
+	check(rows.size() == 76 and capacity == 20, "data: 5 hand items, 70 warrior pieces, 1 potion; capacity 20")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -85,15 +85,46 @@ func _initialize() -> void:
 	check(tiny.add(BASIC) and tiny.equip(BASIC, attrs2) and tiny.add(STRONG), "equipping frees the stack")
 	check(tiny.add(POTION) == false and tiny.equip(STRONG, attrs2) and tiny.count(BASIC) == 1, "swap into freed stack")
 
+	# WP-A.2b: gear pieces mix and match; the weapon is independent.
+	var attrs3 := Model.new()
+	var wear := bag()
+	for id in [&"warrior_10_top", &"warrior_50_top", &"warrior_90_cape", &"sword_single", BASIC]: check(wear.add(id), "add " + id)
+	check(wear.equip(&"warrior_50_top", attrs3) and wear.equip(&"warrior_90_cape", attrs3) and wear.equip(&"sword_single", attrs3), "mixed tiers + weapon")
+	check(wear.equipped("top") == &"warrior_50_top" and wear.equipped("cape") == &"warrior_90_cape" and wear.equipped("hands") == &"sword_single", "three slots worn")
+	check(wear.hand_weapon() == &"sword_single" and wear.equipment_armor() == 5 + 3, "weapon family; top 5 + cape 3 armor")
+	check(attrs3.effective("END") == 12 and attrs3.effective("PWR") == 12, "top END +2, sword PWR +2")
+	check(wear.equip(&"warrior_10_top", attrs3) and wear.equipped("cape") == &"warrior_90_cape" and wear.equipped("hands") == &"sword_single", "top swap keeps the rest")
+	check(wear.equip(BASIC, attrs3) and wear.equipped("top") == &"warrior_10_top", "weapon swap keeps gear")
+	check(attrs3.effective("END") == 10 and wear.count(&"warrior_50_top") == 1, "old top back in bag")
+	check(wear.unequip("cape", attrs3) and wear.equipped("cape") == &"", "unequip one piece")
+	var saved3 := wear.save_data()
+	var attrs4 := Model.new()
+	var copy3 := bag()
+	check(copy3.load_data(JSON.parse_string(JSON.stringify(saved3)), attrs4) and copy3.equipped("top") == &"warrior_10_top", "gear saves")
+	for lv in range(10, 101, 10):
+		for slot in ["head", "top", "arms", "belt", "bottom", "legs", "cape"]:
+			var id := "warrior_%d_%s" % [lv, slot]
+			check(rows.any(func(r: Dictionary) -> bool: return r.id == id and r.slot == slot and r.look == "warrior_%d" % lv), "piece " + id)
+
 	# Schema.
 	var base: Dictionary = rows.filter(func(r: Dictionary) -> bool: return r.id == "hand_wraps_basic")[0]
 	var potion: Dictionary = rows.filter(func(r: Dictionary) -> bool: return r.id == "potion_heal_small")[0]
 	for item in [[base, "stack", 2], [base, "slot", "feet"], [base, "armor", -1], [base, "modifiers", {"LUK":1}],
 			[base, "modifiers", {"PWR":1.5}], [base, "kind", "trinket"], [potion, "effect", {"heal_hp":0}],
-			[potion, "effect", {"heal_hp":5, "heal_mp":5}], [potion, "stack", 0], [base, "schema", "item@2"]]:
+			[potion, "effect", {"heal_hp":5, "heal_mp":5}], [potion, "stack", 0], [base, "schema", "item@2"],
+			[base, "weapon", ""], [base, "weapon", 3], [base, "slot", "top"], [base, "look", 1]]:
 		var row: Dictionary = item[0].duplicate(true)
 		row[item[1]] = item[2]
 		check(not Inventory.valid_def(row), "reject %s=%s" % [item[1], item[2]])
+	var garb: Dictionary = rows.filter(func(r: Dictionary) -> bool: return r.id == "warrior_10_top")[0].duplicate(true)
+	var bad_look: Dictionary = garb.duplicate(true)
+	bad_look.look = ""
+	check(not Inventory.valid_def(bad_look), "reject empty look")
+	garb.weapon = "muay"
+	check(not Inventory.valid_def(garb), "reject body item with a weapon")
+	var wraps: Dictionary = base.duplicate(true)
+	wraps.erase("weapon")
+	check(not Inventory.valid_def(wraps), "reject hands item without a weapon")
 	check(not Inventory.new().setup(rows, 0) and not Inventory.new().setup([base, base], 5), "bad setup")
 
 	events.free()
