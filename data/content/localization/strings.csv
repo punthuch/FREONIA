@@ -72,3 +72,10 @@ COMBO_MONKEY_SKY,วานรทะลวงฟ้า,Monkey Sky
 COMBO_TIGER_POUNCE,พยัคฆ์ตะครุบ,Tiger Pounce
 COMBO_NAGA_TAIL,หางนาคา,Naga Tail
 COMBO_ELEPHANT_QUAKE,คชสารสะเทือน,Elephant Quake
+CLASS_WARRIOR,นักรบ,Warrior
+EFFECT_WAI_KHRU,ไหว้ครู,Wai Khru
+ENEMY_SOLDIER_SPEAR,ทหารหอก,Spear Soldier
+ITEM_HAND_WRAPS_BASIC,ผ้าพันมือ,Hand Wraps
+ITEM_HAND_WRAPS_REINFORCED,ผ้าพันมือเสริมแรง,Reinforced Hand Wraps
+ITEM_POTION_HEAL_SMALL,ยาสมุนไพรขนาดเล็ก,Small Herbal Remedy
+SKILL_CROCODILE_TAIL,จระเข้ฟาดหาง,Crocodile Tail

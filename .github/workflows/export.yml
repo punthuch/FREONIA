@@ -1,0 +1,49 @@
+name: Export Windows build
+# WP-V.16: a playable Windows build for every merge to main and every rc-* tag (docs/17 §10).
+on:
+  push:
+    branches: [main]
+    tags: ["rc-*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: ubuntu-24.04
+    env:
+      GODOT_VERSION: 4.7.2
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install pinned Godot and Windows export templates
+        run: |
+          base="https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable"
+          binary="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          templates="Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$binary.zip"
+          curl -fsSLO "$base/$templates"
+          curl -fsSLO "$base/SHA512-SUMS.txt"
+          grep -F "$binary.zip" SHA512-SUMS.txt | sha512sum -c -
+          grep -E " $templates\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "$binary.zip"
+          install -m 755 "$binary" "$RUNNER_TEMP/godot"
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          unzip -qjo "$templates" templates/version.txt templates/windows_release_x86_64.exe templates/windows_release_x86_64_console.exe -d "$dest"
+          rm "$templates"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: godot --headless --path . --import
+      - name: Tests must pass before export
+        run: godot --headless --path . --script tests/run_all.gd
+      - name: Export
+        # export_presets.cfg is git-ignored (it can hold signing secrets); CI uses the secret-free preset in tools/export.
+        run: |
+          cp tools/export/export_presets.ci.cfg export_presets.cfg
+          mkdir -p build/windows
+          godot --headless --path . --export-release "Windows Desktop" build/windows/FREONIA.exe
+          test -s build/windows/FREONIA.exe && test -s build/windows/FREONIA.pck
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FREONIA-windows-${{ github.ref_name }}-${{ github.sha }}
+          path: build/windows/
+          retention-days: 30

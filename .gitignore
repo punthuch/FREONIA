@@ -37,3 +37,4 @@ secret.env
 *.env
 .env*
 *.msi
+build/
