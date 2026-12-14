@@ -16,6 +16,8 @@ const ClassResourceBinderScript := preload("res://game/combat_nodes/class_resour
 @export var player_class_resource: String = ""
 const CLASS_RESOURCE_CYCLE: Array[String] = ["", "hunter_instinct", "sorcerer_mystic", "sage_essence", "artisan_mechanical"]
 const SkillTreePanelScript := preload("res://ui/menus/skill_tree_panel.gd")
+const PlayerEquipmentScript := preload("res://game/equipment/player_equipment.gd")
+const EquipmentPanelScript := preload("res://ui/menus/equipment_panel.gd")
 const CombatHudScript := preload("res://ui/hud/combat_hud.gd")
 const FLOATING_SCENE := preload("res://ui/hud/floating_damage_number.tscn")
 const InputRouterScript := preload("res://game/input/input_router.gd")
@@ -52,6 +54,7 @@ func _ready() -> void:
 	_ensure_quest_director()
 	_ensure_class_resource()
 	_ensure_skill_tree_panel()
+	_ensure_equipment()
 	if player != null:
 		player.set("camera_path", NodePath("../IsoTestCamera"))
 	call_deferred("_sync_navigation_map")
@@ -155,6 +158,23 @@ func _ensure_skill_tree_panel() -> void:
 	add_child(layer)
 	var panel := SkillTreePanelScript.new()
 	panel.position = Vector2(40, 40)
+	layer.add_child(panel)
+
+
+## WP-A.2b: player inventory linked to the warrior's look, and the I picker (outfit + weapon).
+func _ensure_equipment() -> void:
+	if player == null or player.get_node_or_null("PlayerEquipment") != null:
+		return
+	var eq: PlayerEquipment = PlayerEquipmentScript.new()
+	eq.name = "PlayerEquipment"
+	player.add_child(eq)
+	var layer := get_node_or_null("MenuLayer")
+	if layer == null:
+		return
+	var panel: EquipmentPanel = EquipmentPanelScript.new()
+	panel.name = "EquipmentPanel"
+	panel.equipment = eq
+	panel.position = Vector2(820, 40)
 	layer.add_child(panel)
 
 
