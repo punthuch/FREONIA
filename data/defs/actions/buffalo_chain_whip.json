@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_chain_whip","family":"atk_d","weapon":"beast_horn",
+ "windup":0.70,"active":0.25,"recovery":0.70,
+ "cancel_into":[],"tags":["attack","area"],
+ "cost":{},"poise_damage":25,"hitbox":{"shape":"box","size":[6.0,1,2.0],"offset":[0,1,1.0]}}

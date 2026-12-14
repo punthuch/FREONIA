@@ -1,0 +1,4 @@
+{"schema":"action@2","id":"buffalo_charge","family":"atk_c","weapon":"beast_horn",
+ "windup":1.00,"active":0.60,"recovery":1.20,
+ "cancel_into":[],"tags":["attack","charge"],
+ "cost":{},"poise_damage":40,"hitbox":{"shape":"box","size":[2.0,1.4,2.4],"offset":[0,1,1.4]}}
