@@ -152,6 +152,22 @@ Scene ฝั่ง Cursor เรียก core ผ่าน `game/combat_nodes/c
 //   duration_sec = data), remove, cleanse([ids or tags]), set_immune(id_or_tag), tick(delta) → whole 60 Hz step()s,
 //   can_move/can_act/can_use_skills/is_feared, modifier(key), signals applied/expired/removed/dot_tick(id, amount, source).
 
+// data/defs/class_resources/<id>.json  (class_resource@1, WP-4.1, draft numbers) — Hunter/Sorcerer/Sage/Artisan.
+// The Warrior's จิตนักรบ is FightingSpirit (WP-4.C, res "fspirit") and has its own rules file.
+{"schema":"class_resource@1","id":"sage_essence","res":"essence","class_id":"class_sage","label_key":"RES_SAGE_ESSENCE",
+ "maximum":100,"initial":0,"hz":60,"gain":{"parry":5},"regen":{"per_sec":10,"still_only":true,"still_delay_sec":1}}
+// res ids: instinct | mystic | essence | mechanical (never hp/mp/sta/fspirit). All numbers are non-negative integers.
+// gain keys (missing = 0, unknown = invalid): hit, critical (quality critical/weak_point/perfect replaces hit), break
+//   (+ on broke_poise), element_hit (+ once if any result component is non-neutral), struck (owner hit for damage > 0),
+//   parry (owner parried), combo, reaction (owner of ReactionDetector.reaction_triggered).
+// decay {delay_sec, per_sec}: drains after delay_sec without combat involvement. regen {per_sec, still_only,
+//   still_delay_sec}: refills; still_only needs set_moving(false) for still_delay_sec, and being struck restarts it.
+//   decay and regen are never both > 0.
+// core/resources/class_resource.gd ClassResource (one per actor): setup(actor, row) -> bool (once), on_combat_event(event)
+//   (once per event instance), on_combo_triggered(actor, combo), on_reaction(reaction), on_actor_died(actor), revive()
+//   (back to initial), set_moving(bool), spend(int) -> bool, advance(delta sec) → whole 60 Hz ticks. Reads current,
+//   maximum, res_id, class_id. signal resource_changed(actor_id, res, current, maximum): relay to CombatBus.
+
 // data/defs/enemies/soldier_spear.json
 {"schema":"enemy@1","id":"soldier_spear","label_key":"ENEMY_SOLDIER_SPEAR","level":3,
  "attributes":{"PWR":14,"END":12},"weapon":"spear","actions":["spear_thrust","spear_sweep"],
