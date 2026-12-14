@@ -37,6 +37,7 @@ var cosmetics := {&"hair": &"", &"effect": &""}
 
 
 func _ready() -> void:
+	add_to_group(&"checkpoint")
 	inventory = Inventory.new()
 	var list := []
 	var files := DirAccess.get_files_at(ITEMS_DIR)
@@ -70,6 +71,27 @@ func _ready() -> void:
 	inventory.changed.connect(_apply_visuals)
 	wardrobe.changed.connect(func(_k: StringName, _key: StringName) -> void: _apply_visuals())
 	_wear_defaults.call_deferred()
+
+
+## WP-V.5: carried between showcase steps and restored on Retry (SceneFlow "checkpoint" group).
+func checkpoint_key() -> String:
+	return "player_equipment"
+
+
+func checkpoint_save() -> Dictionary:
+	return {"inventory": inventory.save_data(), "wardrobe": wardrobe.save_data(), "cosmetics": cosmetics.duplicate()}
+
+
+func checkpoint_load(state: Dictionary) -> bool:
+	if not state.get("inventory") is Dictionary or not inventory.load_data(state.inventory, _attributes()):
+		return false
+	if state.has("wardrobe") and not wardrobe.load_data(state.wardrobe):
+		return false
+	if state.get("cosmetics") is Dictionary:
+		for slot in cosmetics:
+			cosmetics[slot] = StringName(state.cosmetics.get(slot, cosmetics[slot]))
+	_apply_visuals()
+	return true
 
 
 func _wear_defaults() -> void:

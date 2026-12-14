@@ -1,14 +1,16 @@
 {
  "schema": "flow@1",
- "note": "WP-V.1: the M1 showcase order (docs/17 §9). Grey stand-in scenes until each WP replaces its scene. exit_flag: a quest flag (CombatBus quest_flag_set) that moves on by itself.",
+ "note": "WP-V.1: the M1 showcase order (docs/17 §9). Grey stand-in scenes until each WP replaces its scene. exit_flag: a quest flag (CombatBus quest_flag_set) that moves on by itself. checkpoint: entering records the carried state; Retry after a defeat comes back here (WP-V.5).",
  "fade_sec": 0.4,
+ "retry_fade_sec": 0.25,
+ "retry_delay_sec": 1.2,
  "steps": [
   {"id": "menu", "scene": "res://scenes/flow/main_menu.tscn", "title_key": "FLOW_MENU"},
   {"id": "intro", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_INTRO", "body_key": "FLOW_INTRO_BODY"},
   {"id": "village", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_VILLAGE", "body_key": "FLOW_VILLAGE_BODY"},
-  {"id": "camp", "scene": "res://scenes/arena/arena_grey.tscn", "title_key": "FLOW_CAMP", "exit_flag": "learned_basic_muay"},
-  {"id": "field", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_FIELD", "body_key": "FLOW_FIELD_BODY"},
-  {"id": "boss", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_BOSS", "body_key": "FLOW_BOSS_BODY"},
+  {"id": "camp", "checkpoint": true, "scene": "res://scenes/arena/arena_grey.tscn", "title_key": "FLOW_CAMP", "exit_flag": "learned_basic_muay"},
+  {"id": "field", "checkpoint": true, "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_FIELD", "body_key": "FLOW_FIELD_BODY"},
+  {"id": "boss", "checkpoint": true, "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_BOSS", "body_key": "FLOW_BOSS_BODY"},
   {"id": "ending", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_ENDING", "body_key": "FLOW_ENDING_BODY"},
   {"id": "credits", "scene": "res://scenes/flow/stand_in.tscn", "title_key": "FLOW_CREDITS", "body_key": "FLOW_CREDITS_BODY"}
  ]
