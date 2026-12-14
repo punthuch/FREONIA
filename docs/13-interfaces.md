@@ -25,6 +25,7 @@ docs/ docs/wp/ docs/adr/ docs/qa/
 ## Event bus (autoload `CombatBus`, ไฟล์ใน `core/contracts/combat_bus.gd` — Node บางตัวเดียวที่ core อนุญาต)
 ```gdscript
 signal combat_event(event: CombatEvent)        # ทุกผลการโจมตี
+signal skill_started(actor_id: StringName, skill_id: StringName, phase: StringName) # C-01: เมื่อเริ่มช่วงของวิชาที่ใช้งานสำเร็จ ไม่ส่งเมื่อปฏิเสธ
 signal action_phase_changed(actor_id: StringName, action_id: StringName, phase: StringName) # windup/active/recovery/idle
 signal combo_triggered(actor_id: StringName, combo_id: StringName)
 signal resource_changed(actor_id: StringName, res: StringName, current: int, maximum: int)
