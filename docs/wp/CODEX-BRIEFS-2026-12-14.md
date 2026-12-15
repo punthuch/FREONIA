@@ -213,6 +213,27 @@
 รับงานเมื่อ: review sheet อาวุธทุกชิ้นในมือ (idle + strike frame) + วิดีโอสลับอาวุธ
 === จบใบงาน C-16 ===
 
+=== Brief C-17: Modular head and colours (owner request 2026-12-15) ===
+Goal: split the character's head into swappable parts (head shape, hair, eyes, mouth) and let the player pick skin, eye and hair colours. Used by the new-game screen (C-14) and the Wardrobe tab (C-12).
+Branch: from `codex/C-11-wardrobe-slim`, new branch `codex/C-17-modular-head`
+Read: assets/paperdoll/warrior/body/*/head.png (today hair, eyes and mouth are painted into one image), paperdoll_2d.gd, paperdoll_dye.gdshader, wardrobe_rules.json (`skin`, `eyes`, hair entries), data/defs/visual/paperdoll_layers.json
+Do:
+1. Split the head bone into layers, drawn in this order: hair_back → head_base (face shape + skin) → eyes → mouth → hair_front → hat (C-11). All of them follow the head bone. In the back facing (n), eyes and mouth are hidden.
+2. Rebuild the current default head from these layers so the default look stays the same at game scale (review sheet side by side, old vs new).
+3. Draft part counts (data, can grow later): head shapes 4, eyes 6, mouths 6, hair 9 (default undercut + the 8 styles in C-15). Every part in all 5 facings.
+4. Colours through masks and the dye shader, not separate images:
+   - skin: tints head_base and every bare body piece
+   - eyes: iris mask
+   - hair: hair_back + hair_front masks
+   Draft palettes in data: skin 8 tones, eyes 8, hair 12.
+5. Hats: a `hides_hair` value per hat (none / top / all) instead of baked-in hair art. With the undercut, the shaved sides still show.
+6. Expressions: the mouth and eyes layers swap per state (hurt, attack shout, wai khru calm), defined in data. Blinking every few seconds is optional.
+7. Save: appearance stores part ids and colour ids. Old saves map to the default parts.
+Don't: change the body rig or bone sizes; use real people's faces; copy other games.
+Tests: every part exists in all 5 facings with masks; every combination loads without errors; colours apply to the right pixels only; old saves load to the default look.
+Done when: a review sheet with a grid of combinations (4 heads × several eyes/mouths/hair/colours) at game scale, plus the default look old vs new.
+=== End C-17 ===
+
 ---
 ## ใบงานรอบถัดไป (LEAD จะเขียนหลังรีวิว C-01–C-06)
 - C-08 อาชีพที่สอง (พราน) เล่นได้พร้อมครูและการเปลี่ยนอาชีพ (ClassBook)

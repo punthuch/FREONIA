@@ -29,3 +29,9 @@ C-12/C-13 และ C-15/C-16 ทำคู่ขนานได้ (UI กับ
 - ใช้ rig, ขนาด, จุดหมุน และชื่อไฟล์เดียวกับ `assets/paperdoll/warrior/pieces/warrior_10/` ทุกชิ้นต้องมี `_mask.png` สำหรับย้อม
 - ความหนาเส้น แสงหลัก และจานสีต้องเข้ากับชุดนักรบเดิม ตรวจด้วย review sheet เทียบข้างกัน
 - ทุกชิ้นต้องผ่านท่าเคลื่อนไหว C-03 ทั้งหมด (ไม่หลุดกระดูก ไม่บังหน้า)
+
+## Addition 2026-12-15 (owner): modular head and colours
+Owner: "แยกหัว ผม ตา ปาก ให้เปลี่ยนได้ สีผิว สีตา สีผม". Brief C-17 splits the head into hair_back, head_base, eyes, mouth and hair_front, and adds skin, eye and hair colour palettes (draft counts: 4 heads, 6 eyes, 6 mouths, 9 hair styles; 8 skin, 8 eye, 12 hair colours).
+New order: C-11 → C-17 (with C-12, C-13, C-16 in parallel) → C-15 (its hair uses C-17 layers) → C-14 (after C-12 and C-17).
+Effect on C-11: hats carry `hides_hair` (none/top/all) and must not edit head art. Effect on C-15: the 8 hair styles are drawn as hair_back/hair_front layers with masks.
+Default starting look: owner will send a new image; until then the current default stays.
