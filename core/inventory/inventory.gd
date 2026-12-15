@@ -90,7 +90,8 @@ func equip(item_id: StringName, attrs: RefCounted) -> bool:
 func unequip(slot: String, attrs: RefCounted) -> bool:
 	if not _equipped.has(slot) or attrs == null: return false
 	var item: StringName = _equipped[slot]
-	if not _bag.has(item) and _bag.size() == _capacity: return false
+	# Over capacity (legacy overflow) a new stack never enters; only equip, discard and swaps free room.
+	if not _bag.has(item) and _bag.size() >= _capacity: return false
 	attrs.remove_modifier("equip:" + slot)
 	_equipped.erase(slot)
 	_bag[item] = count(item) + 1

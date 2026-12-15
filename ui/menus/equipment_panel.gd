@@ -8,7 +8,8 @@
 class_name EquipmentPanel
 extends PanelContainer
 
-const SLOT_ROWS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"hair", &"hands", &"offhand"]
+## Hair is picked in the Appearance tab (hair_style), not here.
+const SLOT_ROWS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"hands", &"offhand"]
 const PANEL_SIZE := Vector2(440, 560)
 
 var equipment: PlayerEquipment
@@ -363,6 +364,9 @@ func _refresh() -> void:
 		(pickers[slot] as OptionButton).select(i)
 		if i >= 0: pickers[slot].tooltip_text = pickers[slot].get_item_text(i)
 	var bonus := equipment.inventory.set_bonus() if equipment.inventory != null else {}
+	if set_picker != null:
+		# The set picker follows what is worn: the set with the most pieces, or nothing when mixed.
+		set_picker.select(equipment.set_ids().find(StringName(bonus.look)) if not bonus.is_empty() else -1)
 	if set_bonus_label != null:
 		set_bonus_label.text = tr("UI_EQUIP_SET_BONUS_NONE") if bonus.is_empty() else tr("UI_EQUIP_SET_BONUS") % [
 			tr("ITEM_SET_" + String(bonus.look).to_upper()), bonus.pieces, _mods_text(bonus.modifiers)]

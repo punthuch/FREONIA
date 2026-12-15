@@ -32,6 +32,8 @@ func _run() -> void:
 	for tier in range(10, 101, 10):
 		var look := StringName("warrior_%d" % tier)
 		_check(live_ev.set_piece(&"head", look) and live_ev.get_piece(&"head") == look, "helmet tier")
+		for hv in ["s", "se", "e", "ne", "n"]:
+			_check(FileAccess.file_exists("res://assets/paperdoll/warrior/pieces/%s/head/%s/head_mask.png" % [look, hv]), "hat dye mask %s %s" % [look, hv])
 		for v in [&"s", &"se", &"e", &"ne", &"n"]:
 			live.doll.set_view(v, false)
 			_check(live.doll.sprite(v, &"head", "head") != null and live.doll.sprite(v, &"body", "head").region_enabled, "hat and hair")

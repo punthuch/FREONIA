@@ -14,7 +14,23 @@ func _initialize() -> void:
 			assert(img.load_svg_from_string(draw_hat(tier,v), 3.0) == OK)
 			img.resize(512,512,Image.INTERPOLATE_LANCZOS)
 			assert(img.save_png(dir + "/head.png") == OK)
+			var mask := Image.new()
+			assert(mask.load_svg_from_string(mask_svg(draw_hat(tier,v)), 3.0) == OK)
+			mask.resize(512,512,Image.INTERPOLATE_LANCZOS)
+			assert(mask.save_png(dir + "/head_mask.png") == OK)
 	quit()
+
+## Dye mask (paperdoll_dye.gdshader): silk = red (primary), gold = green (secondary), gem = blue (accent).
+## Outlines, ribs and highlights stay undyed.
+func mask_svg(svg: String) -> String:
+	var silk_fills := []
+	for d in DYES: silk_fills.append('fill="#%s"' % d)
+	for f in silk_fills: svg = svg.replace(f, 'fill="#ff0000"')
+	svg = svg.replace('fill="url(#c)"', 'fill="#ff0000"').replace('fill="url(#g)"', 'fill="#00ff00"')
+	svg = svg.replace('fill="#bb1230"', 'fill="#0000ff"').replace('fill="white"', 'fill="none"')
+	for stroke in ['stroke="#361322"', 'stroke="#853711"', 'stroke="#5b1723"']:
+		svg = svg.replace(stroke, 'stroke="none"')
+	return svg
 
 func draw_hat(t: int, v: String) -> String:
 	var silk: String = DYES[t-1]
@@ -27,12 +43,17 @@ func draw_hat(t: int, v: String) -> String:
 		svg += '<path d="M-24 136 Q-10 117 0 %d Q9 117 24 136Z"/>' % (100-(t-6)*10)
 	svg += '<path fill="#%s" d="M-77 191 Q-77 121 0 119 Q77 121 77 191Z"/>' % silk
 	svg += '<path fill="url(#c)" d="M-77 191 Q-77 121 0 119 Q77 121 77 191Z"/>'
-	if t == 2 or t == 4:
+	if t == 2:
 		svg += '<path d="M-104 189 Q-63 135 0 105 Q66 137 104 189 Q0 167 -104 189Z"/>'
 		for x in range(-90,91,10):
 			svg += '<path stroke="#853711" stroke-width="1.3" fill="none" d="M0 108 Q%d 141 %d 181"/>' % [x*0.8,x]
 	elif t <= 3:
 		svg += '<path d="M-73 163 Q-24 126 55 139 Q-30 150 -77 186Z M-48 133 Q28 142 75 170 L76 185 Q29 152 -48 133Z" fill="url(#c)" stroke="#5b1723"/>'
+	elif t == 4:
+		# Leather soldier cap: raised ridge and ear flaps.
+		svg += '<path d="M-6 120 Q0 104 6 120 L4 186 L-4 186Z"/>'
+		for side in [-1,1]:
+			svg += '<g transform="scale(%d 1)"><path fill="url(#c)" d="M58 168 Q84 178 82 214 Q70 226 60 218 Q66 196 54 182Z"/><path d="M62 200 L74 206 L70 214Z"/></g>' % side
 	else:
 		for side in [-1,1]:
 			svg += '<g transform="scale(%d 1)"><path d="M0 120 Q43 136 50 178 L41 177 Q36 141 0 120Z"/>' % side

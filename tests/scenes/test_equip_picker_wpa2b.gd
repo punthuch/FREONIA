@@ -82,6 +82,7 @@ func _run() -> void:
 		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_90", "visuals per piece")
 		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(eq.visual_slot(&"bottom")) == &"warrior_10", "weapon independent of gear")
 	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")
+	_check(not panel.pickers.has(&"hair"), "hair is not a gear row (Appearance tab)")
 
 	# None empties a gear slot; cosmetics are looks only.
 	_check(panel.choose(&"cape", &""), "remove cape")
@@ -95,6 +96,7 @@ func _run() -> void:
 
 	# Whole set keeps the weapon.
 	_check(panel.wear_set_index(9), "wear set 100")
+	_check(panel.set_picker.selected == 9, "set picker follows the worn set")
 	_check(eq.equipped(&"top") == &"warrior_100_top" and eq.equipped(&"cape") == &"warrior_100_cape", "set 100 worn")
 	_check(eq.equipped(&"hands") == &"sword_single", "set keeps weapon")
 
@@ -105,7 +107,7 @@ func _run() -> void:
 	_check(panel.choose(&"hands", &"hand_wraps_basic") and eq.equipped(&"hands") == &"hand_wraps_basic", "wraps back on")
 	# WP-A.2c tabs: gear for the new slots, off-hand, set bonus, looks, appearance, outfits.
 	_check(panel.tabs.get_tab_count() == 4, "four tabs")
-	_check(panel.pickers.size() == 7 and panel.pickers.has(&"head") and panel.pickers.has(&"offhand"), "new slot rows")
+	_check(panel.pickers.size() == 6 and panel.pickers.has(&"head") and panel.pickers.has(&"offhand"), "new slot rows")
 	_check(eq.inventory.set_bonus().threshold == 4 and panel.set_bonus_label.text.find(str(eq.inventory.set_bonus().pieces)) >= 0, "set bonus shown for the full tier-100 set")
 	_check(panel.choose(&"offhand", &"shield_round") and eq.equipped(&"offhand") == &"shield_round", "off-hand shield")
 	_check(panel.choose(&"hands", &"ngao") and eq.equipped(&"offhand") == &"", "two-handed ngao drops the shield")

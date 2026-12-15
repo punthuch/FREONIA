@@ -127,6 +127,10 @@ func _initialize() -> void:
 		check(full.load_data(legacy, attrs5) and full.equipped("head") == &"warrior_10_head", "head priority")
 		check(full.save_data().bag.size() == cap + 2 and full.count(&"warrior_20_head") == 1 and full.count(&"warrior_30_head") == 1, "keep overflow")
 		check(not full.add(&"warrior_40_head") and full.load_data(full.save_data(), attrs5), "overflow survives reload")
+		var worn: StringName = full.equipped("head")
+		check(worn != &"" and full.count(worn) == 0, "a worn hat to test unequip")
+		var before: int = full.save_data().bag.size()
+		check(not full.unequip("head", attrs5) and full.save_data().bag.size() == before and full.equipped("head") == worn, "over capacity: unequip into a new stack refused")
 		check(not full.equip(&"warrior_10_arms", attrs5), "retired slot")
 	check(mig.load_data({"bag": {}, "equipped": {"mongkhon":"warrior_10_mongkhon"}}, attrs5) and mig.equipped("head") == &"warrior_10_head", "mongkhon alone")
 
