@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"warrior_30_bottom","label_key":"ITEM_WARRIOR_30_BOTTOM","kind":"equipment","slot":"bottom","look":"warrior_30","stack":1,"armor":1,"modifiers":{}}
+{"schema":"item@1","id":"warrior_30_bottom","label_key":"ITEM_WARRIOR_30_BOTTOM","kind":"equipment","slot":"bottom","look":"warrior_30","stack":1,"armor":3,"modifiers":{"MND":1}}

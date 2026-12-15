@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"warrior_70_top","label_key":"ITEM_WARRIOR_70_TOP","kind":"equipment","slot":"top","look":"warrior_70","stack":1,"armor":7,"modifiers":{"END":3}}
+{"schema":"item@1","id":"warrior_70_top","label_key":"ITEM_WARRIOR_70_TOP","kind":"equipment","slot":"top","look":"warrior_70","stack":1,"armor":9,"modifiers":{"DEX":1,"END":1,"FOC":1,"MND":2,"PWR":1,"SPD":1}}

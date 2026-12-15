@@ -8,9 +8,8 @@
 class_name EquipmentPanel
 extends PanelContainer
 
-const SLOT_ROWS: Array[StringName] = [&"hair", &"head_1", &"head_2", &"mongkhon", &"face_1", &"face_2", &"neck", &"back",
-	&"cape", &"top", &"arms", &"prajiad", &"gloves", &"wrist", &"bottom", &"belt", &"shins", &"knees", &"ankle", &"feet",
-	&"acc_1", &"acc_2", &"yant", &"amulet", &"effect", &"hands", &"offhand"]
+## Hair is picked in the Appearance tab (hair_style), not here.
+const SLOT_ROWS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"hands", &"offhand"]
 const PANEL_SIZE := Vector2(440, 560)
 
 var equipment: PlayerEquipment
@@ -59,9 +58,11 @@ func _ready() -> void:
 	set_row.add_child(wear)
 	set_bonus_label = Label.new()
 	set_bonus_label.name = "SetBonus"
+	set_bonus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	set_bonus_label.custom_minimum_size.x = 400
 	gear.add_child(set_bonus_label)
 	_grid = GridContainer.new()
-	_grid.columns = 2
+	_grid.columns = 3
 	gear.add_child(_grid)
 	var looks := _tab("UI_EQUIP_TAB_LOOKS")
 	var ch_row := HBoxContainer.new()
@@ -154,8 +155,28 @@ func bind(eq: PlayerEquipment) -> void:
 
 
 func _bind_gear(eq: PlayerEquipment) -> void:
+	var left := VBoxContainer.new()
+	var right := VBoxContainer.new()
+	var preview := TextureRect.new()
+	preview.name = "Character"
+	preview.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	preview.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	preview.custom_minimum_size = Vector2(160, 260)
+	var visual := eq.visuals()
+	if visual != null:
+		var viewport := visual.get_parent().get_node_or_null("SubViewport") as SubViewport
+		if viewport != null: preview.texture = viewport.get_texture()
+	_grid.add_child(left)
+	_grid.add_child(preview)
+	_grid.add_child(right)
+	for side in [left, right]:
+		side.alignment = BoxContainer.ALIGNMENT_CENTER
+		side.add_theme_constant_override("separation", 10)
 	for slot in SLOT_ROWS:
-		_grid.add_child(_label(slot_key(slot)))
+		var column := left if slot in [&"head", &"top", &"bottom", &"cape"] else right
+		var label := _label(slot_key(slot))
+		label.add_theme_color_override("font_color", Color("ffcf76"))
+		column.add_child(label)
 		var pick := _option(String(slot))
 		var values: Array[StringName] = []
 		if PlayerEquipment.COSMETIC_SLOTS.has(slot):
@@ -169,7 +190,8 @@ func _bind_gear(eq: PlayerEquipment) -> void:
 				values.append(id)
 				pick.add_item(tr(eq.label_key(id)))
 		pick.item_selected.connect(func(index: int) -> void: choose(slot, values[index]))
-		_grid.add_child(pick)
+		pick.custom_minimum_size.x = 124
+		column.add_child(pick)
 		pickers[slot] = pick
 		_values[slot] = values
 
@@ -340,7 +362,11 @@ func _refresh() -> void:
 	for slot in pickers:
 		var i: int = _values[slot].find(equipment.equipped(slot))
 		(pickers[slot] as OptionButton).select(i)
+		if i >= 0: pickers[slot].tooltip_text = pickers[slot].get_item_text(i)
 	var bonus := equipment.inventory.set_bonus() if equipment.inventory != null else {}
+	if set_picker != null:
+		# The set picker follows what is worn: the set with the most pieces, or nothing when mixed.
+		set_picker.select(equipment.set_ids().find(StringName(bonus.look)) if not bonus.is_empty() else -1)
 	if set_bonus_label != null:
 		set_bonus_label.text = tr("UI_EQUIP_SET_BONUS_NONE") if bonus.is_empty() else tr("UI_EQUIP_SET_BONUS") % [
 			tr("ITEM_SET_" + String(bonus.look).to_upper()), bonus.pieces, _mods_text(bonus.modifiers)]

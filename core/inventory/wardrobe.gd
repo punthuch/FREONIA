@@ -217,14 +217,31 @@ func default_data() -> Dictionary:
 	return {"fashion": {}, "hidden": [], "dye": {}, "appearance": app, "outfits": outs}
 
 ## Atomic: validates everything first; on any problem nothing changes.
+static func _migrate_look(d: Dictionary) -> void:
+	for key in ["fashion", "dye"]:
+		if not d.get(key) is Dictionary: continue
+		var values: Dictionary = d[key]
+		if values.has("head_1") and not values.has("head"): values.head = values.head_1
+		for slot in Inventory.RETIRED + Inventory.OLD_HEAD: values.erase(slot)
+	if d.get("hidden") is Array:
+		var hidden: Array = d.hidden
+		if hidden.has("head_1") and not hidden.has("head"): hidden.append("head")
+		for slot in Inventory.RETIRED + Inventory.OLD_HEAD:
+			while hidden.has(slot): hidden.erase(slot)
+	if d.get("gear") is Dictionary:
+		d.gear = Inventory.migrate_save({"equipped": d.gear, "bag": {}}).equipped
+
 func load_data(data: Variant) -> bool:
 	if slots.is_empty() or not data is Dictionary: return false
+	data = data.duplicate(true)
+	_migrate_look(data)
 	if not _look_valid(data): return false
 	var outs: Variant = data.get("outfits")
 	if not outs is Array or outs.size() != max_outfits: return false
 	for o in outs:
 		if not o is Dictionary: return false
 		if o.is_empty(): continue
+		_migrate_look(o)
 		if not o.get("name") is String or o.name.strip_edges().is_empty() or o.name.length() > name_max: return false
 		if not o.get("gear") is Dictionary or not _look_valid(o): return false
 		for slot in o.gear:

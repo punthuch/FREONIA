@@ -124,7 +124,7 @@ func _initialize() -> void:
 	var m2 := world()
 	check(m2.save.load_json(JSON.stringify(v2)), "v2 save migrates")
 	check(m2.wardrobe.fashion(&"top") == &"" and m2.wardrobe.appearance(&"hair_style") == &"hair_topknot" and m2.wardrobe.outfit(1).is_empty(), "v2 gets the default wardrobe")
-	check(m2.inventory.equipped("shins") == &"warrior_20_shins" and m2.inventory.count(&"warrior_30_head_1") == 1, "v2 inventory slots migrate")
+	check(m2.inventory.equipped("shins") == &"" and m2.inventory.count(&"warrior_30_head") == 1, "v2 inventory slots migrate")
 	var v2_bad: Dictionary = v2.duplicate(true)
 	v2_bad.wardrobe = {}
 	check(not world().save.load_data(v2_bad), "v2 with a wardrobe block is not a v2 save")

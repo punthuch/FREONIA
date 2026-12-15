@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"warrior_100_cape","label_key":"ITEM_WARRIOR_100_CAPE","kind":"equipment","slot":"cape","look":"warrior_100","stack":1,"armor":3,"modifiers":{}}
+{"schema":"item@1","id":"warrior_100_cape","label_key":"ITEM_WARRIOR_100_CAPE","kind":"equipment","slot":"cape","look":"warrior_100","stack":1,"armor":6,"modifiers":{"DEX":1,"END":1,"FOC":1,"MND":1,"PWR":1}}

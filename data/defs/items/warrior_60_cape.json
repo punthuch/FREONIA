@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"warrior_60_cape","label_key":"ITEM_WARRIOR_60_CAPE","kind":"equipment","slot":"cape","look":"warrior_60","stack":1,"armor":2,"modifiers":{}}
+{"schema":"item@1","id":"warrior_60_cape","label_key":"ITEM_WARRIOR_60_CAPE","kind":"equipment","slot":"cape","look":"warrior_60","stack":1,"armor":4,"modifiers":{"END":1,"MND":1}}

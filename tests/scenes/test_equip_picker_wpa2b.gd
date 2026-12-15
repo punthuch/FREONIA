@@ -65,8 +65,8 @@ func _run() -> void:
 	_check(panel.choose(&"cape", &"warrior_90_cape"), "pick cape 90")
 	_check(panel.choose(&"hands", &"sword_single"), "pick sword")
 	_check(eq.equipped(&"top") == &"warrior_50_top" and eq.equipped(&"cape") == &"warrior_90_cape", "mixed tiers worn")
-	_check(eq.equipped(&"feet") == &"warrior_10_feet", "other pieces stay")
-	_check(attrs.effective("END") == end_before + 2, "top 50 stats through Inventory")
+	_check(eq.equipped(&"bottom") == &"warrior_10_bottom", "other pieces stay")
+	_check(attrs.effective("END") == end_before, "two END from gear offset the lost set bonus")
 	if model is PaperDollModel:
 		_check(panel.choose(&"cape", &"warrior_100_cape"), "choose an illustrated cape")
 		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_100", "mixed drawn pieces")
@@ -80,21 +80,23 @@ func _run() -> void:
 		_check(chest.material.get_shader_parameter("has_mask") and chest.material.get_shader_parameter("primary") == Color.CYAN, "active dye mask")
 	elif fake != null:
 		_check(fake.get_piece(&"top") == &"warrior_50" and fake.get_piece(&"cape") == &"warrior_90", "visuals per piece")
-		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(eq.visual_slot(&"shins")) == &"warrior_10", "weapon independent of gear")
+		_check(fake.get_weapon() == &"sword_single" and fake.get_piece(eq.visual_slot(&"bottom")) == &"warrior_10", "weapon independent of gear")
 	_check(panel.pickers[&"top"].get_item_text(panel.pickers[&"top"].selected) == tr("ITEM_WARRIOR_50_TOP"), "picker shows the choice")
+	_check(not panel.pickers.has(&"hair"), "hair is not a gear row (Appearance tab)")
 
 	# None empties a gear slot; cosmetics are looks only.
 	_check(panel.choose(&"cape", &""), "remove cape")
 	_check(eq.equipped(&"cape") == &"", "cape empty")
 	if fake != null:
 		_check(fake.get_piece(&"cape") == &"", "visuals cape empty")
-	_check(panel.choose(&"effect", &"warrior_100") and eq.equipped(&"effect") == &"warrior_100", "effect look")
-	_check(panel.choose(&"yant", &"warrior_60_yant") and eq.equipped(&"yant") == &"warrior_60_yant", "yant slot")
-	_check(panel.choose(&"face_2", &"warrior_30_face_2") and eq.equipped(&"face_1") == &"warrior_10_face_1", "two face pieces")
+	_check(not panel.choose(&"effect", &"warrior_100"), "effect retired")
+	_check(not panel.choose(&"yant", &"warrior_60_yant"), "retired slot")
+	_check(not panel.choose(&"face_2", &"warrior_30_face_2"), "retired slot")
 	_check(not eq.set_cosmetic(&"effect", &"bogus") and not eq.equip(&"bogus"), "unknown ids refused")
 
 	# Whole set keeps the weapon.
 	_check(panel.wear_set_index(9), "wear set 100")
+	_check(panel.set_picker.selected == 9, "set picker follows the worn set")
 	_check(eq.equipped(&"top") == &"warrior_100_top" and eq.equipped(&"cape") == &"warrior_100_cape", "set 100 worn")
 	_check(eq.equipped(&"hands") == &"sword_single", "set keeps weapon")
 
@@ -105,8 +107,8 @@ func _run() -> void:
 	_check(panel.choose(&"hands", &"hand_wraps_basic") and eq.equipped(&"hands") == &"hand_wraps_basic", "wraps back on")
 	# WP-A.2c tabs: gear for the new slots, off-hand, set bonus, looks, appearance, outfits.
 	_check(panel.tabs.get_tab_count() == 4, "four tabs")
-	_check(panel.pickers.has(&"mongkhon") and panel.pickers.has(&"amulet") and panel.pickers.has(&"offhand"), "new slot rows")
-	_check(eq.inventory.set_bonus().threshold == 6 and panel.set_bonus_label.text.find(str(eq.inventory.set_bonus().pieces)) >= 0, "set bonus shown for the full tier-100 set")
+	_check(panel.pickers.size() == 6 and panel.pickers.has(&"head") and panel.pickers.has(&"offhand"), "new slot rows")
+	_check(eq.inventory.set_bonus().threshold == 4 and panel.set_bonus_label.text.find(str(eq.inventory.set_bonus().pieces)) >= 0, "set bonus shown for the full tier-100 set")
 	_check(panel.choose(&"offhand", &"shield_round") and eq.equipped(&"offhand") == &"shield_round", "off-hand shield")
 	_check(panel.choose(&"hands", &"ngao") and eq.equipped(&"offhand") == &"", "two-handed ngao drops the shield")
 	_check(not panel.choose(&"offhand", &"khen") and eq.equipped(&"offhand") == &"", "no off-hand with the ngao")

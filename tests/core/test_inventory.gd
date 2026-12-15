@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 244 and capacity == 20, "data: 6 hand items, 4 off-hand items, 230 warrior pieces, 3 C-06 M1 clothes, 1 potion; capacity 20")
+	check(rows.size() == 54 and capacity == 20, "40 warrior pieces and 14 other items")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -91,11 +91,11 @@ func _initialize() -> void:
 	for id in [&"warrior_10_top", &"warrior_50_top", &"warrior_90_cape", &"sword_single", BASIC]: check(wear.add(id), "add " + id)
 	check(wear.equip(&"warrior_50_top", attrs3) and wear.equip(&"warrior_90_cape", attrs3) and wear.equip(&"sword_single", attrs3), "mixed tiers + weapon")
 	check(wear.equipped("top") == &"warrior_50_top" and wear.equipped("cape") == &"warrior_90_cape" and wear.equipped("hands") == &"sword_single", "three slots worn")
-	check(wear.hand_weapon() == &"sword_single" and wear.equipment_armor() == 5 + 3, "weapon family; top 5 + cape 3 armor")
-	check(attrs3.effective("END") == 12 and attrs3.effective("PWR") == 12, "top END +2, sword PWR +2")
+	check(wear.equipment_armor() == 11 and wear.hand_weapon() == &"sword_single", "mixed armor")
+	check(attrs3.effective("END") == 12 and attrs3.effective("PWR") == 14, "mixed stats")
 	check(wear.equip(&"warrior_10_top", attrs3) and wear.equipped("cape") == &"warrior_90_cape" and wear.equipped("hands") == &"sword_single", "top swap keeps the rest")
 	check(wear.equip(BASIC, attrs3) and wear.equipped("top") == &"warrior_10_top", "weapon swap keeps gear")
-	check(attrs3.effective("END") == 10 and wear.count(&"warrior_50_top") == 1, "old top back in bag")
+	check(attrs3.effective("END") == 11 and wear.count(&"warrior_50_top") == 1, "old top back in bag")
 	check(wear.unequip("cape", attrs3) and wear.equipped("cape") == &"", "unequip one piece")
 	var saved3 := wear.save_data()
 	var attrs4 := Model.new()
@@ -106,15 +106,33 @@ func _initialize() -> void:
 			var id := "warrior_%d_%s" % [lv, slot]
 			check(rows.any(func(r: Dictionary) -> bool: return r.id == id and r.slot == slot and r.look == "warrior_%d" % lv), "piece " + id)
 
-	# WP-A.2c: v1 saves (head/legs) migrate to head_1/shins.
+	# Legacy slots
 	var old_save := {"bag": {"warrior_30_head": 1, "potion_heal_small": 2}, "equipped": {"head": "warrior_50_head", "legs": "warrior_20_legs", "hands": "hand_wraps_basic"}}
 	var migrated := Inventory.migrate_save(old_save)
-	check(migrated.equipped == {"head_1": "warrior_50_head_1", "shins": "warrior_20_shins", "hands": "hand_wraps_basic"}, "migrate equipped")
-	check(migrated.bag.has("warrior_30_head_1") and migrated.bag.potion_heal_small == 2, "migrate bag")
+	check(migrated.equipped == {"head": "warrior_50_head", "hands": "hand_wraps_basic"}, "migrate equipped")
+	check(migrated.bag.has("warrior_30_head") and migrated.bag.potion_heal_small == 2, "migrate bag")
 	check(old_save.equipped.has("head"), "migration does not change the input")
 	var attrs5 := Model.new()
 	var mig := bag()
-	check(mig.load_data(old_save, attrs5) and mig.equipped("head_1") == &"warrior_50_head_1" and mig.equipped("shins") == &"warrior_20_shins", "v1 save loads")
+	check(mig.load_data(old_save, attrs5) and mig.equipped("head") == &"warrior_50_head" and mig.equipped("shins") == &"", "v1 save loads")
+	for cap in [20, 40]:
+		var full := Inventory.new()
+		check(full.setup(rows, cap), "legacy capacity")
+		var legacy := {"bag": {}, "equipped": {"head_1":"warrior_10_head_1","head_2":"warrior_20_head_2","mongkhon":"warrior_30_mongkhon"}}
+		for row in rows:
+			if row.get("slot") != "head" and legacy.bag.size() < cap: legacy.bag[row.id] = 1
+		for slot in Inventory.RETIRED:
+			legacy.equipped[slot] = "warrior_10_" + slot
+			legacy.bag["warrior_20_" + slot] = 1
+		check(full.load_data(legacy, attrs5) and full.equipped("head") == &"warrior_10_head", "head priority")
+		check(full.save_data().bag.size() == cap + 2 and full.count(&"warrior_20_head") == 1 and full.count(&"warrior_30_head") == 1, "keep overflow")
+		check(not full.add(&"warrior_40_head") and full.load_data(full.save_data(), attrs5), "overflow survives reload")
+		var worn: StringName = full.equipped("head")
+		check(worn != &"" and full.count(worn) == 0, "a worn hat to test unequip")
+		var before: int = full.save_data().bag.size()
+		check(not full.unequip("head", attrs5) and full.save_data().bag.size() == before and full.equipped("head") == worn, "over capacity: unequip into a new stack refused")
+		check(not full.equip(&"warrior_10_arms", attrs5), "retired slot")
+	check(mig.load_data({"bag": {}, "equipped": {"mongkhon":"warrior_10_mongkhon"}}, attrs5) and mig.equipped("head") == &"warrior_10_head", "mongkhon alone")
 
 	# WP-A.2c: off-hand and the two-handed rule.
 	var a6 := Model.new()
@@ -139,29 +157,28 @@ func _initialize() -> void:
 	check(t2.equip(BASIC, a8) and t2.equip(&"khen", a8) and t2.add(&"ngao") and t2.add(&"potion_heal_small"), "t2 bag: ngao + potion")
 	check(not t2.equip(&"ngao", a8) and t2.equipped("offhand") == &"khen" and t2.equipped("hands") == BASIC, "no room: nothing changes")
 
-	# WP-A.2c: set bonus at 2/4/6 real pieces of the most-worn look.
+	# WP-A.2c: set bonus at 2/3/4 real pieces of the most-worn look.
 	var sb_rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/set_bonus_rules.json"))
 	check(Inventory.set_rules_valid(sb_rules), "set bonus rules valid")
 	var a9 := Model.new()
 	var sb := bag()
 	check(sb.setup_set_bonus(sb_rules) and not sb.setup_set_bonus(sb_rules), "set bonus setup once")
-	var pieces := ["top", "bottom", "arms", "feet", "belt", "cape"]
+	var pieces := ["top", "bottom", "head", "cape"]
 	for slot in pieces: check(sb.add(StringName("warrior_50_" + slot)), "add 50 " + slot)
-	check(sb.add(&"warrior_90_head_1") and sb.add(&"warrior_90_neck"), "add 90 pieces")
+	check(sb.add(&"warrior_90_head"), "add mixed tier")
 	var end0: int = a9.effective("END")
 	check(sb.equip(&"warrior_50_top", a9) and sb.set_bonus().is_empty(), "1 piece: no bonus")
 	check(sb.equip(&"warrior_50_bottom", a9) and sb.set_bonus().threshold == 2 and sb.set_bonus().look == "warrior_50", "2 pieces")
-	check(a9.effective("END") == end0 + 2 + 1, "2-piece END +1 on top of the top's END +2")
-	check(sb.equip(&"warrior_50_arms", a9) and sb.equip(&"warrior_50_feet", a9) and sb.set_bonus().threshold == 4, "4 pieces")
-	check(sb.equip(&"warrior_50_belt", a9) and sb.set_bonus().threshold == 4, "5 pieces still 4")
-	check(sb.equip(&"warrior_50_cape", a9) and sb.set_bonus().threshold == 6 and sb.set_bonus().modifiers == {"END": 3, "PWR": 2, "MND": 1}, "6 pieces")
-	check(sb.equip(&"warrior_90_head_1", a9) and sb.equip(&"warrior_90_neck", a9) and sb.set_bonus().look == "warrior_50", "most-worn look wins")
-	check(sb.set_counts() == {&"warrior_50": 6, &"warrior_90": 2}, "set counts")
-	check(sb.unequip("cape", a9) and sb.unequip("belt", a9) and sb.set_bonus().threshold == 4, "unequip lowers the bonus")
+	check(a9.effective("END") == end0 + 3, "two gear points and one bonus")
+	check(sb.equip(&"warrior_50_head", a9) and sb.set_bonus().threshold == 3 and sb.set_bonus().modifiers == {"END":2,"PWR":1}, "3 pieces")
+
+	check(sb.equip(&"warrior_50_cape", a9) and sb.set_bonus().threshold == 4 and sb.set_bonus().modifiers == {"END": 3, "PWR": 2, "MND": 1}, "4 pieces")
+	check(sb.equip(&"warrior_90_head", a9) and sb.set_bonus().look == "warrior_50" and sb.set_bonus().threshold == 3, "most worn")
+	check(sb.unequip("cape", a9) and sb.set_bonus().threshold == 2, "unequip lowers bonus")
 	var sb_save := sb.save_data()
 	var a10 := Model.new()
 	var sb2 := bag()
-	check(sb2.setup_set_bonus(sb_rules) and sb2.load_data(sb_save, a10) and sb2.set_bonus().threshold == 4, "bonus after load")
+	check(sb2.setup_set_bonus(sb_rules) and sb2.load_data(sb_save, a10) and sb2.set_bonus().threshold == 2, "bonus after load")
 	check(a10.effective("END") == a9.effective("END") and a10.effective("PWR") == a9.effective("PWR"), "same stats after load")
 	for bad in [{}, {"schema": "set_bonus@1", "thresholds": {}}, {"schema": "set_bonus@1", "thresholds": {"1": {"END": 1}}},
 			{"schema": "set_bonus@1", "thresholds": {"2": {"LUK": 1}}}, {"schema": "set_bonus@1", "thresholds": {"2": {"END": 1.5}}},

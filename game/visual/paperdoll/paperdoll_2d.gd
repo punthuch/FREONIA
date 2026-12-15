@@ -17,7 +17,7 @@ const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
 const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
 ## C-03: key-pose attacks (anticipation -> strike -> follow) and the speed smear.
 const MOVES_PATH := "res://data/defs/visual/paperdoll_moves.json"
-const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape"]
+const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape", &"head"]
 ## Weapon art name for a base view seen mirrored (WP-A.2s-r1).
 const MIRROR_NAMES := {&"se": &"sw", &"e": &"w", &"ne": &"nw"}
 const CHANNELS: Array[StringName] = [&"primary", &"secondary", &"accent"]
@@ -193,6 +193,15 @@ func _refresh_view(v: StringName) -> void:
 				_sprite(v, slot, bone, "")
 			else:
 				_sprite(v, slot, bone, "%s/pieces/%s/%s/%s/%s" % [art_root, look, slot, v, bone])
+	# The warrior has a baked topknot. Keep the face and side hair under the brim.
+	if art_root == "res://assets/paperdoll/warrior":
+		var face := sprite(v, &"body", "head")
+		if face != null:
+			var part := _part("%s/body/%s/head.png" % [art_root, v])
+			var cut := maxi(0, 175 - int(part.rect.position.y)) if sprite(v, &"head", "head") != null else 0
+			face.region_enabled = cut > 0
+			face.region_rect = Rect2(0, cut, face.texture.get_width(), face.texture.get_height() - cut)
+			face.offset = Vector2(part.rect.position) + Vector2(0, cut) - _rigs[v].joints.head
 	_refresh_weapon(v)
 
 
