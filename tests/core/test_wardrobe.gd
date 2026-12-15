@@ -26,12 +26,26 @@ func _initialize() -> void:
 		rows.append(row)
 		if row.has("look") and not looks.has(row.look): looks.append(row.look)
 	check(Wardrobe.rules_valid(rules) and looks.size() == 10, "rules valid, 10 tier looks")
-	# Every gear slot (except the hands) is a look slot, plus hair and effect.
+	# Every gear slot (except the hands) is a look slot, plus hair.
 	for slot in Inventory.SLOTS:
 		if not slot in ["hands", "offhand"]: check(rules.slots.has(slot), "look slot " + slot)
-	check(rules.slots.has("hair") and rules.slots.has("effect") and rules.dye_channels.size() == 3, "hair, effect, 3 channels")
+	check(rules.slots.has("hair") and not rules.slots.has("effect") and rules.dye_channels.size() == 3, "hair, no effect, 3 channels")
 
 	var w := fresh()
+	var old := w.save_data()
+	old.fashion = {"head_1":"warrior_10", "head_2":"warrior_20", "arms":"warrior_40"}
+	old.hidden = ["head_1", "mongkhon", "feet"]
+	old.dye = {"head_1":{"accent":"jade"}, "head_2":{"accent":"gold"}}
+	for i in old.outfits.size():
+		var outfit := old.duplicate(true)
+		outfit.erase("outfits")
+		outfit["name"] = "legacy"
+		outfit["gear"] = {"mongkhon":"warrior_20_mongkhon", "feet":"warrior_10_feet"}
+		old.outfits[i] = outfit
+	var migrated := fresh()
+	check(migrated.load_data(old), "legacy wardrobe")
+	for outfit in migrated.save_data().outfits:
+		check(outfit.gear == {"head":"warrior_20_head"} and outfit.hidden == ["head"] and outfit.fashion == {"head":"warrior_10"} and outfit.dye == {"head":{"accent":"jade"}}, "legacy outfit")
 	check(not w.setup(rules, looks), "setup once")
 	var events: Array = []
 	w.changed.connect(func(kind: StringName, key: StringName) -> void: events.append([kind, key]))
@@ -87,7 +101,7 @@ func _initialize() -> void:
 	check(inv.equipped("top") == &"warrior_50_top" and inv.equipped("hands") == &"sword_single" and inv.equipped("offhand") == &"shield_round", "gear back to A")
 	check(inv.equipped("cape") == &"", "slots not in the outfit are emptied")
 	check(w.fashion(&"top") == &"" and w.appearance(&"hair_style") == &"hair_long" and w.fashion(&"cape") == &"warrior_100", "look back to A")
-	check(attrs.effective("END") == 12, "stats from the real gear")
+	check(attrs.effective("END") == 11, "stats from the real gear")
 	# Missing items: the rest applies, result false.
 	check(w.save_outfit(2, "Gone", {"hands": "hand_wraps_basic", "top": "warrior_100_top"}), "outfit with an item not owned")
 	check(not w.apply_outfit(2, inv, attrs) and inv.equipped("hands") == &"hand_wraps_basic" and inv.equipped("top") == &"warrior_50_top", "partial apply reports false, missing item keeps the old piece")
