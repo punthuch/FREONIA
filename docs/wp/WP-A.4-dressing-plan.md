@@ -2,11 +2,35 @@
 
 Owner's ask: "plan the new character dressing system: what we can realistically do, done as well as possible". This plan replaces the scattered notes in WP-A.2d and WP-A.3 and the C-11 addendum. Where they differ, this plan wins once the owner approves it.
 
+## 0. Concept fit
+The owner's concept: a Ragnarok-style dressing system, Seven Knights-style spectacular attacks, and Thai martial arts and Thai art as the content.
+- **Ragnarok-style system:**
+  - layered paper doll
+  - every piece dyeable
+  - a fashion look can be worn over the gear
+  - tiered gear with set bonuses
+  - the character's look visibly grows from a bare loincloth start to tier-100 gold
+- **Spectacular attacks:** gear is designed to look good inside big skill animations.
+  - Capes, sashes and loose cloth get secondary motion: they trail and snap on strikes, built on the C-03 key poses and smear.
+  - Weapon trails take the weapon's dye colour.
+  - Tier 70–100 pieces get gold lai Thai edges that catch a glow during skills.
+  - Weapons are sized so their silhouette reads in a fast swing.
+- **Thai martial arts:**
+  - weapons from krabi krabong and muay boran (sword pairs, ngao, staff, spear, mai sok)
+  - outfits from boxers, ancient foot soldiers, hunters and village life
+- **Thai art:**
+  - motifs: kanok flame, prachamyam flower, lai kranok
+  - patterned pha khao ma and sabai
+  - a traditional palette: deep red, indigo, gold, jade, saffron
+  - sak yant designs on bare skin, original designs only
+  - Effects reuse the same motifs: gold kanok sparks and flame-shaped trails.
+
 ## 1. Principles
 - **Everything must read at game scale.** If a piece can't be seen on the 2.5D paper doll at normal zoom, we don't make it.
 - **Quality before quantity.** Every art brief starts with one sample piece that the owner reviews. Codex draws the full batch only after that sample is approved.
 - **Colour is free.** Colours come from dye masks, so one drawing gives many looks without extra art.
 - **One rig.** Every piece uses the existing warrior bones, sizes and pivots. We draw 5 facings and mirror the other 3.
+- **Motif guide first.** C-11 adds `docs/art/thai-motif-guide.md`, a one-page sheet of our own motif drawings and the palette that every art brief follows.
 - **Original art with a Thai flavour.** Nothing is copied from other games, and there are no real royal or institutional names or insignia.
 
 ## 2. What the player can change
@@ -40,7 +64,7 @@ Wardrobe features that already exist and stay:
 
 **Totals:** 18 four-piece sets, 5 footwear, 18 weapons and off-hand items, 9 hair styles, 4 head shapes, 6 eyes and 6 mouths.
 
-**Round two** comes only if round one looks good: 8 more sets, plus Hunter weapons.
+**Round two** comes only if round one looks good: 8 more sets, Hunter weapons, and a skill-effect pass where each weapon type gets its own big skill effect with Thai motifs (separate brief).
 
 ## 4. Screens
 - **Character screen (C key):** four tabs.
@@ -63,6 +87,8 @@ Wardrobe features that already exist and stay:
    - 2/3/4 set bonus
    - loincloth base layer and the 3 starter items
    - hats for the 10 tiers, sample first
+   - Thai motif guide sheet
+   - secondary motion for capes and sashes
 2. **C-17 Modular head and colours:** the layers, palettes and expressions, sample first.
 3. **Built alongside C-17:**
    - C-12 Character screen
