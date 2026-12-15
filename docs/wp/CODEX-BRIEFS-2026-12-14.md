@@ -150,6 +150,20 @@
 รับงานเมื่อ: ภาพ review sheet นักรบใส่หมวกทุก tier (หน้า/ข้าง/หลัง) + ภาพหน้าจออุปกรณ์ใหม่ ส่งให้เจ้าของดู
 === จบใบงาน C-11 ===
 
+=== C-11 addendum: starting character and feet slot (owner 2026-12-15) ===
+Owner: the starting character is a bare body wearing only a loincloth (as in the owner's image), and gets three starter items: one plain shirt, one pair of plain trousers and sandals.
+1. Add the slot `feet` back (footwear: sandals, shoes). Slot list: hands, offhand, head, top, bottom, cape, feet + hair. Footwear is drawn on the foot_l/foot_r bones in all 5 facings with masks.
+2. Warrior sets stay 4 pieces (head, top, bottom, cape); feet is not counted in set bonuses for now. warrior_<n>_feet items are still deleted (they have no art).
+3. Starting look: bare body + loincloth base layer, as in the owner's image. The loincloth is part of the body, not an item, and shows whenever no bottom is worn.
+4. Three starter items, original art in all 5 facings with masks, draft stats from data:
+   - `starter_shirt_plain` (top): plain cotton shirt, armor 1
+   - `starter_trousers_plain` (bottom): plain cotton trousers, armor 1
+   - `sandals_plain` (feet): simple sandals, armor 0, SPD+1
+   They go in the bag on a new game, not worn. The dev profile may keep its full test bag.
+5. Old saves: an old `feet` entry for a deleted warrior item is dropped like any cut item.
+Tests: new game = bare + loincloth with the 3 items in the bag; each of the 3 can be worn and shows on the doll; feet is not in the set bonus.
+=== End C-11 addendum ===
+
 === ใบงาน C-12: หน้าจัดการตัวละคร (เจ้าของสั่ง 2026-12-15) ===
 เป้าหมาย: หน้าต่างเดียวสำหรับจัดการตัวละคร เปิดด้วย C (I เปิดแท็บกระเป๋า, K เปิดแท็บค่าสถานะ) แทน EquipmentPanel/AttributePanel ที่แยกกันอยู่
 แตกจาก: `codex/C-11-wardrobe-slim` branch `codex/C-12-character-screen`

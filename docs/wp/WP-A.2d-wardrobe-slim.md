@@ -32,3 +32,7 @@
 
 ## ไม่เปลี่ยน
 ของรางวัล C-06 (muay_shorts_khru, mor_hom_shirt, pha_khao_ma_shoulder, hand_wraps_khru) อยู่ในช่องที่เหลือทั้งหมด ใช้ต่อได้เลย
+
+## Addition 2026-12-15 (owner): feet slot and starting character
+- `feet` comes back for footwear (sandals, shoes), drawn on the foot bones. It is not part of warrior set bonuses for now.
+- New game: bare body + loincloth base layer (owner's image); the bag holds starter_shirt_plain (top), starter_trousers_plain (bottom) and sandals_plain (feet).
