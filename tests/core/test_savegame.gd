@@ -123,7 +123,7 @@ func _initialize() -> void:
 	v2.inventory = {"bag": {"warrior_30_head": 1}, "equipped": {"hands": "hand_wraps_basic", "legs": "warrior_20_legs"}}
 	var m2 := world()
 	check(m2.save.load_json(JSON.stringify(v2)), "v2 save migrates")
-	check(m2.wardrobe.fashion(&"top") == &"" and m2.wardrobe.appearance(&"hair_style") == &"hair_topknot" and m2.wardrobe.outfit(1).is_empty(), "v2 gets the default wardrobe")
+	check(m2.wardrobe.fashion(&"top") == &"" and m2.wardrobe.appearance(&"hair_style") == &"hair_undercut" and m2.wardrobe.outfit(1).is_empty(), "v2 gets the default wardrobe")
 	check(m2.inventory.equipped("shins") == &"" and m2.inventory.count(&"warrior_30_head") == 1, "v2 inventory slots migrate")
 	var v2_bad: Dictionary = v2.duplicate(true)
 	v2_bad.wardrobe = {}

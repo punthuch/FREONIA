@@ -3,7 +3,7 @@
 Recolours the existing rig parts in place (same silhouettes and pivots, so animation and gear fit as before)
 and draws the loincloth knot and front flap on the hips. One-time conversion: run it once on the pre-C-17 art
 (git history keeps the originals).
-Run from the project root: python3 tools/art/base_body_c17.py
+Run from the project root: python3 tools/art/base_body_c17.py (then --masks for the skin dye masks)
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
@@ -94,5 +94,27 @@ def main():
         loincloth(Image.open(path).convert("RGBA"), v).save(path)
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and "--masks" not in __import__("sys").argv:
     main()
+
+
+def skin_masks():
+    """C-17 skin colour: a dye mask (red = skin) for every body part, so the skin dye tints bare skin only."""
+    for v in VIEWS:
+        for path in sorted((ROOT / v).glob("*.png")):
+            if path.stem.endswith("_mask"):
+                continue
+            img = Image.open(path).convert("RGBA")
+            mask = Image.new("RGBA", img.size, (0, 0, 0, 0))
+            src, dst = img.load(), mask.load()
+            for y in range(img.height):
+                for x in range(img.width):
+                    r, g, b, a = src[x, y]
+                    if a and r > 190 and g > 110 and b > 60 and r > g > b and r - b > 60:
+                        dst[x, y] = (255, 0, 0, a)
+            if mask.getbbox():
+                mask.save(path.with_name(path.stem + "_mask.png"))
+
+
+if __name__ == "__main__" and "--masks" in __import__("sys").argv:
+    skin_masks()

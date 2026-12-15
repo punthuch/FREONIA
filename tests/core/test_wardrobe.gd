@@ -72,7 +72,7 @@ func _initialize() -> void:
 	check(w.set_dye(&"top", &"primary", &"") and w.dye(&"top", &"primary") == &"", "clear one channel")
 
 	# Appearance: hair, skin, eyes, tattoos, sak yant.
-	check(w.appearance(&"hair_style") == &"hair_topknot" and w.appearance(&"sak_yant") == &"none", "appearance defaults")
+	check(w.appearance(&"hair_style") == &"hair_undercut" and w.appearance(&"sak_yant") == &"none", "appearance defaults")
 	check(w.set_appearance(&"hair_style", &"hair_long") and w.set_appearance(&"sak_yant", &"sak_yant_chest"), "set appearance")
 	check(w.set_appearance(&"skin", &"skin_3") and w.set_appearance(&"eyes", &"jade") and w.set_appearance(&"hair_color", &"crimson"), "skin, eyes, hair colour")
 	check(not w.set_appearance(&"hair_style", &"hair_mohawk") and not w.set_appearance(&"horns", &"none"), "bad appearance refused")

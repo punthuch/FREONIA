@@ -28,6 +28,10 @@
       "weapon:hand_r",
       "body:hand_r",
       "body:head",
+      "face:head",
+      "eyes:head",
+      "mouth:head",
+      "hair:head",
       "head:head",
       "body:upper_arm_l",
       "top:upper_arm_l",
@@ -65,6 +69,10 @@
       "weapon:hand_r",
       "body:hand_r",
       "body:head",
+      "face:head",
+      "eyes:head",
+      "mouth:head",
+      "hair:head",
       "head:head"
     ],
     "e": [
@@ -98,6 +106,10 @@
       "weapon:hand_r",
       "body:hand_r",
       "body:head",
+      "face:head",
+      "eyes:head",
+      "mouth:head",
+      "hair:head",
       "head:head"
     ],
     "ne": [
@@ -131,6 +143,10 @@
       "cape:cape_1",
       "cape:cape_root",
       "body:head",
+      "face:head",
+      "eyes:head",
+      "mouth:head",
+      "hair:head",
       "head:head"
     ],
     "n": [
@@ -164,6 +180,10 @@
       "cape:cape_1",
       "cape:cape_root",
       "body:head",
+      "face:head",
+      "eyes:head",
+      "mouth:head",
+      "hair:head",
       "head:head"
     ]
   }

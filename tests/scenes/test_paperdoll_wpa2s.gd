@@ -36,9 +36,21 @@ func _run() -> void:
 			_check(FileAccess.file_exists("res://assets/paperdoll/warrior/pieces/%s/head/%s/head_mask.png" % [look, hv]), "hat dye mask %s %s" % [look, hv])
 		for v in [&"s", &"se", &"e", &"ne", &"n"]:
 			live.doll.set_view(v, false)
-			_check(live.doll.sprite(v, &"head", "head") != null and live.doll.sprite(v, &"body", "head").region_enabled, "hat and hair")
+			_check(live.doll.sprite(v, &"head", "head") != null and live.doll.sprite(v, &"hair", "head") != null and live.doll.sprite(v, &"hair", "head").region_enabled, "hat crops the hair %s" % v)
 	live_ev.set_piece(&"head", &"")
-	_check(not live.doll.sprite(&"s", &"body", "head").region_enabled, "uncover hair")
+	_check(not live.doll.sprite(&"s", &"hair", "head").region_enabled, "uncover hair")
+	# C-17: the head is built from swappable parts, coloured by dye.
+	for slot in [&"face", &"eyes", &"mouth", &"hair"]:
+		_check(live.doll.face_parts(slot).size() >= 4 and live.doll.sprite(&"s", slot, "head") != null, "head part %s drawn" % slot)
+	_check(live.doll.face_part(&"hair") == &"hair_undercut" and live.doll.face_part(&"face") == &"face_round", "default head is the reference look")
+	_check(live.doll.set_face_part(&"hair", &"hair_long") and live.doll.face_part(&"hair") == &"hair_long", "hair style swaps")
+	_check(not live.doll.set_face_part(&"hair", &"no_such_hair") and live.doll.face_part(&"hair") == &"hair_long", "unknown hair ignored")
+	_check(live_ev.list_appearance(&"hair_style").size() == 5 and live_ev.set_appearance(&"hair_style", &"hair_undercut") and live.doll.face_part(&"hair") == &"hair_undercut", "appearance: hair style")
+	_check(live_ev.set_appearance(&"eye_shape", &"eyes_sharp") and live.doll.face_part(&"eyes") == &"eyes_sharp", "appearance: eye shape")
+	_check(live_ev.set_appearance(&"skin", &"skin_6") and live.doll.sprite(&"s", &"body", "torso").material != null, "appearance: skin tone dyes the body")
+	_check(live_ev.set_appearance(&"hair_color", live_ev.list_appearance(&"hair_color")[3]), "appearance: hair colour")
+	_check(live_ev.set_appearance(&"eyes", &"jade"), "appearance: eye colour")
+	_check(not live_ev.set_appearance(&"hair_style", &"no_such_hair"), "appearance: unknown id refused")
 	live.queue_free()
 	Fixture.write(ROOT, WEAPONS)
 	var model := PaperDollModel.new()

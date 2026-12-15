@@ -36,8 +36,21 @@ func list_offhands() -> Array[StringName]:
 	return []
 
 
-func list_appearance(_key: StringName) -> Array[StringName]:
-	return []
+## C-17: head part keys (face_shape, eye_shape, mouth, hair_style) list the parts this doll has art for;
+## colour keys (skin, eyes, hair_color) list their colour ids. Other keys (tattoo, sak yant) are not drawn yet.
+func list_appearance(key: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var row := _appearance()
+	var part: Variant = row.get("part_keys", {}).get(String(key))
+	if part is String:
+		return _doll().face_parts(StringName(part))
+	if key in [&"skin", &"eyes"] and row.get(String(key)) is Dictionary:
+		for id in row[String(key)]:
+			out.append(StringName(id))
+	elif key == &"hair_color":
+		for id in _palette():
+			out.append(StringName(id))
+	return out
 
 
 ## Tier looks without art yet (e.g. warrior_20 while only 10, 50 and 100 are drawn) show the nearest
@@ -136,5 +149,46 @@ func set_dye(slot: StringName, channel: StringName, color: Color) -> bool:
 	return true
 
 
-func set_appearance(_key: StringName, _id: StringName) -> bool:
-	return false
+## C-17: swaps a head part or tints skin (body and face), eyes or hair. False for keys not drawn.
+func set_appearance(key: StringName, id: StringName) -> bool:
+	var d := _doll()
+	var row := _appearance()
+	var part: Variant = row.get("part_keys", {}).get(String(key))
+	if part is String:
+		return d.set_face_part(StringName(part), id)
+	var hex: Variant = null
+	if key in [&"skin", &"eyes"] and row.get(String(key)) is Dictionary:
+		hex = row[String(key)].get(String(id))
+	elif key == &"hair_color":
+		hex = _palette().get(String(id))
+	if not hex is String:
+		return false
+	var c := Color(0, 0, 0, 0) if hex == "" else Color.html(hex)
+	match key:
+		&"skin":
+			d.set_dye(&"body", &"primary", c)
+			d.set_dye(&"face", &"primary", c)
+		&"eyes":
+			d.set_dye(&"eyes", &"primary", c)
+		&"hair_color":
+			d.set_dye(&"hair", &"primary", c)
+	visuals_changed.emit(&"appearance", id)
+	return true
+
+
+var _app_row := {}
+var _palette_row := {}
+
+
+func _appearance() -> Dictionary:
+	if _app_row.is_empty():
+		var row: Variant = JSON.parse_string(FileAccess.get_file_as_string(PaperDoll2D.APPEARANCE_PATH))
+		_app_row = row if row is Dictionary else {}
+	return _app_row
+
+
+func _palette() -> Dictionary:
+	if _palette_row.is_empty():
+		var row: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/wardrobe_rules.json"))
+		_palette_row = row.get("palette", {}) if row is Dictionary else {}
+	return _palette_row

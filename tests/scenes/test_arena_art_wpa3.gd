@@ -26,7 +26,7 @@ func _run() -> void:
 		if model is PaperDollModel:
 			_check(path == "Player" and model.sprite.texture != null and model.doll.views().size() == 5, "warrior billboard and rigs")
 			for view in model.doll.views():
-				var head: Sprite2D = model.doll.sprite(view, &"body", "head")
+				var head: Sprite2D = model.doll.sprite(view, &"face", "head")
 				if head:
 					var pos := head.global_position
 					_check(absf(pos.x - 256.0) < 8 and absf(pos.y - 266.0) < 8, "head joint in canvas " + String(view) + str(pos))

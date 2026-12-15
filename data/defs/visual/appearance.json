@@ -1,0 +1,15 @@
+{
+ "schema": "appearance@1",
+ "note": "C-17 (owner 2026-12-15): swappable head parts and colours for the paper doll. Part art: <art_root>/face/<id>/<view>/head.png (+ head_mask.png). Colours are dye tints for paperdoll_dye.gdshader (\"\" = the drawn colour). Draft counts and colours.",
+ "parts": {
+  "face": ["face_round", "face_oval", "face_square", "face_sharp"],
+  "eyes": ["eyes_bold", "eyes_round", "eyes_narrow", "eyes_sharp", "eyes_calm", "eyes_wide"],
+  "mouth": ["mouth_smile", "mouth_grin", "mouth_neutral", "mouth_smirk", "mouth_shout", "mouth_serious"],
+  "hair": ["hair_undercut", "hair_topknot", "hair_short", "hair_long", "hair_shaved"]
+ },
+ "part_keys": {"face_shape": "face", "eye_shape": "eyes", "mouth": "mouth", "hair_style": "hair"},
+ "default": {"face": "face_round", "eyes": "eyes_bold", "mouth": "mouth_smile", "hair": "hair_undercut", "hair_color": "#1A1A1F"},
+ "skin": {"skin_1": "", "skin_2": "#9f8a75", "skin_3": "#94704f", "skin_4": "#876340", "skin_5": "#704b30", "skin_6": "#543521", "skin_7": "#9f7d70", "skin_8": "#826d4c"},
+ "eyes": {"amber": "", "umber": "#5a3420", "black": "#2a2428", "gold": "#e8b030", "jade": "#2e9a72", "sky": "#6fb0e8", "crimson": "#c0303a", "indigo": "#5a52b8"},
+ "hat_hair_cut_y": 175
+}

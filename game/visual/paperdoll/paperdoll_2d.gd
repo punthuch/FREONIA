@@ -21,6 +21,9 @@ const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape", &"head"]
 ## Weapon art name for a base view seen mirrored (WP-A.2s-r1).
 const MIRROR_NAMES := {&"se": &"sw", &"e": &"w", &"ne": &"nw"}
 const CHANNELS: Array[StringName] = [&"primary", &"secondary", &"accent"]
+## C-17: swappable head layers drawn on the head bone from <art_root>/face/<id>/<view>/head.png.
+const FACE_SLOTS: Array[StringName] = [&"face", &"eyes", &"mouth", &"hair"]
+const APPEARANCE_PATH := "res://data/defs/visual/appearance.json"
 
 @export var art_root := "res://assets/paperdoll/warrior"
 @export var weapons_root := "res://assets/paperdoll/weapons"
@@ -45,6 +48,8 @@ var _anims := {}
 var _pieces := {}               # slot -> look
 var _weapon: StringName = &""
 var _dye := {}                  # slot -> {channel: Color}
+var _face := {}                 # C-17 face slot -> part id (only when <art_root>/face exists)
+var _hair_cut_y := 175          # hats hide the hair above this canvas row (appearance.json)
 var _sprites := {}              # view -> {"<slot>:<bone>": Sprite2D}
 var _tex_cache := {}
 var _time := 0.0
@@ -60,6 +65,7 @@ func _ready() -> void:
 	_anims = _load_anims()
 	_moves = _load_moves()
 	_slots = _find_slots()
+	_load_face_defaults()
 	for v in VIEWS:
 		_build_view(v)
 	_build_smear()
@@ -193,15 +199,17 @@ func _refresh_view(v: StringName) -> void:
 				_sprite(v, slot, bone, "")
 			else:
 				_sprite(v, slot, bone, "%s/pieces/%s/%s/%s/%s" % [art_root, look, slot, v, bone])
-	# The warrior has a baked topknot. Keep the face and side hair under the brim.
-	if art_root == "res://assets/paperdoll/warrior":
-		var face := sprite(v, &"body", "head")
-		if face != null:
-			var part := _part("%s/body/%s/head.png" % [art_root, v])
-			var cut := maxi(0, 175 - int(part.rect.position.y)) if sprite(v, &"head", "head") != null else 0
-			face.region_enabled = cut > 0
-			face.region_rect = Rect2(0, cut, face.texture.get_width(), face.texture.get_height() - cut)
-			face.offset = Vector2(part.rect.position) + Vector2(0, cut) - _rigs[v].joints.head
+	for slot in FACE_SLOTS:
+		var id: StringName = _face.get(slot, &"")
+		_sprite(v, slot, "head", "" if id == &"" else "%s/face/%s/%s/head" % [art_root, id, v])
+	# A hat hides the hair above the brim (data: hat_hair_cut_y); the shaved sides of the undercut still show.
+	var hair := sprite(v, &"hair", "head")
+	if hair != null:
+		var part := _part("%s/face/%s/%s/head.png" % [art_root, _face.get(&"hair", &""), v])
+		var cut := maxi(0, _hair_cut_y - int(part.rect.position.y)) if sprite(v, &"head", "head") != null else 0
+		hair.region_enabled = cut > 0
+		hair.region_rect = Rect2(0, cut, hair.texture.get_width(), hair.texture.get_height() - cut)
+		hair.offset = Vector2(part.rect.position) + Vector2(0, cut) - _rigs[v].joints.head
 	_refresh_weapon(v)
 
 
@@ -384,6 +392,50 @@ func set_piece(slot: StringName, look: StringName) -> void:
 
 func piece(slot: StringName) -> StringName:
 	return _pieces.get(slot, &"")
+
+
+# --- C-17 head parts ----------------------------------------------------------------------------------
+
+## Default head parts and hair colour from appearance.json, when this character has face art.
+func _load_face_defaults() -> void:
+	if not DirAccess.dir_exists_absolute(art_root.path_join("face")):
+		return
+	var row: Variant = _json(APPEARANCE_PATH)
+	if not row is Dictionary or not row.get("default") is Dictionary:
+		return
+	for slot in FACE_SLOTS:
+		var id: Variant = row.default.get(String(slot))
+		if id is String and DirAccess.dir_exists_absolute(art_root.path_join("face").path_join(id)):
+			_face[slot] = StringName(id)
+	var hc: Variant = row.default.get("hair_color")
+	if hc is String and Color.html_is_valid(hc):
+		_dye[&"hair"] = {&"primary": Color.html(hc)}
+	_hair_cut_y = int(row.get("hat_hair_cut_y", _hair_cut_y))
+
+
+## Head part ids this character has for one face slot (face, eyes, mouth, hair).
+func face_parts(slot: StringName) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var row: Variant = _json(APPEARANCE_PATH)
+	if row is Dictionary and row.get("parts") is Dictionary and row.parts.get(String(slot)) is Array:
+		for id in row.parts[String(slot)]:
+			if DirAccess.dir_exists_absolute(art_root.path_join("face").path_join(id)):
+				out.append(StringName(id))
+	return out
+
+
+## Swaps one head part. False (no change) for an unknown slot or a part without art.
+func set_face_part(slot: StringName, id: StringName) -> bool:
+	if not FACE_SLOTS.has(slot) or not face_parts(slot).has(id):
+		return false
+	_face[slot] = id
+	for v in _rigs:
+		_refresh_view(v)
+	return true
+
+
+func face_part(slot: StringName) -> StringName:
+	return _face.get(slot, &"")
 
 
 ## Any id is accepted: a weapon without art (e.g. hand wraps) or &"" draws no weapon layer.
