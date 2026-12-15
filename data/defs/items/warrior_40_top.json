@@ -1,1 +1,1 @@
-{"schema":"item@1","id":"warrior_40_top","label_key":"ITEM_WARRIOR_40_TOP","kind":"equipment","slot":"top","look":"warrior_40","stack":1,"armor":4,"modifiers":{"END":2}}
+{"schema":"item@1","id":"warrior_40_top","label_key":"ITEM_WARRIOR_40_TOP","kind":"equipment","slot":"top","look":"warrior_40","stack":1,"armor":5,"modifiers":{"DEX":1,"END":1,"FOC":1,"MND":1,"PWR":1,"SPD":1}}
