@@ -5,6 +5,7 @@
 ##   class_resource_cycle  F6 switches the player's class resource (WP-4.1 debug)
 ##   combat_debug_overlay  phase/poise readout shown on start (WP-2.8)
 ##   flow_skip             F9 skips a showcase step (V.1; judge mode builds on it)
+##   test_room             main menu button to the owner's test room (walk, attack, clothes; 2026-12-15)
 class_name FeatureFlags
 extends RefCounted
 

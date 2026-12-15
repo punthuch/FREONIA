@@ -5,6 +5,7 @@ extends Control
 const SettingsMenuScript := preload("res://ui/settings/settings_menu.gd")
 
 var start: Button
+var test_room: Button
 var continue_btn: Button
 var language: Button
 var settings: Button
@@ -33,6 +34,8 @@ func _ready() -> void:
 	box.add_child(title)
 	continue_btn = _button(box, "Continue", "FLOW_CONTINUE", _on_continue)
 	start = _button(box, "Start", "FLOW_START", _on_start)
+	test_room = _button(box, "TestRoom", "FLOW_TEST_ROOM", _on_test_room)
+	test_room.visible = FeatureFlags.enabled(&"test_room")
 	language = _button(box, "Language", "FLOW_LANGUAGE", _on_language)
 	settings = _button(box, "Settings", "UI_SETTINGS_TITLE", _on_settings)
 	quit = _button(box, "Quit", "FLOW_QUIT", func() -> void: get_tree().quit())
@@ -52,7 +55,7 @@ func _button(box: Container, node_name: String, key: String, on_press: Callable)
 
 
 func _refresh() -> void:
-	for b in [continue_btn, start, language, settings, quit]:
+	for b in [continue_btn, start, test_room, language, settings, quit]:
 		b.text = tr(b.get_meta("key"))
 	language.text = "%s: %s" % [tr("FLOW_LANGUAGE"), tr("UI_LANG_TH") if TranslationServer.get_locale().begins_with("th") else tr("UI_LANG_EN")]
 	var t := find_child("Title", true, false) as Label
@@ -64,6 +67,12 @@ func _on_start() -> void:
 	var flow := get_node_or_null("/root/SceneFlow")
 	if flow != null:
 		flow.next()
+
+
+const TEST_ROOM := "res://scenes/sandbox/test_room.tscn"
+
+func _on_test_room() -> void:
+	get_tree().change_scene_to_file(TEST_ROOM)
 
 
 func _on_continue() -> void:
