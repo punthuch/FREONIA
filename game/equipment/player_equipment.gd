@@ -14,14 +14,8 @@ const WARDROBE_RULES := "res://data/defs/rules/wardrobe_rules.json"
 const SET_BONUS_RULES := "res://data/defs/rules/set_bonus_rules.json"
 ## C-06: clothes earned in play (item_rewards@1); they start outside the bag.
 const REWARDS_PATH := "res://data/defs/rules/item_rewards.json"
-## Every gear piece slot of core Inventory (WP-A.2c: 23), i.e. all but the main and off hand.
-const GEAR_SLOTS: Array[StringName] = [&"head_1", &"head_2", &"mongkhon", &"face_1", &"face_2", &"neck", &"back", &"cape",
-	&"top", &"arms", &"prajiad", &"gloves", &"wrist", &"bottom", &"belt", &"shins", &"knees", &"ankle", &"feet",
-	&"acc_1", &"acc_2", &"yant", &"amulet"]
-## Old (WP-A.2b v1) slot -> new slot, for saves and for v1 models (reverse lookup in visual_slot).
-const MIGRATED_SLOTS := {&"head": &"head_1", &"legs": &"shins"}
-const LEGACY_VISUAL_SLOTS := {&"head_1": &"head", &"shins": &"legs"}
-const COSMETIC_SLOTS: Array[StringName] = [&"hair", &"effect"]
+const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"bottom", &"cape"]
+const COSMETIC_SLOTS: Array[StringName] = [&"hair"]
 const DEFAULT_SET := &"warrior_10"
 const DEFAULT_WEAPON := &"hand_wraps_basic"
 
@@ -38,7 +32,7 @@ var rows := {}            # item id -> item@1 row
 var _order: Array[StringName] = []
 var _sets: Array[StringName] = []      # look ids in tier order, e.g. warrior_10 … warrior_100
 var _shown := {}          # slot -> what the visuals were last told
-var cosmetics := {&"hair": &"", &"effect": &""}
+var cosmetics := {&"hair": &""}
 var reward_items := {}    # item id -> true: earned in play, not in the starting bag
 
 
@@ -244,7 +238,7 @@ func _shown_look(slot: StringName, gear_look: StringName) -> StringName:
 
 
 ## Tells EquipmentVisuals about one slot when what it shows changed. signal_value (default: value) is what
-## equipment_changed reports: the item id for gear, the look for hair and effect.
+## equipment_changed reports: the item id for gear, the look for hair.
 func _show(slot: StringName, value: StringName, signal_value: Variant = null) -> void:
 	var report: StringName = value if signal_value == null else signal_value
 	var key := [value, report]
@@ -302,9 +296,7 @@ func apply_outfit(index: int) -> bool:
 	return wardrobe != null and attrs != null and wardrobe.apply_outfit(index, inventory, attrs)
 
 
-## WP-A.2c migration: the slot the model shows a game slot in. Models that only know the WP-A.2b v1 slots
-## (hair, head, top, arms, belt, bottom, legs, cape, effect) get head_1 as head and shins as legs; slots
-## they lack are skipped. &"" = not shown.
+## Skip slots absent on this model.
 func visual_slot(slot: StringName) -> StringName:
 	var ev := visuals()
 	if ev == null or not ev.has_method("list_slots"):
@@ -312,5 +304,4 @@ func visual_slot(slot: StringName) -> StringName:
 	var known: Array = ev.call("list_slots")
 	if known.has(slot):
 		return slot
-	var legacy: StringName = LEGACY_VISUAL_SLOTS.get(slot, &"")
-	return legacy if known.has(legacy) else &""
+	return &""
