@@ -25,6 +25,19 @@ func _run() -> void:
 	for deg in expect:
 		_check(PaperDoll2D.view_for(deg) == expect[deg], "view for %d" % deg)
 
+	var live := PaperDollModel.new()
+	root.add_child(live)
+	await process_frame
+	var live_ev := live.get_node("EquipmentVisuals") as PaperDollEquipmentVisuals
+	for tier in range(10, 101, 10):
+		var look := StringName("warrior_%d" % tier)
+		_check(live_ev.set_piece(&"head", look) and live_ev.get_piece(&"head") == look, "helmet tier")
+		for v in [&"s", &"se", &"e", &"ne", &"n"]:
+			live.doll.set_view(v, false)
+			_check(live.doll.sprite(v, &"head", "head") != null and live.doll.sprite(v, &"body", "head").region_enabled, "hat and hair")
+	live_ev.set_piece(&"head", &"")
+	_check(not live.doll.sprite(&"s", &"body", "head").region_enabled, "uncover hair")
+	live.queue_free()
 	Fixture.write(ROOT, WEAPONS)
 	var model := PaperDollModel.new()
 	model.art_root = ROOT

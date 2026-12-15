@@ -28,6 +28,7 @@
       "weapon:hand_r",
       "body:hand_r",
       "body:head",
+      "head:head",
       "body:upper_arm_l",
       "top:upper_arm_l",
       "body:forearm_l",
@@ -63,7 +64,8 @@
       "body:forearm_r",
       "weapon:hand_r",
       "body:hand_r",
-      "body:head"
+      "body:head",
+      "head:head"
     ],
     "e": [
       "cape:cape_2",
@@ -95,7 +97,8 @@
       "body:forearm_r",
       "weapon:hand_r",
       "body:hand_r",
-      "body:head"
+      "body:head",
+      "head:head"
     ],
     "ne": [
       "body:upper_arm_l",
@@ -127,7 +130,8 @@
       "cape:cape_2",
       "cape:cape_1",
       "cape:cape_root",
-      "body:head"
+      "body:head",
+      "head:head"
     ],
     "n": [
       "body:upper_arm_l",
@@ -159,7 +163,8 @@
       "cape:cape_2",
       "cape:cape_1",
       "cape:cape_root",
-      "body:head"
+      "body:head",
+      "head:head"
     ]
   }
 }
