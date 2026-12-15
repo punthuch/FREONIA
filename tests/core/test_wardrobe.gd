@@ -25,7 +25,7 @@ func _initialize() -> void:
 		var row: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file))
 		rows.append(row)
 		if row.has("look") and not looks.has(row.look): looks.append(row.look)
-	check(Wardrobe.rules_valid(rules) and looks.size() == 10, "rules valid, 10 tier looks")
+	check(Wardrobe.rules_valid(rules) and looks.size() == 11, "rules valid, 10 tier looks and the starter look")
 	# Every gear slot (except the hands) is a look slot, plus hair.
 	for slot in Inventory.SLOTS:
 		if not slot in ["hands", "offhand"]: check(rules.slots.has(slot), "look slot " + slot)

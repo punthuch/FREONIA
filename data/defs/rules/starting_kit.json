@@ -1,0 +1,5 @@
+{
+  "schema": "starting_kit@1",
+  "_doc": "C-18 (owner 2026-12-15): a new character starts bare, in the loincloth only, with plain clothes in the bag. wear = items worn at the start; bag order is the inventory's.",
+  "wear": ["hand_wraps_basic"]
+}

@@ -50,14 +50,23 @@ func _run() -> void:
 		return
 	var attrs: RefCounted = arena.get_node("Player/CombatActor").get("attributes")
 
-	# Defaults: the warrior_10 set and basic wraps.
+	# C-18: a new character starts bare (loincloth), wearing only the basic wraps; the plain clothes are in the bag.
+	for slot in PlayerEquipment.GEAR_SLOTS:
+		_check(eq.equipped(slot) == &"", "starts bare " + String(slot))
+	_check(eq.owns(&"starter_shirt_plain") and eq.owns(&"starter_trousers_plain"), "plain clothes in the bag")
+	_check(not eq.set_ids().has(&"starter_plain"), "starter clothes are not a set")
+	_check(eq.equip(&"starter_shirt_plain") and eq.equipped(&"top") == &"starter_shirt_plain", "put on the plain shirt")
+	if fake != null:
+		_check(fake.get_piece(&"top") == &"starter_plain", "plain shirt shown")
+	# The rest of this test starts from the warrior_10 set and basic wraps.
+	eq.wear_set(&"warrior_10")
 	for slot in PlayerEquipment.GEAR_SLOTS:
 		_check(eq.equipped(slot) == StringName("warrior_10_%s" % slot), "default " + String(slot))
 	_check(eq.equipped(&"hands") == &"hand_wraps_basic", "default weapon")
 	_check(eq.equipped(&"hair") == &"warrior_10", "default hair look")
 	if fake != null:
 		_check(fake.get_piece(&"top") == &"warrior_10" and fake.get_weapon() == &"hand_wraps_basic", "visuals got defaults")
-	_check(eq.set_ids().size() == 10 and eq.items_for(&"top").size() == 10 and eq.items_for(&"hands").size() == 5, "choices")
+	_check(eq.set_ids().size() == 10 and eq.items_for(&"top").size() == 11 and eq.items_for(&"hands").size() == 5, "choices")
 
 	# Mix and match: a tier-50 top with a tier-90 cape and a sword.
 	var end_before: int = attrs.effective("END")

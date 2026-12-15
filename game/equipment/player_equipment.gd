@@ -4,7 +4,8 @@
 ## model's EquipmentVisuals shows it: gear → set_piece(slot, look), where look = the Wardrobe's fashion look
 ## or the item's look, &"" when hidden; hands → set_weapon(id); offhand → set_offhand(id); then dye
 ## (set_dye) and appearance (set_appearance) when the model supports them. Hair and effect are looks only.
-## Playtest: the bag starts with one of every equipment item, wearing the warrior_10 set and hand wraps.
+## Playtest: the bag starts with one of every equipment item. C-18: what is worn at the start comes from
+## data/defs/rules/starting_kit.json (owner 2026-12-15: bare, loincloth only, hand wraps).
 class_name PlayerEquipment
 extends Node
 
@@ -18,6 +19,7 @@ const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"bottom", &"cape"]
 const COSMETIC_SLOTS: Array[StringName] = [&"hair"]
 const DEFAULT_SET := &"warrior_10"
 const DEFAULT_WEAPON := &"hand_wraps_basic"
+const STARTING_KIT := "res://data/defs/rules/starting_kit.json"
 
 ## slot is a gear slot, &"hands", or a cosmetic slot; value is the item id (gear, hands) or look id (cosmetic).
 signal equipment_changed(slot: StringName, value: StringName)
@@ -31,6 +33,7 @@ var wardrobe: Wardrobe
 var rows := {}            # item id -> item@1 row
 var _order: Array[StringName] = []
 var _sets: Array[StringName] = []      # look ids in tier order, e.g. warrior_10 … warrior_100
+var _looks: Array[StringName] = []     # every look an item shows (tier sets and single pieces)
 var _shown := {}          # slot -> what the visuals were last told
 var cosmetics := {&"hair": &""}
 var reward_items := {}    # item id -> true: earned in play, not in the starting bag
@@ -66,13 +69,16 @@ func _ready() -> void:
 		_order.append(StringName(row.id))
 		if not reward_items.has(StringName(row.id)):
 			inventory.add(StringName(row.id))
-		if row.has("look") and not _sets.has(StringName(row.look)):
-			_sets.append(StringName(row.look))
+		if row.has("look") and not _looks.has(StringName(row.look)):
+			_looks.append(StringName(row.look))
+			# Whole-set choices are the tier looks only; single pieces such as the C-18 starter clothes are not a set.
+			if _tier(StringName(row.look)) > 0:
+				_sets.append(StringName(row.look))
 	_sets.sort_custom(func(a: StringName, b: StringName) -> bool: return _tier(a) < _tier(b))
 	if not inventory.setup_set_bonus(JSON.parse_string(FileAccess.get_file_as_string(SET_BONUS_RULES))):
 		push_error("PlayerEquipment: set bonus rules invalid")
 	wardrobe = Wardrobe.new()
-	if not wardrobe.setup(JSON.parse_string(FileAccess.get_file_as_string(WARDROBE_RULES)), _sets):
+	if not wardrobe.setup(JSON.parse_string(FileAccess.get_file_as_string(WARDROBE_RULES)), _looks):
 		push_error("PlayerEquipment: wardrobe rules invalid")
 	inventory.changed.connect(_apply_visuals)
 	wardrobe.changed.connect(func(_k: StringName, _key: StringName) -> void: _apply_visuals())
@@ -102,8 +108,14 @@ func checkpoint_load(state: Dictionary) -> bool:
 
 
 func _wear_defaults() -> void:
-	wear_set(DEFAULT_SET)
-	equip(DEFAULT_WEAPON)
+	var kit: Variant = JSON.parse_string(FileAccess.get_file_as_string(STARTING_KIT)) if FileAccess.file_exists(STARTING_KIT) else null
+	if not kit is Dictionary or not kit.get("wear") is Array:
+		wear_set(DEFAULT_SET)
+		equip(DEFAULT_WEAPON)
+		return
+	for id in kit.wear:
+		if id is String and rows.has(StringName(id)):
+			equip(StringName(id))
 
 
 static func _tier(look: StringName) -> int:

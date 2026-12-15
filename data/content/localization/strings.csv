@@ -399,3 +399,5 @@ ITEM_HAND_WRAPS_KHRU,ผ้าพันมือครู,Teacher's Hand Wraps
 HUD_ITEM_GOT,ได้รับ: %s,Got: %s
 FLOW_TEST_ROOM,ห้องทดลอง (เดิน โจมตี เปลี่ยนชุด),Test room (walk / attack / clothes)
 TEST_ROOM_HINT,"WASD เดิน · Q E R F โจมตี · I เปลี่ยนชุด · V ไหว้ครู · Esc กลับเมนู","WASD move · Q E R F attack · I clothes · V wai khru · Esc menu"
+ITEM_STARTER_SHIRT_PLAIN,เสื้อผ้าฝ้ายธรรมดา,Plain Cotton Shirt
+ITEM_STARTER_TROUSERS_PLAIN,กางเกงผ้าฝ้ายธรรมดา,Plain Cotton Trousers
