@@ -40,7 +40,8 @@ var _fade_lerp: float = 10.0
 var _desired_yaw: float = 45.0
 var _desired_distance: float = 14.0
 var _focus: Vector3 = Vector3.ZERO
-var _faded: Dictionary = {} # MeshInstance3D -> { mat: Material, base_alpha: float, current: float, target: float }
+## MeshInstance3D -> { original_override, original_surfaces, base_alpha, current, target }
+var _faded: Dictionary = {}
 ## D-pad ↓ is on cam_zoom_out: tap = zoom out, hold >= threshold = reset north (LEAD PR #17).
 const RESET_HOLD_SEC := 0.35
 var _zoom_out_hold_sec: float = 0.0
@@ -359,57 +360,84 @@ func _update_occlusion_fade(delta: float) -> void:
 		_apply_mesh_alpha(mesh as MeshInstance3D, cur)
 		var base_a: float = float(entry3.get("base_alpha", 1.0))
 		if not hit_meshes.has(mesh) and absf(cur - base_a) < 0.01:
-			_apply_mesh_alpha(mesh as MeshInstance3D, base_a)
+			_restore_fade_entry(mesh as MeshInstance3D, entry3)
 			to_clear.append(mesh)
 	for mesh2 in to_clear:
 		_faded.erase(mesh2)
 
 
+## LEAD WP-2.3.1: collider subtree only — no parent.get_children() sibling sweep.
 func _collect_fade_meshes(node: Node, into: Dictionary) -> void:
 	if node is MeshInstance3D:
 		into[node] = true
 	for child in node.get_children():
 		_collect_fade_meshes(child, into)
-	# Also search siblings under same parent Visual (StaticBody → MeshInstance).
-	var parent := node.get_parent()
-	if parent != null:
-		for sibling in parent.get_children():
-			if sibling is MeshInstance3D:
-				into[sibling] = true
 
 
 func _ensure_fade_entry(mesh: MeshInstance3D) -> void:
 	if _faded.has(mesh):
 		return
-	var mat := mesh.get_active_material(0)
-	if mat == null:
-		mat = StandardMaterial3D.new()
-		mesh.material_override = mat
-	var working: Material = mat
-	if mat is StandardMaterial3D and not (mat as StandardMaterial3D).resource_local_to_scene:
-		working = mat.duplicate()
-		mesh.material_override = working
+	var original_override: Material = mesh.material_override
+	var surface_count := _mesh_surface_count(mesh)
+	var original_surfaces: Array = []
+	var working_surfaces: Array = []
 	var base_alpha := 1.0
-	if working is StandardMaterial3D:
-		base_alpha = (working as StandardMaterial3D).albedo_color.a
+	for i in surface_count:
+		original_surfaces.append(mesh.get_surface_override_material(i))
+		var src: Material = mesh.get_active_material(i)
+		if src == null:
+			src = StandardMaterial3D.new()
+		var working: Material = src
+		if src is StandardMaterial3D:
+			if not (src as StandardMaterial3D).resource_local_to_scene:
+				working = src.duplicate()
+			base_alpha = minf(base_alpha, (working as StandardMaterial3D).albedo_color.a)
+		working_surfaces.append(working)
+		mesh.set_surface_override_material(i, working)
+	# Clear mesh-wide override so per-surface working mats drive all surfaces.
+	mesh.material_override = null
 	_faded[mesh] = {
+		"original_override": original_override,
+		"original_surfaces": original_surfaces,
+		"working_surfaces": working_surfaces,
 		"base_alpha": base_alpha,
 		"current": base_alpha,
 		"target": base_alpha,
 	}
 
 
-func _apply_mesh_alpha(mesh: MeshInstance3D, alpha: float) -> void:
-	var mat := mesh.material_override
-	if mat == null:
-		mat = mesh.get_active_material(0)
-	if not (mat is StandardMaterial3D):
+func _restore_fade_entry(mesh: MeshInstance3D, entry: Dictionary) -> void:
+	if not is_instance_valid(mesh):
 		return
-	var std := mat as StandardMaterial3D
-	std.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	var c := std.albedo_color
-	c.a = alpha
-	std.albedo_color = c
+	var original_surfaces: Array = entry.get("original_surfaces", []) as Array
+	for i in original_surfaces.size():
+		mesh.set_surface_override_material(i, original_surfaces[i] as Material)
+	mesh.material_override = entry.get("original_override") as Material
+
+
+func _mesh_surface_count(mesh: MeshInstance3D) -> int:
+	if mesh.mesh != null:
+		return maxi(1, mesh.mesh.get_surface_count())
+	return 1
+
+
+func _apply_mesh_alpha(mesh: MeshInstance3D, alpha: float) -> void:
+	var entry: Dictionary = _faded.get(mesh, {})
+	var working: Array = entry.get("working_surfaces", []) as Array
+	if working.is_empty():
+		var fallback := mesh.material_override
+		if fallback == null:
+			fallback = mesh.get_active_material(0)
+		if fallback != null:
+			working = [fallback]
+	for mat in working:
+		if not (mat is StandardMaterial3D):
+			continue
+		var std := mat as StandardMaterial3D
+		std.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_HASH
+		var c := std.albedo_color
+		c.a = alpha
+		std.albedo_color = c
 
 
 func _wrap_degrees(value: float) -> float:

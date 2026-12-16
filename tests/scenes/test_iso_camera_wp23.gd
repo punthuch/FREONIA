@@ -197,6 +197,7 @@ func _check_follow_lerp() -> void:
 
 
 func _check_occlusion_fade() -> void:
+	# WP-2.3.1: subtree-only collect, ALPHA_HASH, restore original override, all surfaces.
 	var world := Node3D.new()
 	root.add_child(world)
 	var player := CharacterBody3D.new()
@@ -223,38 +224,56 @@ func _check_occlusion_fade() -> void:
 	pillar.add_child(shape)
 	world.add_child(pillar)
 
+	# Sibling MeshInstance outside collider subtree must NOT fade (LEAD: no parent sweep).
+	var sibling_holder := Node3D.new()
+	sibling_holder.name = "SiblingHolder"
+	world.add_child(sibling_holder)
+	var sibling_mesh := MeshInstance3D.new()
+	sibling_mesh.mesh = box.duplicate()
+	var sibling_mat := StandardMaterial3D.new()
+	sibling_mat.albedo_color = Color(1.0, 0.0, 0.0, 1.0)
+	sibling_mesh.material_override = sibling_mat
+	sibling_holder.add_child(sibling_mesh)
+
 	var cam: Camera3D = CameraScript.new() as Camera3D
 	cam.set("test_disable_input", true)
 	cam.set("target_path", NodePath("../Player"))
-	# Place camera so pillar sits on the ray to the player.
 	cam.set("test_yaw_override", 45.0)
 	world.add_child(cam)
 	await process_frame
-	# Force pose looking through pillar: put cam beyond pillar.
 	cam.global_position = Vector3(6.0, 4.0, 6.0)
 	cam.look_at(player.global_position + Vector3(0, 1, 0), Vector3.UP)
-	# Drive several fade updates; camera _process will raycast.
-	# Override position each frame after camera _process by using high priority — instead set yaw/distance
-	# so default pose looks across pillar.
 	cam.set("test_yaw_override", 45.0)
 	cam.call("set_zoom_index", 1)
-	# Place pillar on the live camera→player ray (must stay on the 3D segment, not floor height).
 	for _place in 10:
 		await physics_frame
 	var from0: Vector3 = cam.global_position
 	var to0: Vector3 = player.global_position + Vector3(0, 1, 0)
 	pillar.global_position = from0.lerp(to0, 0.45)
+	sibling_mesh.global_position = pillar.global_position + Vector3(0.0, 0.0, 3.0)
 	for _i in 60:
 		await physics_frame
-	# Fader duplicates materials onto material_override — read that, not the original.
-	var faded_mat := mesh.material_override as StandardMaterial3D
-	if faded_mat == null:
-		faded_mat = mesh.get_active_material(0) as StandardMaterial3D
+
+	var faded_mat := mesh.get_active_material(0) as StandardMaterial3D
 	var alpha := 1.0
 	if faded_mat != null:
 		alpha = faded_mat.albedo_color.a
 	if alpha > 0.5:
 		_fail("occlusion fade alpha stayed high (%.2f)" % alpha)
+	if faded_mat == null or faded_mat.transparency != BaseMaterial3D.TRANSPARENCY_ALPHA_HASH:
+		_fail("occlusion fade must use TRANSPARENCY_ALPHA_HASH")
+	if sibling_mat.albedo_color.a < 0.99:
+		_fail("sibling outside collider subtree was faded (a=%.2f)" % sibling_mat.albedo_color.a)
+
+	# Clear occlusion: move pillar off the ray and wait for restore.
+	pillar.global_position = Vector3(20.0, 1.0, 20.0)
+	for _j in 90:
+		await physics_frame
+	if mesh.material_override != mat:
+		_fail("fade end did not restore original material_override")
+	var restored := mesh.get_active_material(0) as StandardMaterial3D
+	if restored == null or restored.albedo_color.a < 0.99:
+		_fail("fade end did not restore opaque alpha")
 
 	world.queue_free()
 	await process_frame
