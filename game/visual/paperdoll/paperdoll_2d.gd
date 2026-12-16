@@ -17,7 +17,7 @@ const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
 const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
 ## C-03: key-pose attacks (anticipation -> strike -> follow) and the speed smear.
 const MOVES_PATH := "res://data/defs/visual/paperdoll_moves.json"
-const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape", &"head"]
+const PIECE_SLOTS: Array[StringName] = [&"top", &"bottom", &"cape", &"head", &"feet"]
 ## Weapon art name for a base view seen mirrored (WP-A.2s-r1).
 const MIRROR_NAMES := {&"se": &"sw", &"e": &"w", &"ne": &"nw"}
 const CHANNELS: Array[StringName] = [&"primary", &"secondary", &"accent"]

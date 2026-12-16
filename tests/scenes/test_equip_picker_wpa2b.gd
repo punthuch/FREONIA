@@ -53,7 +53,12 @@ func _run() -> void:
 	# C-18: a new character starts bare (loincloth), wearing only the basic wraps; the plain clothes are in the bag.
 	for slot in PlayerEquipment.GEAR_SLOTS:
 		_check(eq.equipped(slot) == &"", "starts bare " + String(slot))
-	_check(eq.owns(&"starter_shirt_plain") and eq.owns(&"starter_trousers_plain"), "plain clothes in the bag")
+	_check(eq.owns(&"starter_shirt_plain") and eq.owns(&"starter_trousers_plain") and eq.owns(&"sandals_plain"), "plain clothes and sandals in the bag")
+	_check(eq.equip(&"sandals_plain") and eq.equipped(&"feet") == &"sandals_plain", "put on the sandals")
+	if fake != null:
+		_check(fake.get_piece(&"feet") == &"sandals_plain", "sandals shown")
+	if model is PaperDollModel:
+		_check((model as PaperDollModel).doll.sprite(&"s", &"feet", "foot_l") != null, "sandal drawn on the foot")
 	_check(not eq.set_ids().has(&"starter_plain"), "starter clothes are not a set")
 	_check(eq.equip(&"starter_shirt_plain") and eq.equipped(&"top") == &"starter_shirt_plain", "put on the plain shirt")
 	if fake != null:
@@ -61,7 +66,8 @@ func _run() -> void:
 	# The rest of this test starts from the warrior_10 set and basic wraps.
 	eq.wear_set(&"warrior_10")
 	for slot in PlayerEquipment.GEAR_SLOTS:
-		_check(eq.equipped(slot) == StringName("warrior_10_%s" % slot), "default " + String(slot))
+		if slot != &"feet":
+			_check(eq.equipped(slot) == StringName("warrior_10_%s" % slot), "default " + String(slot))
 	_check(eq.equipped(&"hands") == &"hand_wraps_basic", "default weapon")
 	_check(eq.equipped(&"hair") == &"warrior_10", "default hair look")
 	if fake != null:
@@ -116,7 +122,7 @@ func _run() -> void:
 	_check(panel.choose(&"hands", &"hand_wraps_basic") and eq.equipped(&"hands") == &"hand_wraps_basic", "wraps back on")
 	# WP-A.2c tabs: gear for the new slots, off-hand, set bonus, looks, appearance, outfits.
 	_check(panel.tabs.get_tab_count() == 4, "four tabs")
-	_check(panel.pickers.size() == 6 and panel.pickers.has(&"head") and panel.pickers.has(&"offhand"), "new slot rows")
+	_check(panel.pickers.size() == 7 and panel.pickers.has(&"feet") and panel.pickers.has(&"head") and panel.pickers.has(&"offhand"), "new slot rows")
 	_check(eq.inventory.set_bonus().threshold == 4 and panel.set_bonus_label.text.find(str(eq.inventory.set_bonus().pieces)) >= 0, "set bonus shown for the full tier-100 set")
 	_check(panel.choose(&"offhand", &"shield_round") and eq.equipped(&"offhand") == &"shield_round", "off-hand shield")
 	_check(panel.choose(&"hands", &"ngao") and eq.equipped(&"offhand") == &"", "two-handed ngao drops the shield")

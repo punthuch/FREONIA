@@ -15,7 +15,7 @@ const WARDROBE_RULES := "res://data/defs/rules/wardrobe_rules.json"
 const SET_BONUS_RULES := "res://data/defs/rules/set_bonus_rules.json"
 ## C-06: clothes earned in play (item_rewards@1); they start outside the bag.
 const REWARDS_PATH := "res://data/defs/rules/item_rewards.json"
-const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"bottom", &"cape"]
+const GEAR_SLOTS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"feet"]
 const COSMETIC_SLOTS: Array[StringName] = [&"hair"]
 const DEFAULT_SET := &"warrior_10"
 const DEFAULT_WEAPON := &"hand_wraps_basic"

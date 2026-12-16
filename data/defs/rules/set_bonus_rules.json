@@ -1,6 +1,6 @@
 {
  "schema": "set_bonus@1",
- "note": "WP-A.2c drafts. Real pieces of one tier look; only the look with the most pieces counts.",
+ "note": "WP-A.2c drafts. Real pieces of one tier look; only the look with the most pieces counts. C-20 (owner 2026-12-16): footwear never counts toward a set; the plain starter clothes are not a set.",
  "thresholds": {
   "2": {
    "END": 1
@@ -14,5 +14,11 @@
    "PWR": 2,
    "MND": 1
   }
- }
+ },
+ "exclude_slots": [
+  "feet"
+ ],
+ "exclude_looks": [
+  "starter_plain"
+ ]
 }

@@ -28,7 +28,7 @@ func _initialize() -> void:
 		if file.ends_with(".json"): rows.append(JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/items/" + file)))
 	var rules: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/rules/inventory_rules.json"))
 	capacity = int(rules.capacity)
-	check(rows.size() == 56 and capacity == 20, "40 warrior pieces, 2 starter clothes and 14 other items")
+	check(rows.size() == 57 and capacity == 20, "40 warrior pieces, 3 starter pieces and 14 other items")
 	for row in rows: check(Inventory.valid_def(row), "valid " + row.id)
 
 	var attrs := Model.new()
@@ -102,7 +102,7 @@ func _initialize() -> void:
 	var copy3 := bag()
 	check(copy3.load_data(JSON.parse_string(JSON.stringify(saved3)), attrs4) and copy3.equipped("top") == &"warrior_10_top", "gear saves")
 	for lv in range(10, 101, 10):
-		for slot in Inventory.SLOTS.filter(func(x: String) -> bool: return not x in ["hands", "offhand"]):
+		for slot in Inventory.SLOTS.filter(func(x: String) -> bool: return not x in ["hands", "offhand", "feet"]):
 			var id := "warrior_%d_%s" % [lv, slot]
 			check(rows.any(func(r: Dictionary) -> bool: return r.id == id and r.slot == slot and r.look == "warrior_%d" % lv), "piece " + id)
 
@@ -175,6 +175,11 @@ func _initialize() -> void:
 	check(sb.equip(&"warrior_50_cape", a9) and sb.set_bonus().threshold == 4 and sb.set_bonus().modifiers == {"END": 3, "PWR": 2, "MND": 1}, "4 pieces")
 	check(sb.equip(&"warrior_90_head", a9) and sb.set_bonus().look == "warrior_50" and sb.set_bonus().threshold == 3, "most worn")
 	check(sb.unequip("cape", a9) and sb.set_bonus().threshold == 2, "unequip lowers bonus")
+	# C-20: footwear and the plain starter clothes never count toward a set.
+	check(sb.add(&"sandals_plain") and sb.equip(&"sandals_plain", a9) and sb.equipped("feet") == &"sandals_plain" and not sb.set_counts().has(&"sandals_plain"), "sandals worn, no set count")
+	check(sb.add(&"starter_shirt_plain") and sb.add(&"starter_trousers_plain") and sb.equip(&"starter_shirt_plain", a9) and sb.equip(&"starter_trousers_plain", a9) and not sb.set_counts().has(&"starter_plain"), "starter clothes are not a set")
+	check(sb.equip(&"warrior_50_top", a9) and sb.equip(&"warrior_50_bottom", a9) and sb.set_bonus().threshold == 2, "warrior_50 pieces back on")
+	check(not Inventory.set_rules_valid({"schema": "set_bonus@1", "thresholds": {"2": {"END": 1}}, "exclude_slots": "feet"}), "exclude list must be an array")
 	var sb_save := sb.save_data()
 	var a10 := Model.new()
 	var sb2 := bag()

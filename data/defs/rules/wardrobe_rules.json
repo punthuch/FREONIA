@@ -1,6 +1,6 @@
 {"schema":"wardrobe@1",
  "note":"WP-A.2c drafts. Look slots are what a renderer shows; gear slots come from Inventory. Palette ids are dye and colour choices.",
- "slots":["hands","offhand","head","top","bottom","cape","hair"],
+ "slots":["hands","offhand","head","top","bottom","cape","feet","hair"],
  "dye_channels":["primary","secondary","accent"],
  "palette":{"crimson":"#B3262E","navy":"#1E2A4A","gold":"#E0B04A","ivory":"#F4EAD5","umber":"#4A2E22","jade":"#2E8B6A","indigo":"#3B3B8F","saffron":"#F08A24","black":"#1A1A1F","white":"#FAFAF7","rose":"#D9798A","sky":"#7FB8E0"},
  "appearance":{

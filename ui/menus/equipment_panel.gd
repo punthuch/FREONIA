@@ -9,7 +9,7 @@ class_name EquipmentPanel
 extends PanelContainer
 
 ## Hair is picked in the Appearance tab (hair_style), not here.
-const SLOT_ROWS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"hands", &"offhand"]
+const SLOT_ROWS: Array[StringName] = [&"head", &"top", &"bottom", &"cape", &"feet", &"hands", &"offhand"]
 const PANEL_SIZE := Vector2(440, 560)
 
 var equipment: PlayerEquipment
@@ -173,7 +173,7 @@ func _bind_gear(eq: PlayerEquipment) -> void:
 		side.alignment = BoxContainer.ALIGNMENT_CENTER
 		side.add_theme_constant_override("separation", 10)
 	for slot in SLOT_ROWS:
-		var column := left if slot in [&"head", &"top", &"bottom", &"cape"] else right
+		var column := left if slot in [&"head", &"top", &"bottom", &"cape", &"feet"] else right
 		var label := _label(slot_key(slot))
 		label.add_theme_color_override("font_color", Color("ffcf76"))
 		column.add_child(label)

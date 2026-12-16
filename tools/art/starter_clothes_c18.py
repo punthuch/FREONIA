@@ -5,6 +5,7 @@ sits over the skin, filled flat with a darker side and a dark outline, like the 
 where the cloth is, so the primary dye recolours it.
   pieces/starter_plain/top/<view>/{chest,torso,upper_arm_l,upper_arm_r}.png (+ _mask.png)
   pieces/starter_plain/bottom/<view>/{hips,thigh_l,thigh_r,shin_l,shin_r}.png (+ _mask.png)
+  pieces/sandals_plain/feet/<view>/{foot_l,foot_r}.png (+ _mask.png)   C-20: a sole under the foot and one strap
 Run from the project root: python3 tools/art/starter_clothes_c18.py, then godot --headless --path . --import
 Deterministic: the same body art always gives the same pieces.
 """
@@ -49,6 +50,37 @@ def piece(body: Image.Image, fill, shade, grow: int) -> tuple[Image.Image, Image
     return out, mask
 
 
+SANDAL = Path("assets/paperdoll/warrior/pieces/sandals_plain/feet")
+SOLE, SOLE_SH, STRAP = (122, 74, 42), (92, 54, 30), (150, 96, 52)
+
+
+def sandal(body: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """The foot's own outline stays visible; a sole fills its lower quarter (grown 2 px) and a strap crosses it."""
+    alpha = body.getchannel("A").point(lambda a: 255 if a > 40 else 0)
+    grown = alpha.filter(ImageFilter.MaxFilter(5))
+    inner = grown.filter(ImageFilter.MinFilter(5))
+    out = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    mask = Image.new("RGBA", body.size, (0, 0, 0, 0))
+    box = alpha.getbbox()
+    if box is None:
+        return out, mask
+    x0, y0, x1, y1 = box
+    h = y1 - y0
+    sole_top, strap = y0 + int(h * 0.70), (y0 + int(h * 0.30), y0 + int(h * 0.46))
+    a, g, i, p, m = alpha.load(), grown.load(), inner.load(), out.load(), mask.load()
+    for y in range(y0, y1 + 3):
+        for x in range(x0 - 2, x1 + 3):
+            if y >= sole_top and g[x, y]:
+                p[x, y] = LINE if not i[x, y] or y >= y1 else (*(SOLE_SH if y > sole_top + (y1 - sole_top) // 2 else SOLE), 255)
+            elif strap[0] <= y < strap[1] and a[x, y]:
+                p[x, y] = LINE if y in (strap[0], strap[1] - 1) or not i[x, y] else (*STRAP, 255)
+            else:
+                continue
+            if p[x, y] != LINE:
+                m[x, y] = (255, 0, 0, 255)
+    return out, mask
+
+
 def main() -> None:
     for slot, (bones, fill, shade, grow) in PIECES.items():
         for v in VIEWS:
@@ -61,6 +93,13 @@ def main() -> None:
                 img, mask = piece(Image.open(src).convert("RGBA"), fill, shade, grow)
                 img.save(d / f"{bone}.png")
                 mask.save(d / f"{bone}_mask.png")
+    for v in VIEWS:
+        d = SANDAL / v
+        d.mkdir(parents=True, exist_ok=True)
+        for bone in ["foot_l", "foot_r"]:
+            img, mask = sandal(Image.open(BODY / v / f"{bone}.png").convert("RGBA"))
+            img.save(d / f"{bone}.png")
+            mask.save(d / f"{bone}_mask.png")
 
 
 if __name__ == "__main__":

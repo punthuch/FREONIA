@@ -401,3 +401,4 @@ FLOW_TEST_ROOM,ห้องทดลอง (เดิน โจมตี เป�
 TEST_ROOM_HINT,"WASD เดิน · Q E R F โจมตี · I เปลี่ยนชุด · V ไหว้ครู · Esc กลับเมนู","WASD move · Q E R F attack · I clothes · V wai khru · Esc menu"
 ITEM_STARTER_SHIRT_PLAIN,เสื้อผ้าฝ้ายธรรมดา,Plain Cotton Shirt
 ITEM_STARTER_TROUSERS_PLAIN,กางเกงผ้าฝ้ายธรรมดา,Plain Cotton Trousers
+ITEM_SANDALS_PLAIN,รองเท้าแตะ,Plain Sandals

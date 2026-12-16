@@ -6,7 +6,7 @@ class_name Inventory
 extends RefCounted
 
 const ATTR_IDS := ["PWR", "SPD", "END", "FOC", "MND", "KNO", "DEX", "INS"]
-const SLOTS := ["hands", "offhand", "head", "top", "bottom", "cape"]
+const SLOTS := ["hands", "offhand", "head", "top", "bottom", "cape", "feet"]
 ## Attribute modifier id of the set bonus (WP-A.2c).
 const SET_BONUS_MOD := "equip:set_bonus"
 
@@ -110,7 +110,8 @@ func def(item_id: StringName) -> Dictionary:
 
 # --- Set bonus (WP-A.2c) ---------------------------------------------------------------------------
 
-## rules: set_bonus@1 {"schema", "thresholds": {"2": {attr: n}, "4": {...}, "6": {...}}}. Once only.
+## rules: set_bonus@1 {"schema", "thresholds": {"2": {attr: n}, "4": {...}, "6": {...}}, optional
+## "exclude_slots" and "exclude_looks" (string arrays)}. Once only.
 func setup_set_bonus(rules: Variant) -> bool:
 	if not _set_rules.is_empty() or not set_rules_valid(rules): return false
 	_set_rules = rules.duplicate(true)
@@ -119,6 +120,11 @@ func setup_set_bonus(rules: Variant) -> bool:
 static func set_rules_valid(r: Variant) -> bool:
 	if not r is Dictionary or r.get("schema") != "set_bonus@1" or not r.get("thresholds") is Dictionary: return false
 	if r.thresholds.is_empty(): return false
+	for key in ["exclude_slots", "exclude_looks"]:
+		if r.has(key):
+			if not r[key] is Array: return false
+			for id in r[key]:
+				if not id is String or id.is_empty(): return false
 	for key in r.thresholds:
 		if not key is String or not key.is_valid_int() or int(key) < 2: return false
 		var mods: Variant = r.thresholds[key]
@@ -127,12 +133,14 @@ static func set_rules_valid(r: Variant) -> bool:
 			if not id in ATTR_IDS or not WeaponDef.numeric(mods[id]) or floor(mods[id]) != mods[id]: return false
 	return true
 
-## Real (equipped) pieces per look, e.g. {"warrior_50": 4}. Weapons and items without a look do not count.
+## Real (equipped) pieces per look, e.g. {"warrior_50": 4}. Weapons and items without a look do not count,
+## nor slots or looks the set_bonus@1 row excludes (C-20: "exclude_slots": ["feet"], "exclude_looks").
 func set_counts() -> Dictionary:
 	var out := {}
 	for slot in _equipped:
+		if slot in _set_rules.get("exclude_slots", []): continue
 		var look := look_of(_equipped[slot])
-		if look != &"": out[look] = out.get(look, 0) + 1
+		if look != &"" and not String(look) in _set_rules.get("exclude_looks", []): out[look] = out.get(look, 0) + 1
 	return out
 
 ## The applied bonus: {"look", "pieces", "threshold", "modifiers"} or {} when none.
