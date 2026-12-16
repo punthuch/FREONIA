@@ -1,6 +1,12 @@
 {
  "schema": "paperdoll_moves@1",
  "note": "C-03 (owner pick: option ก, 2026-12-14). Key poses for the paper doll's attacks, side view facing screen-right: bone rotations in degrees (forward swing of a limb is negative, a forward body lean positive), hips_x / hips_y in pixels. windup eases rest -> anticipation; active snaps anticipation -> strike with a small overshoot; recovery holds through follow, then back to rest. front_amp scales the front and back views. smear: the limb end that draws the speed trail. Drafts for the art gate.",
+ "cloth": {
+  "join_shift": {"s":0,"se":6,"e":13,"ne":10,"n":0},
+  "period": 1.85, "travel": 4.8, "breeze": 17.0, "gust": 12.0,
+  "speed_ref": 5.5, "lift": 24.0, "strike": 30.0,
+  "response": 8.0, "release": 4.5, "flutter_rate": 1.35
+ },
  "overshoot": 1.6,
  "smear": {
   "width": 30,

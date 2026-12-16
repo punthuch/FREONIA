@@ -12,6 +12,7 @@ extends Node2D
 
 const VIEWS: Array[StringName] = [&"s", &"se", &"e", &"ne", &"n"]
 const CANVAS := 512
+const CAPE_SHADER := preload("res://game/visual/paperdoll/cape_flow.gdshader")
 const DYE_SHADER := preload("res://game/visual/paperdoll/paperdoll_dye.gdshader")
 const LAYERS_PATH := "res://data/defs/visual/paperdoll_layers.json"
 const ANIMS_PATH := "res://data/defs/visual/paperdoll_anims.json"
@@ -37,6 +38,9 @@ var view: StringName = &"s"
 ## generic punch. Set from the action id by ActorVisual.
 var move: StringName = &""
 var _moves := {}
+var _cloth_phase := 0.0
+var _cloth_drag := 0.0
+var _cloth_snap := 0.0
 var _smear: Line2D
 var _smear_points: Array[Vector2] = []
 var mirrored := false
@@ -175,6 +179,8 @@ func _sprite(v: StringName, slot: StringName, bone: String, base_path: String) -
 	spr.visible = true
 	var mask: Texture2D = _part(base_path + "_mask.png", part.rect).get("tex")
 	var m := spr.material as ShaderMaterial
+	var shader := CAPE_SHADER if slot == &"cape" and _flow_sample() else DYE_SHADER
+	if m.shader != shader: m.shader = shader
 	m.set_shader_parameter("has_mask", mask != null)
 	m.set_shader_parameter("mask_tex", mask)
 	_apply_dye(slot, spr)
@@ -519,6 +525,7 @@ func _process(delta: float) -> void:
 		(b as Bone2D).transform = (b as Bone2D).rest
 	_advance_stride(delta)
 	_pose(bones)
+	_flow_cloth(delta, bones)
 	_update_smear()
 
 
@@ -932,8 +939,44 @@ func _pose(bones: Dictionary) -> void:
 		_:
 			var b := sin(_time * TAU / _p("idle_period", 2.0))
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
-	# Cloth lags the body: the cape swings back with speed and keeps a little sway.
-	var sway := sin(_time * 3.0) * _p("cape_sway", 3.0) + clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
-	_rot(bones, "cape_root", sway * 0.3 * (1.0 if side else 0.0))
-	_rot(bones, "cape_1", sway * 0.6)
-	_rot(bones, "cape_2", sway)
+
+func _flow_sample() -> bool:
+	return art_root == "res://assets/paperdoll/warrior" and piece(&"cape") == &"warrior_100"
+
+
+## A shared wave travels down all three overlapping pieces in rest-canvas space.
+## Only the root rotates. This keeps their outlines and dye masks together.
+func _flow_cloth(delta: float, bones: Dictionary) -> void:
+	var c: Dictionary = _moves.get("cloth", {})
+	if c.is_empty() or not bones.has("cape_root") or not bones.has("cape_1"): return
+	if not _flow_sample():
+		var lateral := view != &"s" and view != &"n"
+		# Cloth lags the body: the cape swings back with speed and keeps a little sway.
+		var sway := sin(_time * 3.0) * _p("cape_sway", 3.0) + clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
+		_rot(bones, "cape_root", sway * 0.3 * (1.0 if lateral else 0.0))
+		_rot(bones, "cape_1", sway * 0.6)
+		_rot(bones, "cape_2", sway)
+		return
+	var drive := clampf(speed / float(c.speed_ref), 0.0, 1.0)
+	var impulse := 0.0
+	if clip == &"windup": impulse = -pose * 0.35
+	if clip == &"active": impulse = sin(PI * clampf(pose, 0.0, 1.0))
+	if clip == &"dodge": impulse = 1.0
+	_cloth_snap = lerpf(_cloth_snap, impulse, 1.0 - exp(-delta * float(c.response)))
+	_cloth_drag = lerpf(_cloth_drag, drive, 1.0 - exp(-delta * float(c.release)))
+	_cloth_phase = fposmod(_cloth_phase + delta * TAU / float(c.period) * (1.0 + float(c.flutter_rate) * _cloth_drag), TAU * 2.0)
+	var side := view != &"n" and view != &"s"
+	var pull := _cloth_drag * float(c.lift) + _cloth_snap * float(c.strike)
+	if side: _rot(bones, "cape_root", pull)
+	var wave := Vector4(_cloth_phase, c.travel, float(c.breeze) + float(c.gust) * (_cloth_drag + absf(_cloth_snap)), pull)
+	var anchor: Vector2 = _rigs[view].joints.cape_root
+	for key in ["cape_root", "cape_1", "cape_2"]:
+		var cloth := sprite(view, &"cape", key)
+		if cloth == null: continue
+		var mat := cloth.material as ShaderMaterial
+		var origin: Vector2 = cloth.offset + _rigs[view].joints[key] - anchor
+		var segment := float(_rigs[view].joints[key].y - anchor.y)
+		var step_y := float(_rigs[view].joints.cape_1.y - anchor.y)
+		mat.set_shader_parameter("cloth_join", Vector3(segment, step_y, c.join_shift.get(String(view), 0.0)))
+		mat.set_shader_parameter("cloth_origin", origin)
+		mat.set_shader_parameter("cloth_wave", wave)
