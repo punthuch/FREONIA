@@ -219,7 +219,7 @@ static func _hair(path: String) -> String:
 	return '<path d="%s" fill="url(#hair)" stroke="%s" stroke-width="3"/>' % [path, HAIR_LINE]
 
 
-static func _stubble(path: String, opacity: float = 0.75) -> String:
+static func _stubble(path: String, opacity: float = 0.5) -> String:
 	return '<path d="%s" fill="%s" fill-opacity="%.2f" stroke="none"/>' % [path, STUBBLE, opacity]
 
 
