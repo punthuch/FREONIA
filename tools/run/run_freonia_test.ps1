@@ -7,7 +7,7 @@
 # Safe to run again any time. It never runs "reset --hard" or "clean".
 param(
     [string]$Repo = "C:\game\khanom-tom",
-    [string]$Branch = "codex/C-17-modular-head",
+    [string]$Branch = "claude/C-20-feet-sandals",
     [string]$Scene = "res://scenes/sandbox/test_room.tscn",
     [string]$Godot = ""
 )
