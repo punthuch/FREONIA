@@ -61,7 +61,7 @@ func _ensure_navigation() -> void:
 	ArenaNavBakeScript.ensure_region(self, get_node_or_null("Floor") as Node3D)
 
 
-## Re-bakes the navmesh, e.g. after adding a `nav_obstacle` body at runtime.
+## Re-bakes the navmesh, e.g. after adding a WORLD static collider at runtime.
 func rebake_navigation() -> void:
 	_ensure_navigation()
 	await _sync_navigation_map()

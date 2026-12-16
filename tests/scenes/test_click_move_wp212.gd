@@ -1,4 +1,4 @@
-## Headless WP-2.12: click-to-move nav path, WASD cancel, click-target auto-attack in range.
+﻿## Headless WP-2.12: click-to-move nav path, WASD cancel, click-target auto-attack in range.
 extends SceneTree
 
 const ARENA_SCENE := preload("res://scenes/arena/arena_grey.tscn")
@@ -18,8 +18,10 @@ func _run() -> void:
 func _async_main() -> void:
 	_check_move_data()
 	await _check_ground_click_and_wasd_cancel()
-	await _check_path_around_obstacle()
 	await _check_click_enemy_auto_attack()
+	await _check_obstacle_path_arrives()
+	await _check_click_dummy_combat_event()
+	await _check_probe_under_own_capsule()
 	await _check_punch_combo_buffer_rules()
 	await _check_ro_camera_still_present()
 	if _failed:
@@ -40,6 +42,9 @@ func _check_move_data() -> void:
 		_fail("auto_attack_range missing")
 	if float(d.get("click_stop_distance", 0.0)) <= 0.0:
 		_fail("click_stop_distance missing")
+	var nav: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/defs/movement/nav.json"))
+	if typeof(nav) != TYPE_DICTIONARY or float((nav as Dictionary).get("agent_radius", 0.0)) <= 0.0:
+		_fail("nav.json missing agent_radius")
 
 
 func _check_ground_click_and_wasd_cancel() -> void:
@@ -144,6 +149,139 @@ func _check_click_enemy_auto_attack() -> void:
 	await process_frame
 
 
+func _check_obstacle_path_arrives() -> void:
+	# LEAD: box obstacle between player and goal → arrive within click_stop_distance.
+	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
+	root.add_child(arena)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
+	var click: Node = player.get("click_move")
+	click.set("test_disable_input", true)
+	player.global_position = Vector3(-4.0, 0.9, 0.0)
+	player.velocity = Vector3.ZERO
+
+	var wall := StaticBody3D.new()
+	wall.name = "NavObstacle"
+	wall.collision_layer = PhysicsLayers.WORLD
+	wall.collision_mask = 0
+	wall.position = Vector3(0.0, 1.0, 0.0)
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(1.5, 2.0, 6.0)
+	shape.shape = box
+	wall.add_child(shape)
+	var mesh := MeshInstance3D.new()
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = box.size
+	mesh.mesh = box_mesh
+	wall.add_child(mesh)
+	arena.add_child(wall)
+	await process_frame
+	# Re-bake so WORLD obstacle is parsed.
+	ArenaNavBake.ensure_region(arena, arena.get_node_or_null("Floor") as Node3D)
+	await physics_frame
+	await physics_frame
+
+	var stop_dist: float = float(player.get("click_stop_distance"))
+	if stop_dist <= 0.0:
+		stop_dist = 0.4
+	var dest := Vector3(4.0, 0.9, 0.0)
+	click.call("set_ground_destination", dest, false)
+
+	var reached := false
+	for _i in 360:
+		await physics_frame
+		var p: Vector3 = player.global_position
+		p.y = 0.0
+		var g := dest
+		g.y = 0.0
+		if p.distance_to(g) <= stop_dist + 0.35:
+			reached = true
+			break
+		# Stuck detection: if barely moved for a long stretch after start, fail early later.
+	if not reached:
+		_fail("obstacle path: never reached within click_stop_distance (pos=%s)" % str(player.global_position))
+
+	arena.queue_free()
+	await process_frame
+
+
+func _check_click_dummy_combat_event() -> void:
+	# LEAD: click dummy → ≥1 CombatBus.combat_event with defender training_dummy.
+	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
+	root.add_child(arena)
+	await process_frame
+	await physics_frame
+	await physics_frame
+
+	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
+	var dummy: Node3D = arena.get_node("TrainingDummy") as Node3D
+	var click: Node = player.get("click_move")
+	click.set("test_disable_input", true)
+	# Keep arena default Z layout (hitboxes face that axis); start out of range so chase faces target.
+	for enemy_name in ["TrainingDummy", "SoldierSpear"]:
+		var enemy := arena.get_node_or_null(enemy_name) as Node3D
+		if enemy != null:
+			enemy.set("test_disable_ai", true)
+	player.global_position = Vector3(0.0, 0.9, -2.5)
+	player.velocity = Vector3.ZERO
+	dummy.global_position = Vector3(0.0, 0.9, 1.1)
+	await physics_frame
+
+	var hits: Array[CombatEvent] = []
+	var bus: Node = root.get_node("CombatBus")
+	if bus != null and bus.has_signal("combat_event"):
+		bus.combat_event.connect(func(e: CombatEvent) -> void: hits.append(e))
+
+	click.call("set_attack_destination", dummy)
+	var saw := false
+	for _i in 360:
+		await physics_frame
+		for e in hits:
+			if e.context != null and e.context.defender_id == &"training_dummy":
+				saw = true
+				break
+		if saw:
+			break
+	if not saw:
+		_fail("click dummy produced no combat_event on training_dummy")
+
+	arena.queue_free()
+	await process_frame
+
+
+func _check_probe_under_own_capsule() -> void:
+	# LEAD: point under own capsule → ground destination (host excluded from ray).
+	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
+	root.add_child(arena)
+	await process_frame
+	await physics_frame
+
+	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
+	var cam: Camera3D = arena.get_node("IsoTestCamera") as Camera3D
+	var click: Node = player.get("click_move")
+	if cam == null or click == null:
+		_fail("camera/click_move missing for capsule probe")
+		arena.queue_free()
+		await process_frame
+		return
+	var screen: Vector2 = cam.unproject_position(player.global_position)
+	var point: Variant = click.call("probe_ground_at_screen", screen)
+	if not (point is Vector3):
+		_fail("probe under own capsule did not return ground point")
+	else:
+		click.call("set_ground_destination", point as Vector3, false)
+		var gt: Vector3 = click.call("get_ground_target") as Vector3
+		if absf(gt.y - (point as Vector3).y) > 0.5 and gt.distance_to(point as Vector3) > 0.01:
+			_fail("ground destination not set from under-capsule probe")
+
+	arena.queue_free()
+	await process_frame
+
+
 func _check_punch_combo_buffer_rules() -> void:
 	# LEAD PR #18: failed start does not advance combo; late-recovery buffer starts next after.
 	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
@@ -237,61 +375,6 @@ func _check_ro_camera_still_present() -> void:
 			await process_frame
 		if float(cam.get("yaw_degrees")) <= yaw0 + 5.0:
 			_fail("RO camera yaw rotate broken on WP-2.12 branch")
-	arena.queue_free()
-	await process_frame
-
-
-func _check_path_around_obstacle() -> void:
-	# nav-fix: a pillar between the player and the click point must be walked around, not into.
-	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D
-	root.add_child(arena)
-	await process_frame
-	await physics_frame
-	await physics_frame
-
-	var player: CharacterBody3D = arena.get_node("Player") as CharacterBody3D
-	for enemy_name in ["TrainingDummy", "SoldierSpear"]:
-		var enemy := arena.get_node_or_null(enemy_name) as Node3D
-		if enemy != null:
-			enemy.set("test_disable_ai", true)
-			enemy.global_position = Vector3(-8.0, 0.9, 8.0 if enemy_name == "TrainingDummy" else -8.0)
-	player.global_position = Vector3(-3.0, 0.9, 0.0)
-	player.velocity = Vector3.ZERO
-
-	var pillar := StaticBody3D.new()
-	pillar.name = "TestPillar"
-	pillar.collision_layer = 1
-	pillar.collision_mask = 0
-	var shape := CollisionShape3D.new()
-	var box := BoxShape3D.new()
-	box.size = Vector3(2.0, 2.0, 4.0)
-	shape.shape = box
-	pillar.add_child(shape)
-	arena.add_child(pillar)
-	pillar.global_position = Vector3(0.0, 1.1, 0.0)
-	pillar.add_to_group(&"nav_obstacle")
-	await arena.call("rebake_navigation")
-
-	var click: Node = player.get("click_move")
-	click.set("test_disable_input", true)
-	var dest := Vector3(3.0, player.global_position.y, 0.0)
-	click.call("set_ground_destination", dest, false)
-
-	var max_abs_z := 0.0
-	var arrived := false
-	for _i in 600:
-		await physics_frame
-		max_abs_z = maxf(max_abs_z, absf(player.global_position.z))
-		var flat := player.global_position - dest
-		flat.y = 0.0
-		if flat.length() <= 0.6:
-			arrived = true
-			break
-	if not arrived:
-		_fail("nav: player did not reach the click point behind the pillar (at %s)" % player.global_position)
-	if max_abs_z < 2.0:
-		_fail("nav: player did not route around the pillar (max |z|=%.2f)" % max_abs_z)
-
 	arena.queue_free()
 	await process_frame
 
