@@ -53,6 +53,8 @@ func _run() -> void:
 	doll._process(0.1)
 	var hem := doll.sprite(&"e", &"cape", "cape_2")
 	var shoulder := doll.sprite(&"e", &"cape", "cape_root")
+	var anchor := shoulder.get_parent() as Bone2D
+	if anchor.rotation >= anchor.rest.get_rotation(): _fail("idle cape hangs inward")
 	var still: Vector4 = hem.material.get_shader_parameter("cloth_wave")
 	doll.speed = data.cloth.speed_ref
 	doll._process(0.1)
@@ -69,6 +71,15 @@ func _run() -> void:
 	doll._process(1.0)
 	var rest: Vector4 = hem.material.get_shader_parameter("cloth_wave")
 	if rest.w >= snap.w or rest.z <= 0: _fail("settle into breeze")
+	doll.set_piece(&"cape", &"warrior_50")
+	doll.speed = data.cloth.speed_ref
+	doll._process(0.1)
+	var tip := doll.sprite(&"e", &"cape", "cape_2").get_parent() as Bone2D
+	if is_equal_approx(tip.rotation, tip.rest.get_rotation()): _fail("legacy cape sway")
+	doll._moves.erase("cloth")
+	doll.set_piece(&"cape", &"warrior_100")
+	doll._process(0.1)
+	if is_equal_approx(tip.rotation, tip.rest.get_rotation()): _fail("missing cloth data retains sway")
 	doll.queue_free()
 
 	var arena: Node3D = ARENA_SCENE.instantiate() as Node3D

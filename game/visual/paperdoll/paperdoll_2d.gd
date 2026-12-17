@@ -941,15 +941,14 @@ func _pose(bones: Dictionary) -> void:
 			_move(bones, "chest", Vector2(0, b * _p("idle_breath", 2.0)))
 
 func _flow_sample() -> bool:
-	return art_root == "res://assets/paperdoll/warrior" and piece(&"cape") == &"warrior_100"
+	return String(piece(&"cape")) in _moves.get("cloth", {}).get("looks", [])
 
 
 ## A shared wave travels down all three overlapping pieces in rest-canvas space.
 ## Only the root rotates. This keeps their outlines and dye masks together.
 func _flow_cloth(delta: float, bones: Dictionary) -> void:
 	var c: Dictionary = _moves.get("cloth", {})
-	if c.is_empty() or not bones.has("cape_root") or not bones.has("cape_1"): return
-	if not _flow_sample():
+	if not _flow_sample() or not bones.has("cape_root") or not bones.has("cape_1"):
 		var lateral := view != &"s" and view != &"n"
 		# Cloth lags the body: the cape swings back with speed and keeps a little sway.
 		var sway := sin(_time * 3.0) * _p("cape_sway", 3.0) + clampf(speed, 0.0, 8.0) * _p("cape_speed", 4.0)
@@ -967,7 +966,11 @@ func _flow_cloth(delta: float, bones: Dictionary) -> void:
 	_cloth_phase = fposmod(_cloth_phase + delta * TAU / float(c.period) * (1.0 + float(c.flutter_rate) * _cloth_drag), TAU * 2.0)
 	var side := view != &"n" and view != &"s"
 	var pull := _cloth_drag * float(c.lift) + _cloth_snap * float(c.strike)
-	if side: _rot(bones, "cape_root", pull)
+	if side:
+		# The art is drawn flared. Let gravity bring it in as the wearer slows.
+		var hang := float(c.get("idle_angle", {}).get(String(view), 0.0))
+		var motion := clampf(_cloth_drag + maxf(_cloth_snap, 0.0), 0.0, 1.0)
+		_rot(bones, "cape_root", pull + hang * (1.0 - motion))
 	var wave := Vector4(_cloth_phase, c.travel, float(c.breeze) + float(c.gust) * (_cloth_drag + absf(_cloth_snap)), pull)
 	var anchor: Vector2 = _rigs[view].joints.cape_root
 	for key in ["cape_root", "cape_1", "cape_2"]:
