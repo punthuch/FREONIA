@@ -29,7 +29,7 @@ func _run() -> void:
 				var head: Sprite2D = model.doll.sprite(view, &"face", "head")
 				if head:
 					var pos := head.global_position
-					_check(absf(pos.x - 256.0) < 8 and absf(pos.y - 266.0) < 8, "head joint in canvas " + String(view) + str(pos))
+					_check(absf(pos.x - 256.0) < 8 and absf(pos.y - 152.0) < 8, "tall head joint in canvas " + String(view) + str(pos))
 				_check(head != null and head.texture != null and head.texture.get_width() <= 512 and head.texture.get_height() <= 512, "head in " + String(view))
 		elif model != null:
 			_check(not model.find_children("*", "MeshInstance3D", true, false).is_empty(), path + ": model has meshes")

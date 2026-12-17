@@ -411,6 +411,10 @@ func _load_face_defaults() -> void:
 	if hc is String and Color.html_is_valid(hc):
 		_dye[&"hair"] = {&"primary": Color.html(hc)}
 	_hair_cut_y = int(row.get("hat_hair_cut_y", _hair_cut_y))
+	# C-21: a character drawn at another head size keeps its own brim line in <art_root>/look.json.
+	var own: Variant = _json(art_root.path_join("look.json"))
+	if own is Dictionary and own.has("hat_hair_cut_y"):
+		_hair_cut_y = int(own.hat_hair_cut_y)
 
 
 ## Head part ids this character has for one face slot (face, eyes, mouth, hair).

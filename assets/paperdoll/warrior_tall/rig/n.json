@@ -1,0 +1,152 @@
+{
+ "bones": {
+  "cape_1": {
+   "parent": "cape_root",
+   "pos": [
+    256,
+    227
+   ]
+  },
+  "cape_2": {
+   "parent": "cape_1",
+   "pos": [
+    256,
+    274
+   ]
+  },
+  "cape_root": {
+   "parent": "chest",
+   "pos": [
+    256,
+    178
+   ]
+  },
+  "chest": {
+   "parent": "torso",
+   "pos": [
+    256,
+    205
+   ]
+  },
+  "foot_l": {
+   "parent": "shin_l",
+   "pos": [
+    220,
+    436
+   ]
+  },
+  "foot_r": {
+   "parent": "shin_r",
+   "pos": [
+    292,
+    436
+   ]
+  },
+  "forearm_l": {
+   "parent": "upper_arm_l",
+   "pos": [
+    191,
+    235
+   ]
+  },
+  "forearm_r": {
+   "parent": "upper_arm_r",
+   "pos": [
+    321,
+    235
+   ]
+  },
+  "hand_l": {
+   "parent": "forearm_l",
+   "pos": [
+    191,
+    281
+   ]
+  },
+  "hand_r": {
+   "parent": "forearm_r",
+   "pos": [
+    321,
+    281
+   ]
+  },
+  "head": {
+   "parent": "neck",
+   "pos": [
+    256,
+    152
+   ]
+  },
+  "hips": {
+   "parent": "root",
+   "pos": [
+    256,
+    262
+   ]
+  },
+  "neck": {
+   "parent": "chest",
+   "pos": [
+    256,
+    166
+   ]
+  },
+  "shin_l": {
+   "parent": "thigh_l",
+   "pos": [
+    220,
+    352
+   ]
+  },
+  "shin_r": {
+   "parent": "thigh_r",
+   "pos": [
+    292,
+    352
+   ]
+  },
+  "thigh_l": {
+   "parent": "hips",
+   "pos": [
+    236,
+    262
+   ]
+  },
+  "thigh_r": {
+   "parent": "hips",
+   "pos": [
+    276,
+    262
+   ]
+  },
+  "torso": {
+   "parent": "hips",
+   "pos": [
+    256,
+    240
+   ]
+  },
+  "upper_arm_l": {
+   "parent": "chest",
+   "pos": [
+    212,
+    186
+   ]
+  },
+  "upper_arm_r": {
+   "parent": "chest",
+   "pos": [
+    300,
+    186
+   ]
+  }
+ },
+ "root": {
+  "pos": [
+   256,
+   474
+  ]
+ },
+ "schema": "paperdoll_rig@1",
+ "view": "n"
+}

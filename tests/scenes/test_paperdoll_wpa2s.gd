@@ -291,6 +291,6 @@ func _run() -> void:
 	d2.clip = &"idle"
 	m2.queue_free()
 	await process_frame
-	_check(Arena.paper_doll_art(&"player") == "res://assets/paperdoll/warrior" and Arena.paper_doll_art(&"soldier_spear_3") == "res://assets/paperdoll/soldier_spear" and Arena.paper_doll_art(&"nobody") == "", "art folder per actor id")
+	_check(Arena.paper_doll_art(&"player") == "res://assets/paperdoll/warrior_tall" and Arena.paper_doll_art(&"soldier_spear_3") == "res://assets/paperdoll/soldier_spear" and Arena.paper_doll_art(&"nobody") == "", "art folder per actor id")
 	print("WP-A.2s paper doll tests ", "passed" if failures == 0 else "FAILED: %d" % failures)
 	quit(1 if failures else 0)

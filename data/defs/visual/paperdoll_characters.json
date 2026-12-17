@@ -3,7 +3,7 @@
  "note": "WP-A.2g: which 2D paper-doll art folder draws each actor. Key = CombatActor actor_id (a trailing _<number> is ignored, so spawned copies match). An actor whose folder has no rig/s.json keeps its 3D stand-in.",
  "weapons_root": "res://assets/paperdoll/weapons",
  "actors": {
-  "player": "res://assets/paperdoll/warrior",
+  "player": "res://assets/paperdoll/warrior_tall",
   "training_dummy": "res://assets/paperdoll/training_dummy",
   "soldier_spear": "res://assets/paperdoll/soldier_spear"
  }

@@ -8,14 +8,16 @@ extends Node3D
 const ARENA := preload("res://scenes/arena/arena_grey.tscn")
 const REMOVED := ["SoldierSpear", "TeacherWarrior"]
 const ARENA_SCRIPT := preload("res://scenes/arena/arena_grey.gd")
-## C-21 review sample: the taller body (front view only so far). B switches between it and the current body.
+## C-21: the taller body is the player's look (data/defs/visual/paperdoll_characters.json). B switches to the
+## old chibi body and back, for comparison.
 const TALL_ART := "res://assets/paperdoll/warrior_tall"
+const OLD_ART := "res://assets/paperdoll/warrior"
 
 var arena: Node3D
 var player: CharacterBody3D
 var dummy: Node3D
 var hint: Label
-var tall := false
+var tall := true
 
 
 func _ready() -> void:
@@ -79,7 +81,7 @@ func toggle_body() -> bool:
 	var visual := player.get_node_or_null("MeshInstance3D/Visual")
 	if visual == null or not visual.has_method("use_paper_doll"):
 		return false
-	var art := ARENA_SCRIPT.paper_doll_art(&"player") if tall else TALL_ART
+	var art := OLD_ART if tall else TALL_ART
 	if not visual.call("use_paper_doll", art, ARENA_SCRIPT.paper_doll_weapons()):
 		return false
 	tall = not tall
