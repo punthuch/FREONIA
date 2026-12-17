@@ -46,6 +46,17 @@ func _run() -> void:
 	player.global_position = (dummy as Node3D).global_position + Vector3(0, 0, 1.0)
 	await create_timer(3.0).timeout
 	_check(actor.resources.current(&"hp") == hp, "no damage taken beside the dummy")
+	# C-21: B swaps to the tall body sample and back, keeping what is worn.
+	var eq := player.get_node("PlayerEquipment") as PlayerEquipment
+	eq.equip(&"starter_shirt_plain")
+	_check(room.toggle_body() and room.tall, "switch to the tall body")
+	await process_frame
+	var tall_doll := player.get_node("MeshInstance3D/Visual/Model") as PaperDollModel
+	_check(tall_doll.art_root == TestRoom.TALL_ART and tall_doll.doll.views() == [&"s"], "tall body: front view sample")
+	_check(tall_doll.doll.sprite(&"s", &"top", "chest") != null and tall_doll.doll.sprite(&"s", &"hair", "head") != null, "tall body keeps the shirt and hair")
+	_check(room.toggle_body() and not room.tall, "switch back")
+	await process_frame
+	_check((player.get_node("MeshInstance3D/Visual/Model") as PaperDollModel).doll.views().size() == 5, "old body back")
 	change_scene_to_file("res://scenes/flow/main_menu.tscn")
 	for i in 3:
 		await process_frame

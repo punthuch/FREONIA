@@ -12,8 +12,11 @@ Deterministic: the same body art always gives the same pieces.
 from pathlib import Path
 from PIL import Image, ImageFilter
 
-BODY = Path("assets/paperdoll/warrior/body")
-OUT = Path("assets/paperdoll/warrior/pieces/starter_plain")
+import sys
+# C-21: --root warrior_tall builds the same clothes for the taller body (views without body art are skipped).
+CHAR = sys.argv[sys.argv.index("--root") + 1] if "--root" in sys.argv else "warrior"
+BODY = Path(f"assets/paperdoll/{CHAR}/body")
+OUT = Path(f"assets/paperdoll/{CHAR}/pieces/starter_plain")
 VIEWS = ["s", "se", "e", "ne", "n"]
 LINE = (60, 26, 35, 255)
 PIECES = {
@@ -50,7 +53,7 @@ def piece(body: Image.Image, fill, shade, grow: int) -> tuple[Image.Image, Image
     return out, mask
 
 
-SANDAL = Path("assets/paperdoll/warrior/pieces/sandals_plain/feet")
+SANDAL = Path(f"assets/paperdoll/{CHAR}/pieces/sandals_plain/feet")
 SOLE, SOLE_SH, STRAP = (122, 74, 42), (92, 54, 30), (150, 96, 52)
 
 
@@ -84,6 +87,8 @@ def sandal(body: Image.Image) -> tuple[Image.Image, Image.Image]:
 def main() -> None:
     for slot, (bones, fill, shade, grow) in PIECES.items():
         for v in VIEWS:
+            if not (BODY / v).exists():
+                continue
             d = OUT / slot / v
             d.mkdir(parents=True, exist_ok=True)
             for bone in bones:
@@ -94,6 +99,8 @@ def main() -> None:
                 img.save(d / f"{bone}.png")
                 mask.save(d / f"{bone}_mask.png")
     for v in VIEWS:
+        if not (BODY / v).exists():
+            continue
         d = SANDAL / v
         d.mkdir(parents=True, exist_ok=True)
         for bone in ["foot_l", "foot_r"]:

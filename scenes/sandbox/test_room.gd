@@ -7,11 +7,15 @@ extends Node3D
 
 const ARENA := preload("res://scenes/arena/arena_grey.tscn")
 const REMOVED := ["SoldierSpear", "TeacherWarrior"]
+const ARENA_SCRIPT := preload("res://scenes/arena/arena_grey.gd")
+## C-21 review sample: the taller body (front view only so far). B switches between it and the current body.
+const TALL_ART := "res://assets/paperdoll/warrior_tall"
 
 var arena: Node3D
 var player: CharacterBody3D
 var dummy: Node3D
 var hint: Label
+var tall := false
 
 
 func _ready() -> void:
@@ -70,8 +74,28 @@ func _add_hint() -> void:
 	layer.add_child(hint)
 
 
-## Esc goes back to the title menu, unless a menu panel is open (Esc closes that first).
+## Swaps the player's paper doll between the current body and the C-21 tall sample, keeping what is worn.
+func toggle_body() -> bool:
+	var visual := player.get_node_or_null("MeshInstance3D/Visual")
+	if visual == null or not visual.has_method("use_paper_doll"):
+		return false
+	var art := ARENA_SCRIPT.paper_doll_art(&"player") if tall else TALL_ART
+	if not visual.call("use_paper_doll", art, ARENA_SCRIPT.paper_doll_weapons()):
+		return false
+	tall = not tall
+	var eq := player.get_node_or_null("PlayerEquipment")
+	if eq != null:
+		(eq.get("_shown") as Dictionary).clear()
+		eq.call("_apply_visuals")
+	return true
+
+
+## Esc goes back to the title menu, unless a menu panel is open (Esc closes that first). B swaps the body.
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and (event as InputEventKey).keycode == KEY_B:
+		get_viewport().set_input_as_handled()
+		toggle_body()
+		return
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	var wardrobe := arena.get_node_or_null("MenuLayer/EquipmentPanel") as Control
